@@ -1,0 +1,804 @@
+Internet Tools
+Browsers, Extensions, Search Engines
+
+Got feedback?
+We'd love to know what you think about this page.
+Share Feedback
+Internet Tools 
+️ Web Privacy Tools
+Pake - Turn Webpages into Desktop Apps
+deploy-your-own-saas - Self-Hosted Cloud Services
+Namechk, User Scanner or IUS - Check Username Availability
+Network Tools
+ fast / CLI, Cloudflare Speed Test / CLI, OpenSpeedTest /  or LibreSpeed /  - Speed Tests
+ Safing Portmaster - Network Monitor / DNS Resolver / Firewall /  / 
+WiFi Analyzer - WiFi Analyzer
+GlobalPing - Global Network Testing
+Pingify API or PingTracer - Network Latency / Ping Testing
+Pinging, NetBlocks or OpenNetMeter - Internet Performance / Connection Checks
+Wireshark - Network Protocol Analyzer / Profiles
+Trippy - Network Diagnostic Tool
+MxToolbox - Network Tools
+NETworkManager /  - Network Manager
+mRemoteNG - Remote Connections Manager
+⁠net-merge or ⁠MultiPath - Multi-Connection Network Combiner Tools
+MyPublicWiFi - Turn PC into Wi-Fi Hotspot
+Netbalancer - Internet Traffic Control
+⁠TMACNew - MAC Address Changer
+⁠Reticulum - Cryptographic Mesh Networking Stack / Multi-Platform Client / Microcontroller Support
+⁠Meshtastic - Off-Grid Mesh Network Communication Guide
+Project NOMAD - Self-Contained Offline Knowledge + Off-Grid Database / 
+Arcai or ⁠Throttle - Bandwidth Monitor + Limiters
+SwitchHosts - Windows Hosts File Editor
+PortChecker, CanYouSeeMe, ping.pe, PortCheckers or RustCat - Port Checkers
+Waveform Test or LibreQoS Test - Test Bufferbloat / Ping Under Load
+PacketSender - Packet Sender
+Password Managers
+️ Password Privacy / 2FA
+ KeePassXC / Guide / Resources /    / 
+ Bitwarden or Keyguard / All Platforms /  /  / 
+ Proton Pass / All Platforms /  /  / 
+ KeePass / Plugins / Resources / 3rd-party Extension / 
+ KeePassDX /  or Keepass2Android - Keepass Clients / 
+ KeePassium - Keepass Client /   /  / 
+AuthPass / All Platforms /  / 
+VaultWarden - Self-Hosted
+LessPass / Stateless Password Manager /    / 
+KeeWeb /     / 
+Keypass / 
+Strongbox /   / 
+Seahorse - GNOME Password Manager / 
+gopass - CLI Password Manager /  / 
+Paywall Bypass
+ Bypass Paywalls Clean - Browser Extension / 
+ ⁠PressReleased - Paywall Bypass Tool / 
+ Freedium, ReadMedium or Medium Parser - Bypass Medium Paywalls
+ wallabag / Instances / Resources or Ladder - Self-Hosted
+ByeByePaywall - Paywall Bypass Tool
+wallhop - Paywall Bypass Tool
+⁠UnWall - Paywall Bypass Tool
+smry.ai - Paywall Bypass Tool
+Scientific Doc Paywall Bypass - Bypass Scientific Document Paywalls
+Unpaywall - Bypass Scholarly Article Paywalls
+Link in Bio
+ Linktree - Unlimited / Custom URLs
+ Linkstack /  or LittleLink - Unlimited / Custom URLs / Self-Hosted
+ Carrd - Unlimited / Custom URLs / Multiple Designs
+⁠WonderLink - Unlimited / Custom URLs
+BioSites - Unlimited / Custom URLs
+AlsoAt - Unlimited / Custom URLs
+⁠Lnk.Bio - Unlimited / Custom URLs
+⁠Haunt.gg - 25 Links / 
+Captcha Tools
+ Buster - Auto Captcha Solver / 
+NopeCHA - Auto Captcha Solver / Requires Tokens
+Privacy Pass - Save Captcha Tokens
+Democaptcha - hCaptcha Demo / Get Captcha Tokens
+ReCAPTCHA Demo or reCAPTCHA test - reCAPTCHA Demos / Get Captcha Tokens
+Chat Tools
+️ Discord Tools
+️ Telegram Tools
+️ Privacy-Focused Messengers
+️ IRC Clients / Resources
+️ ⁠XMPP Clients / Resources
+ ⁠Fluxer - Communication Platform / Discord Alt / Servers / Bots / Servers / Bots / Tools / Resources, 2 /     / 
+ Mumble - Voice Chat /   / 
+ Hack.chat, gobrooms, LeapChat, otr.to /  or Chitchatter /  - Minimal Chats that Work Without Sign-Up / 
+ Gajim - XMPP Client /    / 
+Pidgin / Repo or Ferdium /  - Combine Web Apps / Chat Services /   
+MatterBridge or Bolt / Self-Host - Cross-Platform Chatbot Frameworks
+Valour - Communication Platform / Discord Alt /     / 
+Miranda NG - Chat App / 
+Stoat - Communication Platform / Discord Alt / All Platforms / Bots / Resources
+WeeChat - Chat App /  
+Spacebar - Self-Hosted Chat Platform / Server Infrastructure
+Jam - Voice Chat / 
+TeaSpeak - Voice Chat /   
+TeamSpeak - Voice Chat /    / 
+Twist - Collaboration Chat Manager / All Platforms
+Altus or ⁠ZapFast - WhatsApp Clients /   
+WhatsApp-Chat-Exporter, 2 - WhatsApp HTML Chat Exporter / Requires Root /   
+WAIncognito - Disable WhatsApp Read Receipts & Presence Updates /  / 
+Guildbit - Voice Chat Servers / 
+⁠Proton Meet - Video Chat / All Platforms
+MiroTalk / 2 or MiroTalk SFU - Video Chat /  / 
+Videolink2me - Video Chat / 
+Jitsi - Video Chat / Web App /   / 
+Briefing - Video Chat / 
+GoTeam - Video Chat / 
+⁠Linkello - Video Chat / 
+⁠Google Messages (Web) - Google Messages (SMS/RCS) Web Interface
+CoyIM - XMPP Client /   
+⁠Prose - XMPP Client /   
+⁠Fluux - XMPP Client /    
+Profanity - XMPP Client /     / 
+Chat Analytics - Generate Chat Analytics / 
+QR Code Tools
+ Mini QR - Generator / Customizable / 
+⁠Curium - Generator / Customizable /     / 
+⁠Ente QR - Generator / Customizable / 
+⁠Just The QR Code - Generator / Customizable
+⁠Midas QR - Generator / Customizable
+QArt Coder - Generator / Customizable
+QRcodly - Generator / Customizable
+QRCode Monkey - Generator / Customizable
+⁠FreeQRApp - Generator / Customizable
+⁠QR Code Buddy - Generator / Customizable / Extension
+barcodrod.io - Scanner / 
+Barcode Scanner - Scanner / 
+Binary Eye - Scanner / 
+QR Code Scanner - Scanner / 
+⁠ha.mr - QR Code Optimizer / 
+RSS Tools 
+ All about RSS /  / , RSSTango or RSS - RSS Feed / Tool Indexes
+FeedButler - RSS to Email
+siftrss - RSS Feed Filters
+Want My RSS - Restores Firefox RSS Features
+RSS.app or Feedle - RSS Feed Search
+RSS Readers
+️ Android RSS Readers
+ Feedly - RSS Reader / Multi-Platform / Notifier
+ RSS Guard - RSS Reader / Multi-Platform / Scraper / 
+ Inoreader - RSS Reader / Multi-Platform / Requires Sign-Up
+ Feedbro, Sage-Like, Brief or Fraidycat - Browser Extensions
+Fluent Reader - RSS Reader / Multi-Platform
+Feed Flow - RSS Reader / Multi-Platform / 
+yarr - RSS Reader / Multi-Platform
+NewsBlur - RSS Reader / Web-Based / 
+WebFeed - RSS Reader / Web-Based
+JungleReader - RSS Reader / Web-Based
+⁠Tiny Tiny RSS - Docker Based RSS Reader / 
+NewsPipe, Miniflux, selfoss, FreshRSS, Fusion, rss or CommaFeed - Self-Hosted RSS Readers
+RSS Feed Generators
+ RSS Bridge / 
+RSSHub / 
+RSS Finder / 
+FetchRSS
+RSS Diffbot
+⁠RSS Lookup
+RuSShdown
+PolitePaul
+Janicek
+FiveFilters
+Kill the Newsletter - Convert Email Newsletters into Atom Feeds
+Search Tools 
+️ Reddit Search Tools
+ Shodan or FOFA /  - Internet Connected Device / Public Assets Search
+ FMHY Search - Search the Wiki
+SimilarSiteSearch, SimilarWeb or SimilarSites - Similar Site Searches
+sitedorks, Dorks-collections-list, OSINT Dorks, Google Dork List or DorkSearch - Search Engine Dorking Tools
+Maigret, UserSearch / 2, Sherlock, Tookie-OSINT or Lullar - Username Search
+Soovle, Keyword.io, SearchEngineReports or Keyword Tool - Popular Keyword Search
+Spyfu - Keyword Research Tool
+BoardReader, CrowdView or FindAForum - Forum Search Engine
+Raw Web - Blog Search
+VHSearch - Neocities Search Engine
+4chanSearch or 4search - 4chan Search
+tumbex - Tumblr Search
+AlsoAsked - Related Search Tool
+Wiby, 2 - Search Engine for Lightweight Web Pages
+Search My Site - Personal Site Search / Open Source
+Intelligence X or Aware-Online - Multiple Search Tools
+Sources.com - Journalism Source Search
+GrayHatWarfare or OpenBuckets - Amazon S3 Buckets Search
+Yandex Search Operators, 2 - Yandex Search Operator Resources
+FindAGrave - Gravestone Search
+rfc.fyi - RFC Search
+OffshoreLeaks - Offshore Company Leaks Search
+judyrecords - US Court Case Search
+Is it big? - Brand Corporation Connection Search
+ImportYeti - Search U.S. Customs Shipment Records
+Social-Analyzer - Profile Search CLI
+TMHunt - Clothing Trademark Search
+BrownBook - Business Listing Search
+txtai - Build Semantic Search Apps
+HealthGamer Search or HGSearch - HealthyGamerGG Video Dialogue Search
+useful-forks or GitPop3 - GitHub Fork Search
+MycroftProject - Search Engine Plugins
+Search Engines
+ Fagan Finder, Search Engine Index, DirectSearch.Net, Advanced Search Tools or Search-Engine - Search Engine Indexes
+️ AI Search Engines
+️ Privacy Search Engines
+️ Image Search Engines
+Search All, WebSitesSearch or gnod Search - Multi-Site Search
+Mwmbl - Community Organized Search Engine / 
+Jumps or Yubnub - Site Quick Search
+Trovu.net - Command Search / 
+Marginalia Search - Text-Based Search Engine / 
+TheOldNet or Old'aVista - Oldschool / Retro Site Search Engines
+OceanHero - Ocean Protection Search Engine
+Ecosia - Plant Trees via Search
+Bing
+Google / AI Mode, 2
+Lycos
+WebCrawler
+Andi
+Yandex
+Vuhuv
+Carrot2
+Yahoo
+AOL
+eTools.ch
+Custom Search Engines
+ CSE Utopia, Awesome CSEs or Boolean Strings - Custom Search Engine Indexes
+ ⁠HizSearch / Steam Button / , Virgil Game Search, 2 / , Game Download CSE or r/PiratedGames CSE - Multi-Site Game Search Engines
+JustFreeBooks, Reading CSE / 2 / 3 / 4 or Recherche - Multi-Site Book Search
+TV Streaming CSE - Search TV Streaming Sites
+Streaming CSE, 2, 3, 4
+Download CSE, 2 - Search Download Sites
+Virgil Software Search, 2 /  or Software CSE - Search Software Sites
+Torrent CSE, 2 - Search General Torrent Sites
+Audiobooks CSE - Search Audiobook Sites
+Comics CSE - Search Comic Sites
+Manga CSE, 2 - Search Manga Sites
+Virgil APK Search / 2, Android APK CSE / 2 / 3 or Apps & Games Search - Search Android APK Sites
+Extensions CSE - Search Extension Sites
+Video Streaming CSE - Search YouTube-Like Video Sites
+Fonts CSE - Search Font Sites
+Video Download CSE, 2, 3 - Search Video Download Sites
+Video Torrent CSE - Search Video Torrent Sites
+Anime Streaming CSE or Kuroiru /  /  - Search Anime Streaming Sites
+Anime Download CSE - Search Anime Download Sites
+Anime Torrent CSE - Search Anime Torrent Sites
+Audio Download CSE, 2, 3 - Search Audio Download Sites
+Audio Torrent CSE - Search Audio Torrent Sites
+Game Torrent CSE - Search Game Torrent Sites
+PastebinSearch or Paste Skimmer - Search Pastebins
+File Host Search - Search File Hosts
+Linux Software CSE - Search Linux Software Sites
+ROM CSE, 2 - Search ROM Sites
+TikTok CSE - TikTok Search
+Telegago or TG CSE - Telegram CSE
+⁠RaveBSD - Self-Hostable Book Search Engine
+Google Search Tools
+ SearchTweaks - Google Search Tools
+Mastering Google Search Operators, 2, 3, 4, 5 - Google Search Operator Resources
+Custom Sidebar - Highly Customizable ⁠Google Search Sidebar
+ISearchFrom - Change Location / Device for Google Search
+Google Trends - Google Search Trends
+⁠Google Images Tools Enhanced - Extra Google Image Search Filters
+View Image - Adds Back "View Image" Button to Google Image Search
+Show Image Dimensions - Add Image Dimensions to Google
+Google DWIMages - Direct Links to Images & Pages on Google
+Endless Google - Google Search Endless Scrolling
+Google Bangs - DDG !bangs in Google
+DisableAMP - Disable Google AMP Links
+URL Tools 
+️ Encode / Decode URLs
+ Flagfox - Multi-Tool Firefox Extension for URLs / Full Tools List
+ HTTPStatus - Check URL Status Codes / Redirect Chains
+ lychee - URL Scanner / 
+ChangeDetection.io, urlwatch, Visualping, Changd or Follow That Page - Page Change Detection / Notification
+Linkify Plus Plus - Turn Plain Text URLs Into Links
+Open Bulk URL, Multiple Link Opener or OpenAllURLs - Bulk Open URLs
+Link Lock - Encrypt & Decrypt Links with Passwords
+scrt.link or Temporary URL - Temporary Single-Use Links
+W.A.R. Links Checker Premium - File Host Link Auto-Check
+XML-Sitemaps - Sitemap Creator
+IndexKings - URL Indexer
+Redirect Bypass
+ Bypass Site Index / Status
+ Bypass All Shortlinks Debloated - Bypass Link Shorteners / Userscript
+ Evade - Ad-Links Bypasser / Userscript / 
+ Bypass.vip - Ad-Links Bypasser / Userscript /  / 
+ ⁠Bypass.lc - Ad-Links Bypasser / 
+Adsbypasser - Bypass Link Shorteners / Userscript / 
+RIP Linkvertise - Ad-Links Bypasser / Userscript /  / Bookmarklet
+⁠BypassKit - Ad-Links Bypasser / Chrome / Firefox / Edge
+TimerHooker - Skip Timers on File Hosts / Userscript
+bypass.city, 2 - Bypass Link Shorteners / Userscript / 
+Yuumari - Convert Shortened Links / Guide / Userscript / Chrome
+Bypass FREEdlink - Bypass FREEdlink "frdl" Timers / 
+Short Link Tools
+ WhereGoes or Redirect Detective - Check Paths of Redirects / Short Links
+Shortshare - URL Shortener App
+URL Expander - URL Unshortener
+CheckShortURL - URL Unshortener
+ExpandURL - URL Unshortener
+TrueURL - URL Unshortener
+Unshorten.me - URL Unshortener
+Unshorten.It! - URL Unshortener
+URL Shorteners
+ spoo.me - spoo.me/ZbvUhz /  / 
+ T.LY - t.ly/qqH6
+is.gd - is.gd/9dkISG
+SmartLnks - smartlnks.com/pti
+TinyURL - tinyurl.com/twgf2ks / 
+refer.is - refer.is/gpdvk7zf
+X.gd - x.gd/rcg0Z
+nolog.link - nolog.link/s/rITQhH
+Bom.so - bom.so/VevMJv
+By.com.vn - byvn.net/XXty
+ujeb link - ujeb.link/sqkwpd
+Bly.to - bly.to/3e04d1
+Kurzlinks - kurzlinks.de/fgt6
+s.id - s.id/EQBsg / 
+Linkify - linkify.cz/1a0O
+tny.lv - tny.lv/QYg05 / 
+⁠h1.nu - h1.nu/1isSI
+u.to - u.to/jc85Ig
+Walee - wal.ee/zk0oh
+momou - ige.li/gq3ig
+n9.cl - n9.cl/6gjfj
+⁠ha.mr - ha.mr/#~[I0c'H6Sgv0HA]B-b / 
+ej.uz, 2 - ej.uz/t8ar
+Goo.su - goo.su/7pNRjy7 / Chrome Extension
+AI6 - ai6.net/ApPCO4z
+Kutt - Account Required / 
+Anon.to - Anonymous URLs anon.to/7SWqpG / 
+Thinfi - Password Protected Short Links / thinfi.com/q8aw
+Wikimedia Shortener - Shorten Wikimedia Domain Links
+Suri, Dub.co or Shlink - Self-Hosted Link Shorteners
+Down Site Checkers
+ Down for Everyone or Just Me
+ Downdetector
+Is The Service Down?
+Is It Down Right Now
+Dead Link Checker
+Online Broken Link Checker
+Dr. Link Check
+⁠OnlineOrNot
+HTTPStatus
+UpDownToday
+⁠isUpMap - Down Site Checker Map
+Site Info / Legitimacy
+️ Domain / DNS Info
+ FMHY SafeGuard - Detects if Current Site is Trusted / Untrusted / 
+ URL Void - 35 Blocklist Engines Scan
+ URLScan - Detailed Report / API
+ Trend Micro - Basic Safety Rating / Content Tags
+IsLegitSite - 9 Blocklist Engines Scan
+ZScaler
+Talos - Reputation Rating / Content Tags / Blocklist Flag
+⁠Tranco - Domain Popularity Rank Chart
+Email Tools 
+ Email Providers - Provider Comparisons
+️ Email Privacy Services / Tools
+ InboxReads or Readsom - Email Newsletter Archive
+⁠Aster Mail, navi.land, ⁠Mailo, Outlook, ⁠nix.to, ⁠Secria Mail, Atomic Mail, Private.Ki, ⁠Murena, ⁠QRYPTY MailNew or Neir - Number-Free Email
+⁠Zoho Mail - Free Email Hosting / Custom Domains
+Delta Chat - Email-Based Messenger
+Boomerang, NudgeMail or FollowupThen - Scheduled Email Sending & Reminders
+Useplaintext - How to Use Plaintext Email
+Got Your Back - Backup Gmail Messages
+ExtractMailAddress - Extract Emails, URLs, and Numbers from Text
+scr.im - Email Captcha Protection
+Email Clients
+ Betterbird - Thunderbird Fork /    / 
+ Thunderbird / Privacy Config / Tray Icon / Matrix /    
+ Mailspring - Themes /    / 
+ElectronMail - ProtonMail Desktop Client /   
+Meru - Gmail Desktop Client /    / 
+Outlook /     
+eM Client /    
+Spike /     
+Canary /    
+Twobird /    
+Roundcube /  / 
+Temp Mail
+TIP
+If you're looking for something more private and convenient, check out our Email Aliasing section. For details about tags, refer to this resource.
+
+ Zemail - Gmail / Forever / 1 Day / 7 Domains
+ Emailnator - Gmail / Forever / 1 Day / 6 Domains
+ SmailPro - Gmail & Outlook / 30+ Domains
+ Tempr.email - Forever / 1 Month / 50+ Domains
+ Inboxes - Forever / 7 Days / 19 Domains
+ Mail.tm - Forever / 7 Days / 1 Domain
+ temp-mail.org - Forever / 2 Hours / N/A / Telegram Bot
+ temp-mail.io - 1 Day / 1 Day / 12 Domains
+EduMail, Zenvex / 2 / 3 / 4 / 5, mtempmail, ⁠Freetempmail, VanishInbox, ⁠InstantEduMail, temp.tfNew or etempmail - .Edu (pl) Addresses
+Guerrilla Mail - Forever / 1 Hour / 11 Domains / SharkLasers
+Bloody Vikings! - Temp Email Extension
+Tmail.io - Gmail / Forever / 1 Day / 4 Domains
+⁠TempTom - Gmail / Forever / 1 Day / 15 Domains
+CF Temp Mail - Forever / Forever / 5 Domains / 
+TemporaryMail.com - Forever (use once every 14 days) / 7 Domains
+TempEmail - Forever / Forever / 1 Domain
+Reusable.email - Forever / Forever / 1 Domain / 
+⁠AltAddress - Forever / 3 Days / 14 Domains
+22.Do - Gmail / 1 Day / 1 Day / 3 Domains
+MailTicking - Gmail / 2 Domains
+TempmailHub - Gmail / 30 Mins / 1 Domain
+⁠temp.tfNew - 3 Domains / Gmail / Outlook / Hotmail
+⁠Ghost Inbox (Gmail) - Gmail / 1 Day / 1 Day / 10 Domains
+YOPmail - Forever / 8 Days / 100+ Domains
+TempMail Cloud - Forever / Forever (w/ account) / 21 Domains
+Temporary-Mail - Forever / 11 Domains
+48hr.email - Forever / 2 Days / 7 Domains
+⁠MeowMail - 1 Hour / 1 Hour / 4 Domains
+NiceMail - Forever / 1 Day / 3 Domains
+⁠Temporary Mail - 10 Days / 3 Domains / 
+Mailnesia - Forever / 2 Days / 1 Domain
+⁠DropMail - 17 Domains
+⁠Driftz Mail - 23 Domains
+Spambox - Forever / 1 Day / 4 Domains
+Maildrop, Trashmail - Forever / 1 Day / 1 Domain
+cs.email - Forever / 1 Hour / 12 Domains
+⁠TempBoxPro - Indefinitely (Browser Session) / 6 Domains
+Email Generator, Fake Email or TempM - 50+ Domains
+DisposableMail or FakeMail - 14 Days / 14 Days / 1 Domain
+AdGuard Temp Mail - 7 Days / 1 Day / 1 Domain
+Tempmailo - 2 Days / 2 Days / N/A
+Xeramail - 1 Day / 1 Day / 2 Domains
+Vmail.DEV - 1 Day / 1 Day / 2 Domains
+⁠TempMail - 1 Day / 1 Hour / 2 Domains
+Mail.cx - 1 Day / 12 Hours / 5 Domains
+Mails.org - 30 Mins / 5 Domains
+Moakt - 1 Hour / 1 Hour / 13 Domains
+MintEmail.com or tempail.com - 1 Hour / 1 Hour / 1 Domain
+Mohmal - 45 Mins / 45 Mins / 1 Domain
+⁠MuellMail, MinuteInbox, 10minemail.com, 10minutemail.com or Linshi Email - 10 Minute Lifespan Emails
+mail-temp.com or emailfake.com - 50+ Domains
+AnonymMail.net or Mail.td - 5 Domains
+EmailOnDeck, EmailTemp, Haribu or tempmaili.com - 1 Domain
+TMail - Lightweight Email
+More Sites - More Temp Mail Sites
+Email Aliasing
+TIP
+Some sites provide catch-all aliases like @username.anonaddy.com, which are technically unlimited as anything before the @ will redirect to your forwarding address, but the alias contains a unique subdomain which may be linked to your identity. For more privacy, prefer shared aliases like x481n904@anonaddy.me which are usually randomly generated for you and the domain is shared by all users of the site so it becomes harder to tie it to your identity.
+
+ ⁠Email Aliasing Comparison / 
+ DuckDuckGo Email Protection or Qwacky - Unlimited Shared / No Catch-All / Send Email / Send From Address / Bitwarden Integration
+SimpleLogin - 10 Shared / No Catch-All / Send Email /  /  / 
+AdGuard Mail - 10 Shared / 2K Forwards Monthly / No Catch-All
+Firefox Relay - 50 Shared / No Catch-All
+addy.io - 10 Shared / 10MB Monthly Bandwidth / Catch-All / 
+erine.email - No Shared / Catch-All
+33mail - No Shared / 10MB Monthly Bandwidth / Catch-All
+⁠Anon.li - 10 Shared
+Aionda Mail - 25 Shared / 10 Forwards Per Alias / 1 Month Expiry / Catch-All
+Mailgw - No Shared / No Catch-All
+Browser Bookmarks 
+ Floccus - Bookmark / Tab Sync / 
+linkhut, Linkhorse or TinyGem - Social Bookmarking
+SuperMemory - AI Bookmark App / 
+Auto-Sort Bookmarks - Bookmark Sorting Extension
+Bookmarklets Guide - Bookmarklets / Guide
+Get Bookmarklets - Download / Share Bookmarklets
+export-edge-collections - Convert MS Edge Collections to Bookmarks
+Bookmark Managers
+️ Self-Hosted Bookmark Managers
+ Sidebery - Firefox Extension
+ Raindrop.io - Cross-Platform Manager / TUI
+Start.me - Web-Based Manager
+Bookmark Manager Zero - Firefox / Chrome Extension / 
+Bort - Web-Based Manager / Requires Dropbox
+wallabag - Web-Based Manager
+Dropmark - Web-Based Manager
+KeepThisSite - Web-Based Manager
+yabs.io - Web-Based Manager
+Stacks - Web-Based Manager
+Zulu - Web-Based Manager
+GGather - Web-Based Manager
+Shiori - Desktop Manager
+Instapaper - Desktop Manager
+booky - Desktop Manager
+linksort - Desktop Manager
+Bookmarkme - Desktop Manager
+Mission Control - Chrome Extension
+buku - CLI Bookmark Manager
+Startpages / New Tab Pages 
+ Awesome Startpage - Startpage Resources
+ Startpage Emporium or Startpage Gallery /  - Startpage Indexes
+ MONKNOW
+ Anori / 
+ Mue / 
+ Bonjourr / 
+ WebOasis, 2, 3
+r/startpages
+8bitdash
+8 Bit Dashboard
+Momentum
+⁠Pacatus
+Clippingmini
+Pearltrees
+Nextcloud
+⁠KBNT
+Cling
+FMHY Startpage
+Renewed Tab /  / 
+mtab
+⁠TablissNG
+MaterialYouNewTab
+Perfect Home
+Yet Another Speed Dial
+Infinity New Tab
+⁠Re-Start
+Symbaloo
+Tixio
+Bento
+nightly
+Protopage
+tilde
+Fluidity / 
+AllMyFaves
+start.me
+Combobox
+Browser Tools 
+ Browser Comparisons, ⁠BrowserPedia or Eylenburg Comparisons - Browser Comparisons / Databases
+ Desktop Browser List - Desktop Browser Index / 
+️ Recommended Browsers, 2 / Privacy Browsers
+️ Android Browsers
+ BrowserBench or WPT - Browser Benchmark Tests
+⁠Browser Tamer - Multi-Browser Link Redirector & Profile Switcher / 
+⁠Just the Browser - Browser Debloat Script / Guide / 
+VsyncTester - Browser VSYNC Test / Firefox Broken
+Gemini Portal, 2 - Gemini to https Web Proxy Service
+Rambox, Kera or Tangram - Web App Browsers
+Hurl - Select Browser on URL Clicks
+Clean Flash Builds - Flash Downloads
+Firefox Tools
+TIP
+Note that Firefox includes a free built-in VPN.
+
+️ Firefox Extensions
+ Firefox / Nightly / Beta /  or ⁠Waterfox / 
+ Firefox Trains - Official Release Tracker / 
+Firefox Keyboard Shortcuts
+⁠Sine - Firefox Mod / Theme Manager / 
+Bookmark Search Plus 2 - Search Firefox Bookmarks
+Default Bookmark Folder - Change Default Firefox Bookmark Folder
+FirefoxCSS Store - Firefox Themes List
+r/FirefoxCSS or Firefox CSS Hacks - Firefox CSS Resources
+Want My RSS - Restores Firefox RSS Features
+⁠Doqment - Firefox PDF Reader Dark Mode
+⁠Phoenix - Firefox Privacy Tweak /  / 
+arkenfox / Video / GUI or Betterfox - Firefox user.js Tweaks / 
+Chromium Tools
+️ Chromium Extensions
+Chromium Drift - Compare Alt Chromium Browser Versions to Main Stable Releases / 
+Chromium Flags - Chromium-Based Browser Flags
+ThemeBeta - Change Chrome Theme
+Chrome Theme Studio - Create Chrome Themes
+Chrome Keyboard Shortcuts
+⁠Chromium Hardening Guide - Chromium Security Focused Guide + Config / 
+Browser Extensions
+ WebExtension.org or MyBrowserAddon - Open-Source Extension Indexes
+️ Adblocking Extensions
+️ Translation Extensions
+️ Download Managers
+️ Video Downloaders
+️ Image Downloaders
+️ Productivity / Site Blocking
+️ Bookmark Managers
+ Stylus - Custom Website Color Schemes / 
+ Stylus Styles - User Styles, 2 / OLED / Oldschool / Catppuccin
+ Dark Reader / , Midnight Lizard or Custom Dark Mode - Dark Mode
+ Auto Tab Discard /  or Tab Wrangler - Discard Inactive Tabs
+ Clipboard2File - Firefox / Chrome - Upload Images from Clipboard
+CRX Viewer - View Extension Source Code
+Extensions CSE - Multi-Site Extension Search
+Chrome Stats - Compare / Analyze Chrome, Firefox, and Edge Extensions
+Vimium / , Surfingkeys, Tridactyl, Web Search Navigator, Shortkeys or Vimium C - Keyboard Shortcuts
+ScrollAnywhere / Chrome - Improved Browser Scrolling
+Custom Scrollbars - Custom Browser Scrollbars
+Quick Tabs - Quickly Switch Between Current & Recently Closed Tabs
+Custom Page Zoom - Improves Zoom Functionality
+User Agent Switcher - Switch Your User-Agent
+⁠CRXInstaller - Use Chrome Extensions in Firefox Forks, Floorp, Librewolf, etc. / 
+⁠OneTab or One Tab Group - Tab Managers
+Snooze Tabs - Temporarily Snooze Tabs
+AutoRefresh or Tab Auto Refresh - Refresh Tabs
+Dictionaries or Definer - Popup Dictionaries
+CustomRightClickMenu - Custom Right Click Menu
+BigSearch or SearchJumper - Context Search
+Selecton - Text Context Menu
+⁠LinkHints - Adds Ability to Click Links via Keyboard
+Magnifying Glass - Magnify Webpages
+Print Edit WE - Firefox / Chrome - Edit Pages to Make them Printable
+Read Aloud - Text to Speech /  / 
+PageZipper, Infy Scroll or AutoPagerize - Merges a Site's "Next" Pages
+Turn Off the Lights or Theater Mode - Play Videos in Theater Mode
+GlobalSpeed or Video Speed Controller - Control Speed of Videos
+Indie Wiki Buddy - Redirect Fandom / Fextralife to Indie Wikis / Redirect List
+Fake Data - Fill Forms with Fake Data
+External App Button - Connect Browser to External Apps
+Stylebot - Modify Webpages
+SocialFocus - Hide Distracting Elements on Social Media Sites
+uBlacklist - Google Search Results Filter / 
+Always Visible - Always Active / On-Top Window
+⁠Circadian or Screen Color Temperature - Auto-Adjust Display Color / Temperature
+ColorZilla or ColorFish - Color Picker
+Clippings or Quick Copy - Clipboard Manager
+Emoji Addon - Quickly Copy / Paste Emojis
+Copycat - Copy Content in Multiple Formats
+Allow Right Click - Force Enable Right Click / 
+Copy Selection as Markdown - Copy Text as Markdown
+CopyFish - Grab Text from Images / 
+Max Focus or ⁠Prelook /  - Preview Links
+Get-cookies.txt or ExportCookies - Cookies Exporters
+Cookie-Editor - Cookie Editor
+Link Gopher, Link Extractor, Copy Selected Links or CopyLinks++ - Extract / Copy Links on Webpages
+⁠QR Code Buddy - QR Generator / Customizable / Extension
+CopyTabTitleUrl - Copy Title / URL of a Tab
+Distil or Update Scanner - Page Change Detection / Notification
+Offline Mode - Disconnect Browser from the Internet
+Page Edit - Turn Webpages into Editable Documents
+SingleFile - Save Webpages as HTML
+Listly - Webpage to Spreadsheet Converter
+Favicon Detector - Detect Website Favicons
+Betterviewer - Improved Web Image Viewer
+behind! - View Background Images
+Smart Upscale - Browser Image Upscaling
+UI.Vision RPA - Workflow Automation
+Streak - Email Engagement Tracker
+Broken Link Checker - Checks Page for Broken Links
+GoFullPage, Easy Screenshot or FireShot - Full Page Screenshots
+Bulk URL Opener or Open-Multiple-URLs - Open Multiple URLs in One Click
+PronounDB - Pronoun Addon
+Tab Session Manager, Sessionic or Session Buddy - Session Managers
+Peek - Shows Images & Videos Behind Links & Thumbnails
+Firefox Extensions
+ Firefox Addons - Firefox Addon Store
+ FoxyTab - Tab Tools
+ Sidebery, TreeStyleTabs, Tab Stash or Simple Tab Groups - Tab Managers
+Firefox Containers, Container Tab Groups or Temporary Containers - Separate Firefox Sessions / Guide
+ContextSearch web-ext - Search Selected Text / Multi Site Search
+FoxyLink - Link Tools
+Snap Links Plus - Select, Copy or Open Multiple Links at Once
+Multithreaded Download Manager - Download Manager
+cliget - Download Files from Command Line
+FX Cast - Enable Chromecast in Firefox
+⁠CRXInstaller /  (nightly) or Firefox Scripts - Chrome Extensions in Firefox
+Dark Background and Light Text - Dark Mode
+Bookmarks Organizer - Bookmark Cleanup
+Bookmark Batch-Updater - Modify Properties of Multiple Bookmarks
+New Tab Override - Pick Site that Opens in New Tabs / 
+Multi Tabs - Multi Tab Word Search
+Search Site WE - Search Current Domain
+Firefox Color or SwiftTheme - Custom Firefox Theme Creation
+Adaptive Tab Bar Colour - Changes Theme to Match Site Appearances
+Gesturefy - Mouse Gestures
+User-Agent String Switcher - Switch Your User-Agent
+Chrome Mask - Use Chrome-Only Sites on Firefox / 
+SoundFixer - Fixes / Increase Browser Audio
+PWAsForFirefox - Install Progressive Web Apps
+Chrome Extensions
+ Chrome Web Store or Crx4Chrome - Chrome Addon Stores
+ chromium-web-store - Add Extensions to Ungoogled Chromium
+ Clipper - Copy Content in Multiple Formats
+Extensity /  or Extension Manager - Extension Managers
+⁠CRX Downloader - Chrome Extension Downloader
+WebCRX - Easily Install Local CRX Files
+Source Downloader - View Extension Source Code / Guide
+Transpose - Online Video Pitch Shifter, Speed Changer and Looper
+Smart Mute - Tab Mute Manager
+Volume Master - Increase Browser Volume
+Text Blaze - Create Text Snippets
+TabCopy - Copy Tabs to Clipboard
+Linkclump Plus - Select, Copy or Open Multiple Links at Once / 
+Bookmarks Cleanup - Bookmark Cleanup
+Night Shift Redux - Adapts Display Color to Time of Day
+SmoothKeyScroll - Smooth Key Scrolling
+Text to Image - Text to Image
+Bookmark Dupes - Remove Dupe Bookmarks
+⁠Tabler, Supatabs, Prune /  or Tab Modifier - Tab Managers
+Lazy Tabs - Auto Discard Inactive Tabs
+Rearrange Tabs - Rearrange Tabs
+Popup Tab Switcher - Improved Tab Switching
+⁠Country Flag Fixer - Fix Browser Flag Emojis
+Caffeine - Prevent OS from Sleeping
+uAutoPagerize or Infy Scroll - Merges a Sites "Next" Pages
+Amino - Customize Webpage CSS
+Disable All Extensions - Disable All Extensions
+Safari Extensions
+Userscripts - Safari Userscript Manager / 
+Turn Off the Lights or Dark Reader Script - Dark Mode
+CSE - Custom Search Engine / 
+PiPifier - Picture in Picture Mode
+Userscripts
+ Greasy Fork / , OpenUserJS, ScriptCat or Userscripts - Userscript Stores
+ Awesome Userscripts, XIU2 (use translator) or Userscript.zone - Curated Userscript Indexes
+️ Google Search Userscripts
+ Violentmonkey /  / , ⁠ScriptCat /  /  or FireMonkey /  - Userscript Managers
+ Greasy Fork Tools - Enhancements / Tweaks / Cleanup Script / Themes
+ Picviewer CE+ - Image Viewing Tool
+h5player - Add Features to HTML5 Video Players / 
+Userscript-Plus - Discover Userscripts for Current Webpage
+Select All Checkboxes - Auto Check All Boxes
+Always Remember Me - Always Tick "Remember Me"
+Google Hit Hider - Hide Sites in Search Results
+Remove Bing CK - Remove Bing CK Redirects
+DownloadAllContent - Download Content from Pages
+Microsoft Store Direct Download - Microsoft Store Direct Downloads
+⁠Pinterest Power Menu - Pinterest Improvement Script
+Maximize Video - Maximize Playing Videos via Button
+Pagetual - Merge Sites "Next" Pages
+Mouseover Popup Image Viewer - Shows Images & Videos Behind Links & Thumbnails / 
+Archiving 
+Archive Services
+️ 4chan Archives
+ Internet Archive - Internet Archive / Tools
+ Wayback Machine - Archive Web Pages
+ Wayback Machine Tools - Downloader / Browser Extension, 2 / Script / Auto Load
+ Web Archives or Resurrect Pages Fork - Browser Extensions
+ CachedView or Quick Cache - Aggregate Cache Results
+Archive.today / .li / .ph / .vn / .fo / .md - Archive Web Pages / Paywall Bypass
+Ghost Archive - Archive Web Pages
+WebArchive.io - Archive Web Pages
+ArchiveTeam - Archiving Project / Wiki / Full Site Archive
+Perma.cc - Create Permalinks
+⁠Web Screenshots - Website Screenshot Archive
+Web Archiving Tools
+ Awesome Web Archiving - Web Archiving Tools
+ Data Hoarding - Data Hoarding Resources
+ Webrecorder - Open-Source Archiving Tools
+️ Twitter Archiving
+️ YouTube Archiving
+ ArchiveBox - Self-Hosted Web Archiving / 
+ MarkSnipNew or MarkdownDown - Site to Markdown Tools
+ HTTrack - Website Downloader / 
+ Kiwix / Library / Zim Converter / Wiki DL Guide /  /  or DownloadNet (dn) - Offline Website Readers
+ datahoarder-website-to-markdown - Index to Markdown Tool
+Tubeup - Multi-VOD Service to IA Uploader
+Irchiver - Automatic Web Browser Screenshots
+Monolith or Single File - Save Webpages as HTML
+WAIL - GUI for Archiving Tools / 
+ReplayWeb or OldWeb - View Web Archive Files
+ArchiveWeb.page - Browser Extension
+WikiTeam - Archive Wikis
+Wayback - Web Archiving Tool
+Wget2 / Commands, SuckIT, Cyotek WebCopy, Website Downloader or PageRip - Website Downloaders
+Archivematica - Digital Preservation System
+wallabag - Save Articles
+CopySite - Copy Websites
+Scoop - Capture Engine
+Web Scraping / Crawling
+ Awesome Web Scraping or Web Scraping FYI - Web Scraping Tools / Resources
+⁠FlareSolverr, Byparr or ⁠Trawl - Challenge-Solving Proxies
+SpiderSuite - Advanced Web Crawler / 
+Heritrix - Internet Archive's Web Crawler / 
+80legs - Cloud-Based
+Crawly - Online Scraper
+⁠Scrapling - Web Scraper
+web.scraper.workers.dev - Web Scraper
+Waymore - Web Scraper
+grab-site - ArchiveTeam Web Crawler
+Instant Data Scraper - Browser Extension
+brozzler - Web Crawler
+Crawl4AI - LLM-Friendly Scraper / Crawler
+Open Source Intelligence 
+ Awesome OSINT - Awesome OSINT
+️ Domain / DNS Info
+️ Search Engine OSINT
+ IntelTechniques or OSINT Techniques - OSINT Resources
+ Analyst Research Tools or ⁠OSINT Cabal - Online OSINT Tools / 
+Osintracker - Track Your Investigations
+Cyber Detective - Tools, Techniques, and Projects / 
+Mitaka - OSINT Search Extension
+Harpoon - OSINT CLI Tool
+OSINT Dojo - OSINT Guides
+non-typical-OSINT-guide - OSINT Guides
+⁠UK-OSINT - OSINT Guides
+What is OSINT? - Article
+The Key to Unlocking the Web's Secrets - Article
+Malfrat's OSINT Map - Interactive Map
+OH SHINT! - OSINT Blog
+OSINT Collections
+OSINT Combine - OSINT Investigation Tools
+Bellingcat - Online Investigation Toolkit
+Reuser - OSINT Resource Discovery Toolkit
+The Pika's OSINT ToolBox - General Index / 
+Cyber Detective's OSINT Collection - General Index
+Nixintel's OSINT Resource List - General Index
+Technisette's OSINT Tools - General Index
+OSINT - General Index
+UK-OSINT - General Index
+⁠Awesome OSINT For Everything - General Index / 
+OSINTFramework - General Index
+AsINT_Collection - General Index
+OSINT4ALL - General Index
+OSINT All - General Index
+⁠OSINT BIBLE - General Index
+OSINT Tool Explorer - General Index
+OSINT Resources - General Index
+OSINT Essentials - General Index
+OSINTgeek - General Index
+Awesome Search Engines - OSINT / Cybersecurity Search Engines
+Social-Media-OSINT - Social Media Index
+OSINT for Countries / V2 - Indexes Organized by Country
+DiscordOSINT - Discord OSINT Index
+The OSINT Toolbox - Telegram OSINT Indexes
+Edit this page
+Pager

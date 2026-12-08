@@ -1,0 +1,752 @@
+Image Tools
+Image Editors, Generators, Compress
+
+Got feedback?
+We'd love to know what you think about this page.
+Share Feedback
+Image Editing 
+Editing Software
+️ Editing Software or Keyflame - Editing Software
+️ Android Editors
+ ⁠Affinity /   / Linux / No Login Method / 
+ GIMP /    / Photoshop UI / Texture Synthesizer /  /  / 
+ ImageMagick /     / Scripts / 
+⁠PaintFE /    / 
+Photon /   
+LazPaint /    / 
+⁠Schist /      / 
+PhotoDemon /  / 
+⁠RapidRAW /    /  / 
+Paint.net /  / 
+Hugin - Panorama Image Generator /   
+Scribus or Quarkdown /  - Page Layout & Typesetting Programs /   
+Darkroom / 
+SeaShore / 
+Compositor /  / 
+Online Editors
+ Pixlr - Simple Editor / Hide Premium / Unlimited Saves
+ Lunapic - Multi-Tool
+ Photopea - Full-Featured
+BitMappery - Full-Featured
+⁠Schist - Full-Featured / 
+⁠PaintFE (Web) - Full-Featured
+Resize Pixel - Multi-Tool
+MiNi Photo Editor - Simple Editor / 
+Polotno Studio - Simple Editor
+UpperPix - Simple Editor
+webp2jpg - Simple Editor
+edit.photo - Simple Editor
+Mara - Multi-Tool
+Content Removers
+ Rembg - Background Remover /    
+wipe.photos or HAMA - Object Removers / 
+⁠BG0 - Background Remover /  / 
+Pixelcut - Background Remover / 
+⁠BRIA RMBG 3.0 - Background Remover / 
+Adobe Express Background Remover - Background Remover / 
+Cutout - Background Remover /  / 
+BG Bye - Background Remover /  / 
+⁠BrainDeadBackgroundRemover - Background Remover / 
+⁠OpenScissors - Background Remover /   
+Segment Anything - Visual Segmentation / 
+Upscale / Restore
+ OpenModelDB - AI Upscaling Model Database /  / 
+ Upscayl - Image Upscaling /    / 
+ Waifu2x - Anime Image Upscaling /    / WebUI, 2
+ image-upscaling - Image Upscaling / 
+⁠bigger.pics - Image Upscaling / 
+chaiNNer - Image Upscaling /    / 
+InColor - B&W Image Colorization /  / Requires Sign-Up
+Real-ESRGAN - Image Restoration Algorithms /   
+Face Restoration or CodeFormer - Face Restoration Algorithms /   
+WaifuXL - Anime Image Upscaling /  / 
+Bigjpg - Image Upscaling / 
+Crisp Photos - Image Upscaling / 
+⁠Upscal - Image Upscaling /  
+Final2x - Image Upscaling / Self-Hosted
+Lossless Scaling (search) - Image Upscaling
+ImgUpscaler - Image Upscaling / 
+QualityScaler - Image & Video Upscaling / 
+resdet - Detect Source Resolution of Upscaled Images /   
+Image Effects
+️ ASCII Art
+ ⁠Grainrad, PhotoFunia, effect.app, Mosh, Polaroma, ⁠Tooooools or Image Mage - Image Effects / Filters
+⁠Image Glitcher or glitch2 - Glitch Images
+⁠Image95 - Retro Image Effects / Filters
+⁠Lumo - ASCII, Dot, Braille, Block, Line, etc
+Palettum - Add Custom Color Palettes to Images & GIFs / 
+⁠Collaigo - Collage Maker / 
+VHS-Engine - VHS Effect Editor ⁠
+AIDraw or ⁠FiniteCurve - Turn Photos into Line Art
+Tiler - Mosaic Image Generator /   
+Fotosketcher - Turn Photos into Artwork / 
+Mimi - Turn Photos into Coloring Book Sketch
+ordered-dither-maker, ⁠Dithering Studio, BDFM, Ditherista or Dither Me This - Image Dithering / Bitmap Generators
+Rutt-Etra-Izer - Scanned-line Images
+Geometrize - Redraw Images with Geometric Shapes / 
+PBNify - Paint by Number Tool
+Party-ify - Party-ify Images
+Linux Image Editing
+Mac Image Editing
+Image Creation 
+ PuccaNoodles' Sheet - Image Creation Resources
+️ AI Image Generators
+️ Art Education
+Painting / Drawing
+️ Digital Art Brushes - Download Brushes
+ Krita - Painting App /     / AI Generation / Docs / 
+ Inkscape - Drawing / Sketching /    / 
+ miniPaint - Browser Painting /  / 
+ Pinta - Painting App /    / 
+Magma, ⁠MagicalDraw or malmal - Collaborative Drawing / 
+DrawPile - Collaborative Drawing /     
+⁠Wigglypaint or FizzPaint - Browser Painting / Animated Brushes / 
+FireAlpaca - Painting App /  
+PixiEditor - Vector Editor / Painting App /    /  / 
+KRESKA.art - Browser Painting / Drawing / 
+Milton - Infinite Canvas Painting /   / 
+AutoDraw - AI Drawing Tool / 
+⁠VibePaintAI - AI Painting Tool / 
+⁠Provector - Vector Editor /  / 
+Graphite - Vector Editor /  /  / 
+⁠Vectorpea - Vector Editor / 
+Scissor - Vector Editor /  / 
+Tilda - Vector Editor / 
+HeavyPaint - Water Color Painting /   
+Mixbox Painter - Realistic Paint Mixing / 
+Vervette - Realistic Fluid Painting / 
+ArtistAssistApp - Useful Painting Tools / 
+Inscribed - Sketch-Based Slides /  / 
+Sketch Toy - Drawing / Sketching / 
+tldraw - Drawing / Sketching / 
+Ok! So - Drawing / Sketching / 
+Kleki - Drawing / Sketching / 
+Sketchbook - Drawing / Sketching /  
+Fresco - Drawing /  
+Concepts - Drawing / Sketching /   
+MonsterMash - Sketch-Based Modeling & Animation Tool / 
+IOGraphica - Turn Mouse Movement into Art /   
+Perfect Freehand - Draw Free Hand Lines /  / 
+minimator - Create Grid-Based Drawings /  / 
+Perspective Tools - Interactive Perspective Grids / 
+Animated Drawings, FAIR Animated Drawings, MotorPen - Animate Drawings
+DrawTab - Drawing Tablet Info / Wiki
+Pixel Art / Sprite Sheets
+ Awesome Pixel Art - Pixel Art Resource Index
+️ Pixel Art Animation
+ Aseprite - Pixel Art Editor /    / Guide
+ LibreSprite - Pixel Art Editor /    / 
+ Piskel - Pixel Art Editor / 
+rx - Pixel Art Editor /   /  / 
+PixiEditor - Pixel Art Editor /    /  / 
+CSprite - Pixel Art Editor /    / 
+PyDPainter - Bitmap Graphics Editor /    / 
+Paint Of Persia - Rotoscoping Pixel Art Tool /  
+Pixelated - Pixel Art Editor / 
+⁠Xprite - Pixel Art Editor /  / 
+fizzy - Pixel Art Editor /    / Web App / 
+PixilArt - Pixel Art Editor / 
+⁠Poxil - Pixel Art Editor /  / 
+GraphicsGale - Pixel Art Editor / 
+JPixel - Pixel Art Editor / 
+⁠KPix - Pixel Art Editor /    
+SpookyGhost - Pixel Art Editor /    
+PixelartVillage, ⁠Pixel Art Village, ⁠Pixel Converter, Pixel It or Pixelart Converter - Image to Pixel Art Converters / 
+GB Dot Converter - Image to Game Boy Style Art Converter / 
+⁠Makapix Club - Pixel Art Sharing + Editor for LED/DIY Devices
+Pixelorama - 2D Sprite Editor /     /  / 
+⁠The Spriters Toolkit - Sprite Sheet Toolkit / 
+pixeldudesmaker or Creature Mixer - Sprite Generator / 
+Nasu - Sprite Sheet Editor /    
+Pixel Snapper - Auto-Fix Pixel Art into Grids /  /  / 
+Pixel Reconstructor, Pixel Refiner, Pixel Art Upscaler, ⁠Pixel Art Fixer /  or Pixel Art Scaler - ⁠Pixel Art Upscalers / 
+GIF Tools
+ Gifski - GIF Encoder /    / 
+ EZGif, ⁠Klipy or GIFnText - GIF Generators / 
+⁠GIFBloomNew or ⁠3D Gif Maker /  - Online GIF Tools
+⁠PicMix - Glitter Style GIF Creator
+Gifsicle - GIF Generator /    / 
+Giphy, Tenor, Gifer, GIFVibe, GifCities, Animations or GIFBin - View / Download GIFs
+⁠AnimGifMoji - GIF to Emoji Converter
+DrawIsland or Sketch Machine - Create GIFs from Drawings
+ScreenToGif - GIF Recorder /  / 
+licecap - Create GIFs via Screencasts /    / 
+ugiffer - Create GIFs via Screencasts / 
+blinkies.cafe /  or ⁠88x31px Button Generator - Create Retro Blinkie GIFs / 88x31 Badges
+Babamos 88x31, matdoes, 88x31 Buttons, 88x31 Collection or Web Badges World - Download Retro 88x31 Web Badges / Blinkies
+⁠DotChibiko or ⁠Minecraft Chibi Skin Maker - Generate Chibi Style GIFs from Minecraft Skins
+Meme Tools
+ Know Your Meme or FindThatMeme - Meme Databases
+ImgFlip / Remove Watermarks, 2, MemeBetter, Classic Memes or Emacs Meme Generator - Meme Creators
+MemeCam - AI Meme Generator
+GreenScreenMemes - Green Screen Memes
+TweetGen - Fake Tweet Creator
+iFake - Fake Text Creator
+⁠UTDR SoupGen or Undertale Textbox Gen - ⁠Undertale / Deltarune Text Box Generators
+⁠OneShot Textbox Generator - OneShot Text Box Generator
+Objection! - Ace Attorney Courtroom / Objection Generator
+⁠Iceberg Threads - Iceberg Chart Generator
+Frinkiac - Simpsons Meme Generator
+Morbotron - Futurama Meme Generator
+LowQualitymemes - Low Quality / Cursed Meme Generator
+JOE PFP Builder - Create Custom JOE Emojis
+YouWouldntStealAWebsite - "You Wouldn't Steal" Meme Generator
+BreakYourOwnNews - Breaking News Meme Generator
+AnimorphGenerator - Animorph Image Generator
+AwesomeCars - Drip Car Memes
+GIFMemes - GIF Memes Creator
+Animation
+Design Resources / Ideas 
+️ Design Resources
+️ ⁠Doodlemancy - AI-Free Reference Site Index
+ archives.design - Graphic Design Archive
+ Muzli, ⁠Fuse.kiwi or ⁠Cosmos - Design Inspiration Sites
+⁠everywhere.tools - Design Tools / 
+CARI or CARI Are.na - Design Aesthetics History
+People’s Graphic Design Archive - Graphic Design History / Archive
+⁠AIGA Design Archives - Graphic Design History / Archive
+One Page Love - Single Page Site Design Ideas
+⁠Packaging of the World - Package Design Archive / Inspiration / 
+SMPoster - Poster Designs
+⁠Annual Report Archive - Vintage Corporate Annual Report Covers
+AnotherGraphic - Typography Designs
+The Boolean Game - Learn Boolean Operations in Vector Editors
+Design Apps
+ Figma - Design Collab App / 
+Plasmic - Design Collab App / 
+Canva - Design App /    / Hide Pro Elements / Invites
+lunacy - Design App /   
+VistaCreate - Design App / 
+⁠Doory - Design App /  / 
+Penpot - Design App & Prototyping Platform / 
+blush - Illustration Design / 
+Pattern Ninja - Background / Pattern Design / 
+Pixelied - Online Design Tool / 
+⁠Antlii - Online Design Generators
+⁠Pomelli - Brand Content Generator
+⁠Dirty Little Zine - Printable Zine Creator
+Icons / Avatars
+️ SVG Icons / SVG Tools
+ Alphacoders Avatars - PFPs / Avatars
+ Picrew - Avatar Creator
+Neka - Avatar Creator
+⁠DiceBear - Avatar Creator / 
+⁠Icon Gen - Logo to Avatar / Icon Generator
+⁠Pico - Icon Editor / 
+PixelMe or Avatar Mixer - 8-bit Avatar Creators
+⁠Square Face Generator - Square Face Avatar Generator
+⁠Icon Z, Avatar Maker, Avataaars or Personas - Simple Face Avatar Creators
+MultiAvatar - Generate Random Avatars
+⁠CHARAT - Anime Style Avatar Creator
+⁠SkinSprite Studio - Generate Chibi Style Avatars from Minecraft Skins
+⁠FreeLogoMaker, ⁠BrandCrowd, ⁠Logo Surf or OnlineLogoMaker - Logo Creators
+Worldvectorlogo, ⁠Brandfetch, Brands of the World, seeklogo or SuperTinyIcons - Search Brand / Company Logos
+Logo Fast or LogoFreeway - Simple Logo Creators Based on Premade Icons
+LogoMaker - Generate Logos Based on Project Name & Style
+PFP Finder - PFPs / Avatars
+Random Avatars - PFPs / Avatars
+pfps.gg - Profile Picture Index
+Innocenzi - Round Avatar Creator
+RealFaviconGenerator - Favicon Generator
+Textures / Patterns
+ AmbientCG - Textures
+TextureTown - Textures
+Icons8 Textures - Textures
+⁠3D Textures - Textures
+Textureking - Textures
+Texture Labs - Textures
+Transparent Textures - Textures
+⁠Free PBR - Textures
+Texture Club - Textures
+⁠ShareTextures - Textures
+⁠VasTexture - Textures
+TextureCan - Textures
+TexturesForFree - Textures
+texture4photoshop - Textures
+MatLib - Textures
+TextureNinja - Textures
+cgbookcase - Textures
+Subtle Patterns - Patterns
+Background Tiles - Patterns
+Pixela or TextureLab - Texture Generators
+TextureLab - Procedural Texture Generator /  / 
+Material Maker - Procedural Texture Creator
+DoodDad, Repeater, PatternPad, patternico, Repeater, more.graphics or Haikei - Pattern Generators
+Noise & Gradient, ⁠FeralUI Gradients, PhotoGradient, BGJar, MeshGradient or BGGenerator - Background / Gradient Generators
+Tabbied or Slopes - Art Pattern Generators
+The Textures Resource - Game Textures
+Trianglify.io - Low-Poly Texture Generator
+Free Assets
+ Free Design Assets or Freesets /  - Design Asset Site Indexes
+Gumroad / Enter $0 / Some NSFW
+⁠Salvaged
+Cg_peers Archive
+PNGTree
+TianUI
+Designer Candies
+PSDLY
+Unblast
+Gift4Designer
+CGPerec
+SearchGFX
+designersgan9
+Free_Design_Files
+WockupWorld
+OnlyGFX
+The GFX
+Graphics Materials
+desiignertm
+all_psd
+Playersdsg
+DOPE Editing
+desgang
+creativemrkt
+freepsdvn
+PrivateDesigner
+Solutioonn
+ae-project
+godownloads
+PanosFX or Fix the Photo - Photoshop Actions
+Download Images 
+ designer - Image Download Site Indexes
+️ PNG Images / Clipart
+ gallery-dl / , ⁠Rip Anything From Anywhere, RipMe, WFDownloader, ImgDownloader, SCrawler /  or Image Extractor - Image Download Tools
+same.energy - Visual Search Engine
+Dezoomify - Download Zoomable Images
+PixelJoint or Lospec - Download / Share Pixel Art
+shot.cafe, ⁠StillsLab, FanCaps, Movie Screencaps, Animation Screencaps, or Film Grab - Media Screenshots / Stills
+Free Classic Image - Vintage / Retro Image Collection / Some NSFW
+Footyrenders - Football Related Images
+PSDGraphics - PSD Files
+Placeit - Image Templates
+MariaLetta - Free Doodles
+Block Posters, PosterRazor or Rasterbator - Create Printable Posters
+Image Search Engines
+ Search by Image - Browser Extension
+ Yandex Images or Mavink - Image Search
+ SauceNao - Art Reverse Image Search / Some NSFW / Extension
+ SmartImage - Reverse Image Search App
+ Google Lens - Reverse Image Search
+ TinEye - Reverse Image Search / Extension
+⁠Bing Visual Search - Reverse Image Search
+Copyseeker - Reverse Image Search
+infini.wtf - Reddit Image Search
+IQDB - Reverse Image Search
+MaxURL - Larger Image Search / 
+VISE - Image Search with Search Queries
+RootAbout - Archive / OpenLibrary Reverse Image Search
+Multicolr - Color-Based Image Search
+trace.moe, ⁠Onegai or Saucekudasai - Anime Reverse Image Search
+Pose Search - Pose Reference Image Search / 
+⁠Angle Ref Search - Head Pose Reference Image Search
+Stock Images
+TIP
+Royalty-free implies images free for personal or commercial use with some usage restrictions (see site's TOS). CC0 stands for Creative Commons Zero and means images are public domain. Sites not tagged have licensing that varies.
+
+ Awesome Stock Resources - Stock Photo Index
+ Unsplash - Stock Photos / Royalty-Free
+O-DAN or LibreStock - Stock Photo Search Engines
+DownPic - Paid Stock Photo Downloader
+Pixabay - Stock Photos
+Adobe Stock - Stock Photos / Royalty-Free
+Pixnio - Stock Photos / Royalty-Free
+Pikwizard - Stock Photos / Royalty-Free
+Pexels - Stock Photos / Royalty-Free
+Pixelmob - Stock Photos / Royalty-Free
+diverseui - Human Face Photos / Royalty-Free
+themeisle - Stock Photos / CC0
+PxHere - Stock Photos / CC0
+focastock - Stock Photos / CC0
+Foodiesfeed - Food Photos / CC0
+freenaturestock - Nature Photos / CC0
+Burst - Stock Photos
+Hippopx - Stock Photos
+BarnImages - Stock Photos
+Lummi - AI Generated Stock Photos
+Smithsonian Open Access - Smithsonian High-Quality Photos
+desirefx - Stock Photo Overlays
+creativity103 - Abstract Background Photos
+Warren Photographic - Animal Photos
+PhyloPic - Animal Silhouettes
+iwaria - African Photos
+twnsnd - Vintage Photos / Public Domain
+Common Clip - Vintage Photos / Artwork / Public Domain
+⁠PICRYL - Public Domain Images
+PNGIMG or stickpng - PNG Photos / Noncommercial License
+freepikuz_pro - FreePik Downloader
+Flickr Commons - Public Photo Archives / Downloader
+Shutterstock Premium, freestockphotos or Shutter - Shutterstock Telegram Downloaders
+Nohat, cgispread, Vecteezy or FreeDesignFile - Stock Photos / Vectors
+publicdomainvectors, Free Vector, VectorJunky, freevectors or vector4free - Vector Images
+VectorPortal or VectorStock - Vector Images / Creative Common Attribution
+123freevectors - Background Vectors
+mockups-design, zippypixels or Mockups - Product Mockups
+Art / Illustrations
+️ Digital Art Collections
+ ArtStation - Online Art Gallery / Fanart
+ Pixiv - Japanese Fanart
+ Pixiv Tools - Downloader, 2 / Rankings / Official Frontend / Frontend List / Preview, 2 / Android
+ Danbooru, ⁠Gsbooru, Sankaku Complex, Safebooru, TBIB or yande.re - Anime-Style Image Booru's / Downloader
+ hydrus - Booru-Style Media Tagger / 
+⁠Kultura - Art Discovery / Curation Platform
+Buzzly - Online Art Gallery / Fanart
+⁠Sheezy.Art - Online Art Gallery / Fanart
+⁠Artgram - Online Art Gallery / Fanart / 
+Artfol - Online Art Gallery / Fanart
+Cara - Online Art Gallery / Fanart
+DeviantArt - Online Art Gallery / Fanart
+InkBlot - Online Art Gallery / Fanart / Requires Sign-Up
+⁠Zerochan - Japanese Fanart / Some NSFW / 
+⁠PidgiWiki - Video Game PNGs / 
+freeillustrations, ⁠CocoMaterial, Kitbitz, DrawKit, Irasutoya, NiceIllustrations or manypixels - Illustrations
+Icons8, LostGeometry, 3D Illustrations - 3D Illustrations
+StorySet, unDraw, blush or Humaaans - Customizable Illustrations
+Pastel - Marker Illustrations
+Fresh Folk or lukaszadam - Illustrations of People
+free-gophers-pack - Gophers Illustrations
+⁠Old Book Illustrations, ⁠Inside Out Library or ⁠FreeVintageIllustrations - Public Domain / Vintage Illustrations
+Buhitter - X.com Illustration Search
+⁠Boorusama /  or Waifu Deck /  - Multi-Booru Apps / 
+imgbrd-grabber - Booru Image Downloader
+Artbreeder - Image Discovery / Combining
+TEv2 - Share Your Drawings
+Media Covers / Posters
+️ Album Artwork
+ Ben Dodson, 2 - Movies / TV / Music / Comic / Book / Anime / Manga
+BigBoxCollection - 3D Game Boxes
+The Poster DB /  / , DVD Covers or MediUX - Movies / TV
+Movie Posters Gallery, Film On Paper, The Poster Collector or IMP Awards - Movies
+GameTDB, The Cover Project, LibRetro Thumbnails or Gaming Alexandria - Games
+Cover Century - Movies / Games
+FanArt - Poster Fanart / 
+r/MoviePosterPorn - Movie Poster Subreddit
+Download Extensions
+Download all Images / 
+Cute Save Button / 
+svgexport
+SVG Gobbler
+Image Picka
+Wallpapers
+3D Models 
+ Thingiverse or Open3DLabNew - Share / Download 3D Models
+ Printables - Find Practical 3D Models Ready for Printing
+PolyHaven, CadNav, Open3dModel, Archibase, Sketchfab / GLB / FBX Export, ⁠Tripo Studio (temp mail), 3DArchive, ⁠3D Jungle, All STL, cgtrader or 3dsky - Download 3D Models
+Cults, Thangs, MakerWorld or Pinshape - Printable 3D Models / Requires Sign-Up
+⁠3DSearch / , ⁠3DmdbNew, ⁠PrintWhat, ⁠3D Assets or STLFinder - Multi-Site 3D Model Search
+3D Warehouse - 3D Models Compatible with SketchUp / Requires Sign-Up
+Pack 3D Models - Vehicle / Character 3D Models
+Figurosity - Human 3D Models
+Handz - 3D Hand Models
+Archive3D - Furniture / Accessories / Vehicle 3D Models
+poly.pizza - Low Poly 3D Models
+RIGModels - Rig / Animate 3D Models
+NASA 3D Resources - NASA 3D Models
+⁠McMaster or 3D Find It - Industrial / Engineering 3D Models / 3D Printable Hardware Parts + Tools
+⁠BIMobject - Architecture / Engineering BIM & 3D Models / Requires Sign-Up
+thebasemesh - Mesh 3D Models
+BlenderKit - 3D Model Library Integrated into Blender
+⁠Gridfinity, ⁠Multiboard, ⁠openGrid or Jerrari Design - 3D Storage Systems
+CosplayStaticFigure - Cosplay / Figurine 3D Models
+3DBrute, 3DZip or DesignConnected - 3D Furniture Models
+Vertex - 3D Icons
+Ameede - CNC / Laser Design Vectors
+Skybox - AI Generated 3D Environments
+PoseManiacs, Anatomy Doc or Adorkastock - Pose References
+3D Modeling Apps
+ Blender - FOSS 3D Modeling App / Forums / 
+ Blender Tools - Resources,  / Extensions / Communities / Addons / Plugins / Textures / Client Manager / Renderer / 3D Nodes / AI Render
+ MCprep - All-in-one Minecraft Blender Addon /  / 
+Meshy.ai / , ⁠Tripo Studio (temp mail) or TRELLIS /  / Hugging Face - AI 3D Model Generators
+VFXmed - Blender Addons
+Wings 3D - Cross-Platform 3D Modeling App / 
+⁠Dust3D - Cross-Platform 3D Modeling App / 
+Bforartists - Cross-Platform 3D Modeling App /  / 
+JustSketchMe - Cross-Platform 3D Pose Reference Tool
+MakeHuman - 3D Humanoid Modeler
+PoseMy.art, SetPose, DesignDoll, Magic Poser, Quickposes or JustSketchMe - Posing Tools
+Vectary, Womp, Bloom3D, ⁠3D Sewer or Zdog - Online 3D Modeling Tools
+FaceMaker - 3D Face / Avatar Generator
+Recursivity - 3D Tree Creator
+ModelViewer, 3DViewer or F3D - 3D Model Viewers
+⁠BumpMesh - 3D Model Texture Editor
+Armorpaint - 3D Painting / 
+SculptGL - 3D Sculpting
+MagicaVoxel or Goxel - Voxel Art Editor / Interactive Path Tracing Renderer
+3D Modeling Tools
+⁠ilove3d - 3D Model Tools / 
+Embossify, ⁠Image to 3D or Tripo3D - Image to 3D Model Converters
+⁠Kiri:Moto - Web-Based 3D Model Slicer
+3D Transformer - Rotate 3D Images
+3DConvert - Online 3D Image Converter
+PaintUp or ⁠VGGT - Make 2D Art into 3D
+⁠Normal Map Generator - 2D to 3D Texture Map Converter
+Mixer - 3D Texture Creation Software
+Keygen - 3D Key Model Generator
+⁠STL-thumb - Thumbnail Generator for 3D Model Files
+AliceVision - 3D Reconstruction / Camera Tracking / 
+Perspective Grid - 3D Perspective Tool
+Assemblr - Augmented Reality Image Creator
+MeshLab - 3D Mesh Processing / 
+⁠AutoRemesher - Automatic Quad Remeshing Tool
+Ninja Ripper / 2 - Extract 3D Models from Games
+3D Printing
+ Awesome 3D Printing - 3D Printing Resources
+Polymaker /  or Teaching Tech /  - 3D Printer Guides / Learning
+3D Printer Recs - Hobbyist 3D Printer Recommendations
+⁠SpoolScout - Search / Compare 3D Printing Filament Prices
+⁠step.parts - 3D Printing Step Files
+OrcaSlicer /  /  / , ⁠PrusaSlicer / , ⁠CrealityPrint or Ultimaker Cura - 3D Printing Software
+⁠keygen - Print High-Quality Copies of Your Keys
+⁠e-NABLE - Volunteer Own 3D Printer for use in Prosthetic Limb Printing
+CAD Engineering
+ ⁠Solid Edge - CAD App
+ Onshape - CAD Modeling with Real-time Collaboration
+Tinkercad - Educational CAD Modeling
+SendCutSend Education - CAD Engineering Study Guide / Videos / 
+SOLIDWORKS Practice Problems - CAD Engineering Practice Exercises / 
+FreeCAD - Parametric CAD Modeling / 
+⁠SolidCraft - Parametric CAD Modeling / Web Version
+⁠Chili3d - Web-Based CAD App / 
+BRL-CAD or OpenSCAD - Cross-Platform CSG CAD Modeling
+LibreCAD or QCAD - 2D CAD Modeling
+Mayo - 3D CAD Viewer and Converter
+CadHub, CAD Mapper, ⁠CAD Blocks or GrabCAD - Free CAD Files
+Image Tools 
+ Creator Resources - Art / Animation Resources
+ Awesome Colab Notebooks - Image Colab Resources
+️ Color Scheme Tools
+ ImgOps - Image Operations Meta-Tool
+ Czkawka, AntiDupl or cbird - Duplicate Image Removers
+ Slowpoke Pics, ICAT or Image Comparison Tool - Image Comparisons
+odiff - Image Visual Difference Tool
+Picviewer CE+ or behind! - Turn Webpages into Image Galleries
+⁠Universal Sig Rotator - Rotates Image for Forum Signatures / Site Banners
+⁠PerspectiveFix - Perspective Correction Tool
+Image Color Summarizer - Image Color Summarizer
+Image Colors - Image Color Scatter Plot
+Image Pixel Sorter - Sort Pixels of Images
+Visual Center - Find the Visual Center of an Image
+BatchWatermark - Watermark Images
+Unwatermark - Watermark Removal
+Glaze or Nightshade - Protect Digital Art from AI Copies
+JPEGMedic ARWE - Ransomware-Encrypted Image Recovery Tool
+FaceFusion, Swapface /  or FaceSwapVideo - Face Swapping
+BooruDatasetTagManager - Booru Image Tagger
+Cluttr, ⁠Allusion, Diffractor / , Exif Sorter or TagStudio /  - Image File Organizers / Managers
+Image Compressors
+ Caesium - Compression Software / Web App / CLI / 
+ Squoosh - Compressor / Converter
+ Seopix - Batch Compressor / Editor
+optimize.photos - Batch Compressor
+CompressImage - Batch Compressor
+CrushImage - Batch Compressor
+Bulk Image Compress - Batch Compressor
+HiCompress - Batch Compressor
+Compress JPEG - Batch Compressor / Unlimited Upload
+TinyPNG or TinyJPG - Batch Compressor / 20MB Upload / 
+ImageSmaller - Compressor / 50MB Upload
+PNGQuant - PNG Compression Software / 
+Image Optimization
+ ImageMagick - Image Optimization & Editing /    / Scripts / 
+ Caesium - Compression Software /    / Web App / CLI / 
+ Squoosh - Compressor & Converter / 
+ Seopix - Compressor / 
+G'MIC - Image Optimization & Editing /   
+Converseen - Image Compressor & Converter /   
+PNGQuant - PNG Compression Software /    / 
+RedKetchup - Image Optimization / 
+optimize.photos - Compressor / 
+CompressImage - Compressor / 
+CrushImage - Compressor / 
+Bulk Image Compress - Compressor / 
+Pingo - Image Compressor /  / GUI
+Oxipng - Image Compressor /   
+YOGA - Image Optimization /  
+RIOT - Image Optimization / 
+Image Converters
+️ File Converter - Multi-Format Converters
+ Birme - Image Converter & Resizor / 
+reaConverter - Image Converter / 
+Knvrt - Image Converter / 
+Raw Pics - Convert RAW images to jpg/png / 
+⁠anyjxl - Image to JPEG XL (JXL) Converter / 
+Image Resizing
+ ⁠Dopmatico - Social Media Image Resizer / 
+Resize App Icon - Resize Square Images / 
+Bulk Image Resize - Image Resize / 
+BulkResizePhotos - Image Compress & Resize / 
+AutoCropper, Bulk Image Crop or Avatar Cropper - Cropping Tools / 
+Image to Text / OCR
+TIP
+Keep in mind most AI Chatbots have built-in image to text, and in many cases are even more accurate than OCR tools. Note that these can also hallucinate content that may not actually be there.
+
+ tesseract - CLI OCR /   
+ ⁠NormCap /    / 
+ Text Grab - Minimal OCR Tool /  / 
+ i2ocr / 
+gImageReader /  
+Umi-OCR /   / Alt Engines
+Capture2Text / 
+ImageToText / 
+GLM-OCR / 
+OCR.SPACE / 
+OCRTool / 
+OnlineOCR / 
+Image Viewers
+ ImageGlass /    /  / 
+ IrfanView / 
+ qView /    / 
+ JPEGView / 
+⁠Zeiger /  
+QuickView /  / 
+FastStone / 
+XnView MP /   
+Image Eye / 
+nomacs /    / 
+qimgv /   
+⁠Minimal Image Viewer / 
+Quick Picture Viewer / 
+Digikam /    / 
+oculante /  
+PicView /  
+Diffractor /  / 
+G'MIC /  
+⁠FlyPhotos / 
+PhotoQt /   / 
+ImagefanReloaded /  
+⁠Imagine / 
+⁠NeeView /  / 
+picturama /    / 
+BeeRef /  or PureRef - Reference Image Viewers /   
+HDRView or tev - HDR / Technical Image Viewers /   
+FlipFlip - Image Slideshow /   
+Offline Galleries
+TIP
+Note that the options listed in this section require self-hosting.
+
+ FOSS Photo Libraries
+️ Android Galleries
+ Immich / Resources / Storage Server / Bulk Uploader / Power Tools /  /  / 
+Damselfly / 
+Lap /    / 
+HomeGallery / 
+LibrePhotos / 
+Lychee / 
+PhotoPrism / 
+Photoview / 
+Photonix / 
+Memories - Self-host
+Piwigo - Self-host
+PiGallery 2 / 
+Chevereto / 
+Photofield - Self-host
+⁠Urocissa - Handles Millions of Images /  / 
+Online Galleries
+ Postimages - 32MB / Forever
+Rimgo, 2 - Imgur Frontend
+tixte - 15GB Storage Total / Forever / Requires Sign-Up
+lookimg - 20MB / Forever / Requires Sign-Up
+Horizon - 75MB (500MB Storage) / Forever / Requires Sign-Up
+imgchest - 10MB (30MB with Account) / Forever
+Imgur - 20MB Image / 200MB Animated / Forever / Upload Limits / Direct Link Grabber / Proxy / Unblocker
+Google Photos / Mobile - 200MB / 15GB Cloud / Forever
+Zonerama - Unlimited / Forever
+Ente - Unlimited / 10GB Cloud
+Piczel - 10MB / Forever / Requires Sign-Up
+TurboImageHost - 20MB / Forever
+⁠gotohp - Save Morphe Session for Unlimited Google Photo Uploads
+Google Photos Toolkit - Manage / Delete Google Photos
+⁠Google Photos Deduper - Google Photos Duplicate Remover
+Google Takeout - Export from Google Photos / Script / Migration Tool
+Image Hosts
+ ImgBB - 32MB / Forever
+ Catbox - 200MB / Forever / Proxy / ShareX Config / Tools / Extensions
+sxcu.net - Free ShareX Uploader Service / 95MB / N/A
+FreeImage.Host - 64MB (128MB W/ Account) / Forever
+YourImageShare - 200MB / Forever
+i - 8MB / Forever
+IMGPile - 97MB / Forever
+GIFYU - 50MB (100MB w/ Account) / Forever
+ThumbSnap - 48MB / Forever
+⁠AnonPic - 32MB / Forever
+⁠ImageUpload - 32MB / Forever
+Kepkuldes - 40MB / Forever
+Lutim - Forever
+⁠Img Fish - 95MB / Forever
+imgbox - 10MB / Forever
+Pikky - 19.5MB / Forever
+⁠Lightshot - Forever
+imagebam - 20MB / Forever
+imagevenue - 20MB / Forever
+FastPic - 25MB / Forever
+PicoShare - Self-Hosted
+Screenshot Tools
+ ShareX - Screenshot & Screen Recorder Tool /  / Image Hosts / File Manager /  / 
+ Flameshot /    / 
+ Zipline - Self-Hosted ShareX Server / 
+Greenshot /  / 
+KSnip /   
+FuseBase Capture - Chrome-based Extension
+PixpinApp /  
+ScreenshotX / 
+⁠Pilko - Video Frame Capture Tool
+VideoToJPG - Video Frame Extraction / 
+FRAMED - In-Game Screenshotting Tips
+Moocup /  or Screenshot Studio /  - Screenshot Editors / Mockups
+Screenshot Guru, Site-Shot or Pikwy - Take Screenshots of Websites
+paste.photos - Paste Image to Download / 
+How to Screenshot - Multi-Platform Screenshot Tutorials / 
+Palette Generators
+ Color Designer, Color Palette Pro / Guide, TheGoodColors, Super Color Palette, Nof /  or Coolors - Color Palette Generators
+Clariss or Color Picker - Generate Color Palettes from Images
+Color Space - Generate Gradient Color Palettes
+ColorKit - Generate Random Color Palettes
+Pigment, Eva Design System or Scale - Simple Color Palette Generators
+ColorBox, Randoma11y or accessiblepalette - Advanced Color Palette Generators
+Good Palette or Huemint - Generate UI Color Palettes
+UI Colors or Tints - Tailwind CSS Color Generators
+Color Pickers
+ BrandColors - Brand Color Palettes Index
+OKLCH or Picular - Color Pickers
+Colorpicker or Just Color Picker - Color Picker Desktop Apps
+ColourCode - Find Colors by Moving Mouse
+Geenes or Leonardo - Find UI Color Palettes
+Sorted CSS Colors - Find Similar CSS Colors
+Color Hunt, SchemeColor or Colorffy - Find Color Palettes
+Adobe Color - Find Color Palettes with Color Wheel
+Color Leap - Find Historical Color Palettes
+Photography / Cameras 
+️ Camera Comparisons
+️ Android Camera - Android Camera Resources / Tools
+r/Photography Guide or Cambridge In Colour - Photography / Camera Guides
+Camera Wiki - Camera Model Wiki
+PhotoFeeler - Get Photo Feedback
+⁠DaVinci Resolve / , darktable / , ⁠RapidRAW /  / , RawTherapee / , FerrumPix / , ⁠LightZone or Lightroom Classic on Linux - RAW Photo Editors /   
+HDRMerge - RAW Photography HDR Merge Tool / 
+PixelPeeper - Extract Lightroom Edits / Settings
+⁠Photons to Photos - Photographic Sensor Performance Data
+PhotoEphemeris - Photography Sunlight Calculator
+⁠DOF Simulator - Interactive Depth of Field & Bokeh Simulator
+MagicLantern - Custom Canon EOS Firmware / Unsupported /  / 
+CHDK - Custom Canon PowerShot Firmware
+fSpy - Still Image Camera Matching
+Image Comparison - Camera Image Quality Comparison
+Canon Camera Museum - History of Canon Cameras
+Photo Forensics / Metadata
+ Photo OSINT - Image OSINT Resources
+️ File Info / Metadata
+ FotoForensics, Sherloq or Forensically - Photo Forensics Tools
+ViewEXIF, Jimpl, ExifData, OnlineEXIFViewer, ExifLooter or CameraSummary - EXIF / Metadata Viewers
+exiftool / GUI / , EXIFRemove, scrambled-exif, MetaEditor, Metadata-Remover, adarsus or VerExif - Remove Meta / EXIF Data
+Pic2Map - Image EXIF data viewer with GPS support
+TheExifer, Photini or ColorPilot - Image EXIF Data Editors
+Picarta / , WherepixNew or GeoSpy - Image Geolocation Tools
+Image Identification Project - Image Identification Tool
+StegOnline, OpenStego, OpenPuff, stegano, hide-text or stegpy - Images Steganography Tools
+Aperisolve / 2 or stegextract - Steganography Analysis Tool
+Redacted - Blur, Pixelate or Blackout parts of Images
+Image Scrubber - Blur Images / Scrub Metadata
+Schizoware - Image Name / Hash Randomizer
+Base64 Image - Encode / Decode Images
+Edit this page
+Pager

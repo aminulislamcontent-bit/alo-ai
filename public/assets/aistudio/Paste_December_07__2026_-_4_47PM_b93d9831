@@ -1,0 +1,1046 @@
+Developer Tools
+Git, Hosting, App Dev, Software Dev
+
+Got feedback?
+We'd love to know what you think about this page.
+Share Feedback
+Dev Communities 
+ StackOverflow - Developer Forum
+ XDA - App Development Forum / 
+Spiceworks Community - Developer Forum
+DEV Community - Developer Forum
+Blind - Developer Forum
+IndieHackers - Developer Forum
+⁠late.sh - Command-Line Style Clubhouse / 
+⁠Graphics Programming - Graphics Programming Discord Server / 
+⁠Functional Programming - Functional Programming Community / Discord
+Tech-Blogs or HN Popularity - Blogs for Developers
+The Devs Network - Developer Chat
+Dev News 
+ KrebsOnSecurity - Cybersecurity News
+ Lobsters - Dev News / Highlighter
+DevURLs - Dev News
+daily.dev - Dev News
+⁠Frontend Dogma - Web Dev News Aggregator
+CyberInsider - Cybersecurity News
+This Week in Rust - Rust News / Updates
+hackertab.dev - Dev Browser Startpages / 
+Developer Learning 
+Developer Tools 
+ ⁠Awesome Minimalist - Curated Minimal Dev Frameworks
+️ Data Visualization / Diagrams
+️ Machine / Deep Learning
+️ Markup Tools / Markdown Editors
+ DevToys - Dev Multi-Tool App /    / 
+ DevDocs /  or ZealDocs - Dev Documentation /   
+ ImHex / Web Version /     /  or HexEd.it - Hex Editors
+ Free for Developers - Tool Index / 
+Tiny Helpers - Tool Index / 
+Tiny Tools - Tool Index
+Free For Life - Tool Index / 
+WebdevHome - Tool Index
+Free Developer Stuff - Tool Index
+⁠Awesome Stars - Tool Index
+Addy - Tool Index
+Prototypr - Tool Index
+StackShare - Tech Stack Collaboration
+Awesome Sys Admin - System Admin Resources
+Awesome Design Patterns - Design Pattern Resources
+Devhints - Developer Cheat Sheets
+Student Developer Pack - Free Developer Tools for Students
+choose-a-license, tl;drLegal, SPDX License List or ChooseALicense - License Picking Guides / Lists
+Eternal Terminal or Termius - SSH Clients / Servers
+Beszel - Dev Data Dashboard / iOS App
+PuTTY - SSH & Telnet Client
+Webhook.site - Webhook Tools
+⁠Nept - Instantly Deploy 20+ Frameworks (Deploy Next.js, Python, Go, etc.)
+Libraries.io - Package, Framework & Tool Search
+Deps.dev - Open Source Package Search
+⁠bin - Binary Manager /   
+N8N / Workflow Index - Workflow Automation
+⁠lastversion - Find / Download Latest Project Releases
+Sentry or Darkly - Error Tracking Platforms
+Mockaroo or Mockium - Generate Test Data
+Big List of Naughty Strings - Check for Edge Case Inputs
+overmind - Process Managers
+Wakatime - Programmer Stat Tracking
+Online Toolkits
+ AppDevTools
+Sharevb IT Tools /  or IT Tools / 
+Web Toolbox
+devina
+Coders Tool
+UUID Tools /  or ⁠UUID Generator - UUID Generators
+Software Dev Tools
+ Awesome Software Quality - Software Quality Testing Resources
+ Awesome DOS - DOS App Development Resources
+ Awesome Smart TV - Smart TV App Development Resources
+ Every Programmer Should Know or bookmarks - Software Development Tools
+ Electron Tools - App Store / Debugger / Builder
+Budibase or Appsmith - Internal Tool Builders
+Open Source Guides - Open Source Software Tips / 
+Dokploy - App Deployment
+PublicWWW or grep.app - Source Code Search
+PM2 - Process Manager
+namae - App Name Availability Check
+Crontab Guru - Crontab Editor / Job Scheduler
+Platform.uno /  or Enact - App Frameworks
+Slint - GUI Development Tools / 
+Inno Setup or InstallForge - Create Installation Programs
+Etebase - Encrypted App Backend
+Mobile Dev Tools
+ Awesome iOS - iOS Development Resources
+ Mobbin or ScreensDesign - Mobile UI Resources
+️ App Mockups
+ Android Developer Roadmap
+ Android Studio - Android App Creator / Builder
+ Shizuku Fork, Shizuku /  or Dhizuku - Let Apps Use System API (Android)
+App ideas - Collection of App Ideas
+IconKitchen - App Icon Generator
+⁠ChromeXt - Add Dev Tools / Inspect Element to Mobile Browsers
+⁠APKEditor or Apktool M - APK Editing / Merging
+⁠CS Android - Android Code Search
+useAnimations - Animated Icon Pack
+Official Android Courses - Android Training Courses
+Android Libhunt - Android Packages
+AndroidAssetStudio - Android App Assets
+React Native Apps - React App Examples
+xtool - iOS App Creator / Builder / 
+⁠IPSW Diffs - iOS Update Decompiled Diffs
+iOS Icon Gallery - iOS Icon Examples
+⁠HandDrawnFont - Create Hand-Drawn Animated Fonts for iOS Apps / 
+PrivacyFlash-Pro - Generate iOS Privacy Policies
+Database Tools
+ DB Engines or DBDB - Database Rankings
+ ⁠Awesome DB Tools - Database Resources
+ Awesome Big Data - Big Data Resources
+ Awesome MySQL - MySQL Resources
+ DB Browser /    , SQLook or SQL Lite Studio - SQLite Browsers
+DuckDB - Database Manager
+Qdrant - Database Manager
+Gel - Database Manager
+Beekeeper Studio - Database Manager / 
+AirTable - Database Manager / Requires Sign-Up
+Baserow - Database Manager / Requires Sign-Up / 
+NocoDB - Database Manager / Requires Sign-Up
+Sqlable - SQL Tools
+Grafana - Self-Hosted Dev Data Dashboard / 
+DBeaver - Universal Database Tool
+ChartDB - Database Visualization / 
+Ingestr - Transfer Data between Databases
+Git Tools
+ Console - Search Projects on OpenSourceHub.io
+ Forge Comparison or Forgejo - Git Collab Tool Comparison
+️ Git Project Indexes
+ Fork (infinite trial), SourceGit or GitButler - Git Desktop Clients
+⁠git.gay, GitHub.com, ⁠CodeFloe, ⁠Tangled / , GitLab, Radicle, ⁠Upd.dev, Codeberg / Matrix, git.sr.ht, GitGud.io, GitGud or Notabug - Git Hosting Services
+Forgejo or Gitea - Self-Hosted Repository Platforms
+Git or Jujutsu - Version Control Systems
+⁠Git Cheat Sheet - Git Cheat Sheet
+git-sim - Visually Simulate Git Operations Before Running
+GitKraken, Ungit or RelaGit - Git GUIs
+lazygit or gitui - Git TUIs
+Gut, GitHub Cli or gitu - Git CLI / TUI
+multi-gitter - Bulk Repository Updater
+⁠Difftastic /  or Delta - Syntax Highlighting / Diff Tools
+⁠Conventional Commits - Commit Standardization / 
+pre-commit - Manage / Maintain Pre-Commit Hooks / 
+commitlint - Lint Commit Messages / 
+GIT Quick Stats - View Git Statistics / 
+GitHub Tools
+ Awesome First PR Opportunities or up-for-grabs - Beginner FOSS Project Index
+ Awesome Actions - GitHub Action Resources
+ Awesome Browser Extensions - GitHub Browser Extensions
+ Awesome README - GitHub Readme Resources
+ Awesome Badges - GitHub Badge Resources
+ refined-github - Improved GitHub Interface
+ GitHub Desktop / Linux - GitHub Desktop Client
+⁠Is GitHub Cooked? - GitHub Incident History
+Gothub - GitHub Frontend
+GitHub Cheat Sheet - GitHub Cheat Sheet
+Languish - GitHub Programming Language Stats
+GitHub Dorks - GitHub Search Tool
+Imgbot - GitHub Image Compression / 
+Octobox, Gitify or CatLight - GitHub Notifications
+Download Directory - Download GitHub Repo Sub-Folders / Files
+useful-forks, GitPop3 or Active-Forks /  - Find Active GitHub Forks
+Graphite or Stacking - Improve Pull Request Workflow
+SemanticDiff - Review Pull Requests using Language Aware Diff
+Mirrobot - Customizable AI GitHub Pull Request Review / 
+⁠Diffshub - GitHub Diff Checker
+OctoLinker - Make GitHub Code References Clickable
+Octotree - GitHub Repo File Tree View
+Nightly.link - GitHub Shareable Nightly Links
+⁠GhGrab - GitHub Specific File Downloader / 
+act - Run GitHub Actions Locally / 
+Star History - Repository Star History Graph
+GithubReleasesBot - Repository Change Feeds
+GitHub Stats Extended - Dynamically Generated GitHub Readme Stats
+Skill Icons or ⁠Badges 4 README - Skill Badges for GitHub Readme / Resumes
+For the Badge or ⁠Fancy Badges /  - Custom GitHub Badges
+⁠Profile Readme Generator - GitHub Profile Generator / Editor
+GitHub Spray - Draw on GitHub Contribution Page
+GitHub Snake - Enable Snake Game on GitHub Readme
+GitHub Profile Readme Generator - GitHub Readme Generators
+GitStalk - GitHub Profile Info Search
+Beautify GitHub Profile - Custom GitHub Profile Resources
+github-material-icons-extension - Material Icons
+gist.io - Git Blog Platform
+Docker Tools
+ Awesome Docker - Docker Services Index / 
+ Selfhosted-Apps-Docker - Self-Hosted Docker Apps / Guides
+ Docker / Desktop App - Build, Manage and Run Apps in Containers
+ Podman / 2 - Root-less, Daemon-less, Open Source Docker Alternative /  / Compose
+ Portainer / , Dockhand / , DockGE or moncho - Container Managers
+ Composerize - Compose Docker Files
+ Docker Hub, 2, 3 - Docker Images
+LazyDocker, oxker, Arcane /  or Isaiah - Docker Managers / TUIs
+Dockle - Image Linter
+Dive - Analyze Images
+WatchTower - Container Automation / 
+Dozzle - Log Viewer
+Docker AutoHeal - Container Monitor
+Diun - Docker Notifications
+Termible - Docker Powered Site Terminals
+CLI Tools
+️ CLI Cheat Sheets
+⁠VHS - Write Terminal GIFs as Code
+Charm - Add Backend to Terminal-Based Apps
+OhMyPosh - Terminal Theme Engines
+Lip Gloss - Style Definitions for Terminal Layouts
+sshx - Share Terminal Screen / 
+ripgrep or Sift - grep Alternatives
+⁠bat / Extras or Shiki - Log Highlighters
+Edbrowse - Command Line Editor / Browser / Mail Client
+Command Not Found - Install Missing Commands
+Atuin - Sync, Search and Backup Shell History
+pueue - Shell Command Manager
+Zoxide - Improved CD Command
+yoctocolors - Command Line Coloring Package
+open - Open URLs, Files, Executables in CLI or Scripts
+VisiData - Spreadsheet CLI Editor
+API Tools
+ Public APIs, API List, Public APIs, APIsList, APIs Guru, FreePublicAPIs, Public API Lists or ⁠PublicAPIs - API Indexes
+ Streaming APIs / Embedding / Resolvers
+ Manga APIs - Manga Site APIs
+ Dev Scraping APIs - ⁠Scraping APIs for Developers
+ ⁠awesome-transit - Transit Focused APIs
+ ⁠NASA API - NASA Open APIs
+ ⁠Free AI Tools / , OpenRouter or API Together - LLM / AI API Indexes
+ AI Price Compare or PricePerToken - AI / LLM API Price Comparisons
+ hoppscotch / , Firecamp or Strapi - API Builders
+⁠CoorenLabs /  /  or Consumet - Piracy Site Metadata APIs / Scraping
+⁠Resend - Email API
+Meilisearch - Open-Source Site Search Engine / 
+Secrets To AI - AI API Gateway
+⁠OmniRoute /  - Proxy for Developers
+Wyzie Subs - Subtitle Scraping API / Setup / Plugins / NPM Package / Docs
+HTTPie - Test REST, GraphQL, and HTTP APIs
+Rest Test Test - Test REST / CORS Services
+Beeceptor - Mock REST APIs
+Pipedream - Connect APIs
+FastAPI - API Framework
+Posting / , Insomnia or Yaak - API Clients
+Bruno - API Testing Client
+ReDoc - Generate API Documentation
+{JSON} Placeholder, jsoning or WireMock Cloud - Mock APIs
+Stein - Turn Google Sheets into Database API
+Userdoccers - Unofficial Discord API Documentation
+discord-api-libs - Community Libraries for Discord API
+Lanyard - Export Discord Rich Presence to API Endpoint / Websocket / 
+Telegram Bot API /  or PHP Telegram Bot - Telegram Bot API
+cf-workers-telegram-bot - Serverless Telegram Bot / 
+Plaid - Financial Account API / 
+Game Dev Tools 
+ PCGamingWiki Engine List, Wiki Engine List, Awesome Game Engine or Game-Engines - Game Engine Development Resources
+ EnginesDatabase - Game Engines Database
+ Awesome Game Dev - Game Dev Resources / 
+ ⁠Valve Developer Community - Valve Developer Community / Resources
+ Awesome Game Production - Game Production Resources
+️ Learn Game Development
+⁠GameDev Torch - Multi-Site Game Dev Search Engine
+HiddenPalace - Game Development Media Archive
+⁠Interface In GameNew - Game Interface Design Inspiration
+Tommti Systems - 3D Benchmark Tools
+Tracy Profiler - Frame Profiler
+⁠RenderDoc - Graphics Debugging Tool / 
+⁠Rialto - Create Custom Disc ISOs / Installer Menus
+Doshaven Programming List - DOS Game Creator Tools
+Fantasy Consoles / Computers - List of Fantasy Consoles and Computers
+Xelu's Controller Prompts - Free Game Prompts / Video
+Basic Computer Games - Basic Computer Game Examples
+⁠Decompedia - Game Decomp Resources
+Forgix - Merge Minecraft Mod Loaders
+pygame-ce - Python Game Dev Resources
+Game Assets
+️ Sound Effect Sites
+ Kenney - Free Game Assets
+Itch.io Assets - Free Game Assets
+Dev Assets - Free Game Assets
+Quaternius - Free Game Assets
+Game UI Database - Game UI Database
+Game-icons - Game Icons
+r/GameAssets - Reddit Community
+AssetRipper /  or AssetStudio - Extract Assets from Unity Files
+CraftPix - 2D Game Assets
+xonotic or Warsow - FPS Game Assets
+GameDev Market - Assets for Indie Developers
+OpenGameArt.org - Game Art Community
+AssetStore or GameDevUE - Unity & Unreal Engine Assets
+SteamGridDB - Custom Video Game Assets / Automation
+S2V - Source 2 Viewer & Decompiler / 
+Asset Creation
+️ 3D Models / Modeling Tools
+️ Design Tools / Resources
+️ Art Resources
+️ Animation Resources
+️ Writing Tools
+Nuklear - Game GUI Creator
+HUDSxGUIS - UI Design Concepts
+SPARTAN Procedural - Procedural Tile Generator
+Game Sounds - Royalty Free Game Sounds
+Bleeper or jfxr - Game Sound Effects Creators
+Engine Simulator - Engine Sound Simulator / 
+EZ Conversion - Game Audio Converter
+Map Creators / Editors
+️ RPG / Fantasy Building Tools
+ Sprite Fusion / , Tiled or Tilesetter - Tilemap Editors
+LDtk or OGMO Editor - 2D Level Editors
+CharPad - Commodore 64 Graphics Editor
+Laigter - Map Generator for 2D Sprites
+IDEs / Code Editors 
+ ⁠Awesome Web Editor - FOSS Web Editor Index
+️ Text Editors / Notes
+ VSCodium or Visual Studio Code, 2, 3 - Code Editor / Tools / Extensions
+ zed - Code Editor / Themes /  /   
+ JetBrains - Professional IDEs / Features (occasional downtime) /   
+ Neovim - Code Editor / Tools / Matrix /   
+ Lite XL or Pragtical - Code Editor / Plugin Manager / Plugins / Themes /   
+ Emacs - Code Editor / Resources /    
+ WebDen, Sharplab, LiveCodes / , tech.io or CodingGround - Code Playgrounds
+Heynote - Code Editor / Notepad
+Edna - Web App / Code Editor / Notepad
+Trinket - Web App / Live Preview / Requires Sign-Up / Online Workspace
+Helix - Kakoune & Neovim Inspired Code Editor
+Geany - Lightweight Code Editor
+Fresh - TUI Code Editor
+Brackets - Webapp / Live Preview
+Bluefish - Code Editor / Templates
+CudaText - Code Editor
+Lapce - Code Editor / 
+ecode - Code Editor
+GRAM - Code Editor / 
+Competitive Editor - Competitive Programming Editor
+JSON Hero - JSON Viewer / Editor
+Flox or DevPod - Development Environments
+Apache NetBeans, KDevelop, Mitosis, Lazarus or OpenShift - Cross-Platform IDEs
+TidalCycles - Live Algorithmic Coding Environment / 
+Codeface, Monaspace, Programming Fonts or Dev Fonts - Fonts for Coding / Comparison
+Cloud IDEs / Collab
+ cloud - Cloud Platform Index
+ Heroku-Alt or heroku-free-alternatives - Heroku Alternatives
+️ Code Collaboration Platforms
+ Google Colaboratory - Cloud IDE
+ CodeSandbox or StackBlitz - VSCode Cloud IDE
+ judge0 - Online Code Editor / 
+Atheos - Requires Server / Cloud IDE / 
+Datalore - Cloud IDE
+JSFiddle - Cloud IDE
+html-css-js - Cloud IDE
+CoderPad - Cloud IDE
+Ideone - Cloud IDE
+PlayCode - Cloud IDE
+pad.ws - Whiteboard Style Cloud IDE
+Openshift - Cloud IDE / Eclipse Che
+Shell Cloud - Google Cloud Shell Environment
+glot.io - Pastebin with Runnable Snippets, API & Compiler
+Notebooks.azure - Access Jupyter Notebooks in VS Code
+Jupyter Server - Jupyter Services / APIs
+Anywidget - Create Jupyter Widgets / 
+CoCalc - Virtual online workspace
+CodePen, ⁠Web Maker /  or Liveweave - Code Sandbox
+InstantDB - Collaborative App Framework
+Android Code Editors
+ Acode - Android Code Editor / 
+ Squircle-CE - Android Code Editor
+ Xed-Editor - Android Code Editor / 
+Sora - Android Code Editor
+Visual Code Space - Android Code Editor
+Spck Editor - Android Code Editor
+⁠AndroidHarness - Native AI Coding Agent / 
+VHEditor - VSCode Editor
+diohub, PuppyGit or OctoDroid - Android Git Clients
+GitSync - Android Git Remote Repo Sync
+FlutterMarkdownEditor - Markdown Editor
+Coding Tools
+ Awesome Creative Coding - Creative Coding Resources
+Prettier, Biome /  or codebeautify - Code Formatting Tools
+editorconfig - Maintain Code Styles Across Editors
+Dracula - Code Editor Themes
+Freeze - Generate Images of Code / Terminal Output
+Tokei - Code Statistics Tool
+myCompiler, Compiler Explorer / 2, OneCompiler, ryugod or Wandbox - Online Compilers / Explorers
+DogBolt - Decompiler Explorers / 
+Code2Flow or Flowchart.js - Code to Flowchart Converter
+tuc - Improved Code Cut
+massCode - Code Snippet Manager
+Ray, Carbon, CodeImage, ShowCode, Beauty Codes or Chalk - Code Screenshot Tools
+Meld / 2 or WinMerge - File / Directory Comparison Tools
+0xacab - Code Host
+RTutor - Translate Natural Language to R code / No Sign-Up
+BrickHub - Share Code Brick Templates
+Sourcegraph or SeaGOAT - Code Searching
+Sourcecodester, Code Projects, Codastro, Kashipara or ItSourceCode - Source Code Projects
+ShortCode or CodeList - Script / Code Indexes
+AnimateCode - Create Code Animations
+DelphiTools - Code Profiler / Delphi
+⁠Zathura - GUI Debugger for Assembly
+Adrenaline or Console Ninja - Code Debugging
+JBin or Replay - Collaborative Code Debugging
+Winddown or Sandman - Coding Break Reminders
+Decompiler - Online Decompiler
+Vim / Neovim Tools
+ Awesome Neovim or NeoVimCraft - NeoVim Plugins Collections
+ Vim Bootstrap - Bootstrap Config for Vim
+NeoVim Kickstart, AstroNvim, LazyVim or NvChad - Neovim Configs
+DotFyle - Neovim Config Search
+Lazy.nvim or packer.nvim - Neovim Plugin Managers
+FireNVim - Neovim in Browser
+neovide, gnvim, Neovim wiki (GUIs) - Neovim GUIs
+instant.nvim - Collaborative Neovim Editing
+Vim Plug or vim-pathogen /  - Vim Plugin Managers
+VimAwesome - Vim Plugins
+oil.nvim or nvim-tree - Vim Tree Explorer
+VimColorSchemes - Vim Color Schemes
+The Ultimate vimrc - Vim Config
+Vim Markdown or Markdown Preview - Vim Markdown Plugins
+VSCode Tools
+ Awesome VSC Extensions, VS Studio Marketplace / ⁠VSIX Downloader or vsixhub
+VSCodium Guide - Install Microsoft Marketplace Extensions
+VSCode Web - VSCode Web Version / Guide
+⁠VSCode Neovim - Vim Mode for VSCode
+github-vscode-icons - VSCode Icons
+Open VSX - Open VSX Registry
+snippet-generator - Snippet Generator
+Dendron - Knowledge Management
+vscode-smart-clicks - Smart Clicks
+code-server - Web Server / 
+vscode-settings - VSCode Settings
+insiders.vscode - Insider Build
+VSCodeThemes or VSColors - VSCode Themes
+oslo - Theme Generator
+AI Tools 
+Coding Harnesses / Extensions
+TIP
+Keep in mind many coding AIs run in root, so it's best to avoid giving them full drive / root access to avoid any sort of issues or accidental deletions as they can modify files and execute terminal commands. Remember to backup code first before running the AI or prompts, as they can sometimes break things. Running in a container or VM is recommended.
+
+ ⁠Free Coding Agents
+️ AI Agents
+ OpenCode - Coding AI / DeepSeek V4.1 Flash / GLM-5.3-Flash / MiMo-V2.6-Flash / Config Manager /  / 
+ ⁠Pi - Terminal Coding Agent / GUI / 
+ OpenChamber - Coding AI Client / 
+Cline /  /  or ⁠Zoo Code /  - Autonomous VS Code Agents
+Paseo - Multi-Agent Coding Environment / All Platforms / 
+OpenHands - Coding AI / 
+Cursor - Coding AI
+GitWit - Coding AI
+⁠DeepSeek Harness - Coding AI / Multi-Bot Team Plugin / 
+⁠Google Antigravity - Coding AI / Gemini 3 / Limits Reset Weekly / VSCode Marketplace / Add Skills / Usage Tracker
+AI SDK - Coding AI / 
+Open Interpreter - Local Code Interpreter / No Sign-Up / 
+⁠T3 Code - Multi-Platform Agent Client / 
+Code Web Chat - Coding AI / No Sign-Up / 
+Supermaven - Tab Completion Coding AI / No Sign-Up / 
+Qodo - Coding AI
+⁠ZCode - Coding AI / 
+Ampcode - Coding AI
+⁠FreeBuff - Coding Agent / Cloud Sandbox / MiMo 2.5
+⁠jcode - Terminal Coding Agent /  / 
+omp - Terminal Coding Agent / 
+⁠cmux - Terminal Emulator for Agents /  / 
+⁠Poolside AI - Coding AI API
+getdesign.md - AI-Ready Design Systems
+AI Web Coding
+TIP
+Note that most General LLMs are also capable of coding.
+
+Arena - Multiple Models / Sign-Up (Direct mode) /  / 
+Design Arena - Multiple Models / No Direct Mode / Reset Limits / w Temp Mail / 
+⁠Z.ai - GLM-5.3 (Sign-Up) / GLM-5.3-Flash (No Sign-Up) / 
+Kimi, 2 - Kimi K3.1 Pro / Kimi K3 / Kimi K2.8 Preview / Google Login or Phone # Required /  /  / 
+Google AI Studio - Gemini 4 Hydrogen / Gemini 3.5 Flash-Lite / Google Sign-Up /  / 
+Qwen - Qwen4-Max-Preview / Qwen3.8-Max / Qwen3.7-Plus / No Sign-Up / Unlimited /  /  / 
+MiniMax AI - MiniMax M3.1-Flash (Max) / MiniMax M3 (Thinking) / Sign-Up / 
+⁠Cloud CLI - AI Coding Agent Web Manager
+Perchance /  / , Websim /  / , ⁠AnyCoder, or Llama Coder /  - App Builders
+v0 - Text to Site Code
+Bolt.new - AI Web App Builder /  / 
+Developer Utilities
+ ⁠Awesome AI Coding Tools - Index of AI Dev Tools
+ ⁠MCP Market - MCP Server Index
+ Skills or ⁠an-eye - AI Agent Skill Indexes
+ ⁠CodeRabbit /  / 
+ or PR-Agent - Pull Request Reviews / Feedback
+Honey or ⁠Ponytail - Make AI Coding Agents More Efficient / Save Tokens / 
+⁠9Router - Local AI Model Proxy & Token Saver
+CC Switch - AI Coding Agent Manager / 
+⁠Impeccable /  or ⁠Taste Skill /  - Design Languages for AI Coding Agents
+⁠Which AI Made This? - Compare AI Model Frontend + Motion Designs / 
+⁠book-to-skill - Convert Technical Books / Documents to Agent Skills
+⁠Anti Slop - Prevent Coding Agents Generating Generic Code (aka slop)
+Orca - Agentic Development Environment / Parallel Agents /  / 
+Langfuse - LLM Engineering & Debugging Platform / 
+⁠Archify - Turn Codebases into Diagrams
+⁠Ccusage - Track Token Usage for AI Coding / 
+Asciify - ASCII Engine for Coding Agents
+⁠Code2prompt - Codebase To LLM Prompt
+Querit - AI Web Search API / CLI / MCP Server /  / 
+Gitingest or Repomix /  - GitHub Repo To Prompt Text
+Pieces - Multi-LLM Coding Search Engine
+⁠HyperFrames - Code-Based AI Video Generation Framework
+Machine Learning
+ Awesome Machine Learning - Machine Learning Framework Index
+ Awesome ML, ⁠Awesome LLM Resources or ML Resources - Machine Learning / LLM Resources
+️ AI / ML Learning - Educational AI / ML Resources
+ Hugging Face, ModelScope, LLM Papers or OpenML - Machine Learning Datasets / Papers
+ Deep playground - Neural Networks Playground
+ ⁠Unsloth - LLM Finetuning / Text Completion / Notebooks / Guide / 
+ModelScope Finetuning - Image Gen Model Finetuning / Up to 100 Images Per LoRA
+Markdown Web Browser - Webpage > Markdown Converter
+DeepSpeed - Deep Learning Optimization Library
+Netron - Visualizer for Neural Network, Deep Learning, and Machine Learning Models
+MMDeploy - Deep Learning Model Deployment Toolset / 
+ChatGPT-Next-Web - Cross-Platform ChatGPT / Gemini UI
+Nixified - Nix Flake for AI Projects
+Programming Languages 
+ ⁠Awesome Explorer - Dev Awesome List Frontend / 
+ Awesome Cheatsheets, QuickRef.me, HowDoI, OverApi, Reference /  or Cheat Sheets - Programming Cheat Sheets
+ Codigo - Programming Language Repository
+ Awesome Go or Go Recipes - Go Resources
+ TheAlgorithms - Coding Algorithms / 
+️ Learn Programming
+ Benchmarks Game - Measure PL Speeds
+ Language Benchmarks - Benchmarks for PLs & Compilers
+ 30 Seconds of Code or FreeFrontend - Find Code Snippets
+ generatedata.com - Generate Test Data in Different Languages
+Try It Online - Programming Language Interpreters
+nunu - Build Go Programs
+Learn X in Y minutes - Programming Language Rundowns / 
+OneLang - Convert Code to Multiple Languages
+Crystalline - Crystal Language Server
+explaine.rs - Rust Syntax Explanations
+⁠Verus - Rust Code Verification Tool
+Python
+ Automate The Boring Stuff - Python Automation Book
+Python Cheatsheet or SpeedSheet - Python Cheat Sheets
+Python Patterns - Python Design Patterns
+Clean Code Python - Clean Up Python Code
+RustPython - Python Interpreter
+uv - Python Package / Project Manager
+Thonny - Python IDE
+Pydroid 3 - Android Python IDE + Learning
+ty - Static Code Analyzer
+Online Python Compiler - Online Python Editor & Tester
+C Languages
+ Awesome C++ - C++ Resources
+RoslynPad - C# Editor
+RoslynQuoter - C# Syntax Tree API Viewer
+The Algorithms - C++ - C++ Algorithms
+⁠C++ Insights or cpp.sh - Online C++ Compiler / Explorers
+⁠CompCert - Formally-Verified C Compiler / 
+CP-Algorithms - C++ Algorithms
+cppreference - C++ Cheat Sheets
+Java / Kotlin
+ Awesome Java - Java Resources
+ Awesome Kotlin - Kotlin Resources / 
+ Obfuscator List - Java Obfuscator Index
+Adoptium - Download OpenJDK Binaries
+Recaf - Java Bytecode Editor / GUI
+bytecode-viewer, jd-gui, Krakatau, Luyten, Vineflower, JavaDecompiler or Fernflower - Java Decompilers
+JEnv For Windows - Change Java Version
+⁠WhichJDK - JDK Version Cheatsheet / Info
+jadx - Dex to Java Decompiler
+GraalVM - Advanced Multi-language JVM
+Web Development 
+HTML
+ HTML Reference - HTML Cheat Sheet
+HTML-Minifier - HTML Minifier
+HTMLRev - Free HTML Templates
+Markdown to HTML - Markdown to HTML Converter
+ArtPlayer.js / , APlayer, DPlayer or xgplayer - HTML5 Video Players
+CSS
+ Awesome CSS - CSS Resources
+ Awesome CSS Frameworks - CSS Frameworks Index / 
+ Classless CSS - Classless CSS Themes & Frameworks
+ Awesome TailwindCSS - Tailwind CSS Resources
+️ CSS Framework Tools
+ You Don't Need JavaScript - CSS Demos
+ Tailwind CSS, ⁠Panda CSS /  or UnoCSS - CSS Frameworks
+CSS Cheat Sheet or CSS Tricks (Snippets) - CSS Cheat Sheets
+⁠WhatUnit - CSS Length Unit Chart
+Easings - CSS Animation Cheat Sheet
+CSS Layout Generator - CSS Layout / Grid Generators
+CSSPeeper - Smart CSS Viewer
+Project Wallace - CSS Analyzer
+CSS Protips, Modern CSS or CSS Reference - CSS Guides
+Style Stage - Modern CSS Styles
+PixelArtCSS - Pixel Art to CSS
+CSS Doodle - CSS Pattern Generator
+Codioful, WebGradients / , GradientMagic or heropatterns - CSS Patterns / Gradients
+FilterBlend - CSS Blend Modes
+Animista - CSS Animations
+Tailwind Toolbox - Tailwind Starter Templates & Components
+daisyUI, ⁠Flowbite, Float UI /  or Aceternity UI - Tailwind CSS Components
+JavaScript
+ Awesome JavaScript - JavaScript Resources
+️ TypeScript Tools
+Component Party - Web Component JS Frameworks Overview / 
+⁠Bun - JavaScript Runtime, Bundler, Testing, and Package Manager / 
+WebCrack, jsdfe or Deobfuscator, Deobfuscate - JavaScript Deobfuscators
+JS Compressor - JavaScript Minifiers
+Underdash - JavaScript Snippets
+Node.js Best Practices - Node.js Style Guide
+Airbnb JavaScript Style Guide or StandardJS - JavaScript Style Guides
+Discord.js Guide - Discord.js Guide
+React
+Plate - React Code Editors
+React Suite / , React Bits /  or Radix UI /  - React Components
+Mantine - Components and Templates / 
+Bulletproof React - React App Architecture
+Refine - React App Builders
+Puck - Create Simplified Visual Editors for Non-Devs / 
+Remotion - React Video Editor
+React SVG or SVG2JSX - Convert SVG to React Components
+Million - React Replacement
+novu - Real-Time React Notifications / 
+UseHooks - React Hooks
+React Query - Fetch, Cache and Update React Data / 
+MMKV - React Key / Value Storage
+Vision Camera - React Camera Support / 
+React PDF - Create PDFs in React
+PHP
+ Awesome PHP - PHP Resources
+⁠Laravel Herd - PHP Dev Environment
+3v4l - PHP Shell / 
+PHPStan - PHP Debugger /  / 
+⁠Composer - PHP Dependency Manager / 
+Spatie - Run PHP Concurrently / 
+Web Dev Tools 
+ 32 Bit Cafe - Web Dev Resources
+ Awesome Tunneling - Tunneling Resources
+️ Site Mockups
+️ Archive / Scrape / Crawl Web Pages
+️ Selfhosted Image Galleries
+ GoAccess - Web Log Analyzer / 
+ Formulaer, Tally, FormBricks or Deformity - Form Builders
+ Playwright, Browser Use / Harness / , Selenium or Huginn - Browser Automation
+Automa or Browserflow - Browser Automation Extensions
+⁠cron-job - Web-Based Cron Job / Automation Scheduler
+Flounder - Website Building Discussion
+⁠Networking Toolbox, Browserling Tools or WebCode - Site Development Tools
+⁠OG Image Generator or Link Preview JS - Create Link Previews / Graph Images
+⁠Tech Playground - Playground for Server-Side Tech
+Wappalyzer - Identify Technologies on Websites / Addons
+shadcn-ui or shadcn-svelte - Web Component Libraries / Examples
+Web Developer - Web Developer Toolbar Extension
+GoatCounter, Cloudflare Web Analytics, Rybbit, MS Clarity or Umami - Site Analytics
+ElasticSearch - Search & Analytics Engine / 
+Wisp - Web Framework for Rust / 
+Tabler - Site Admin Dashboard
+Octopus - Site Planning Tool
+Giscus or Remarkbox - Site Comment Systems
+Wordpress / Tools or Joomla /  - Content Management Systems / CMS
+The Website Specification /  - Website Design Checklist
+Dagu - WebUI Job Manager
+xh - HTTP Clients / Transfer Data with URLs / IP Lookup / Recipes
+http-server - No Config HTTP Server
+Plow - HTTP Benchmarking
+Transform - Polyglot Web Converter
+Media Chrome - Media Player Elements / 
+OneLinePlayer - Vimeo / Dropbox Video Player
+Motion - Animation Library
+Medusa - Digital Commerce Development Tool
+Can I Use? - Browser Support Tables
+Caddy /  or Nginx /  - Web Servers
+Directory Lister - Web-Based Directory Listing / 
+The SSO Wall of Shame - Vendors without Built-in SSO
+⁠TestLocally - Global Website Screenshot / Localization
+Can I Email? - Email Functionality Check
+Typebot - Embedded Chat App
+uMap - Custom Embeddable Maps for Websites / 
+Google Map Themes - Google Map Themes for Web Developers
+frp, GoDoxy or YARP - Reverse Proxies
+wsrv.nl - Image Caching / Delivery / 
+WhatPWACanDo - PWA Examples
+PWABuilder - Turn Site into Progressive Web App / 
+Chaos Frontend Toolkit - Break Your Web Apps to Improve Them
+LocalHost - Connect Web Apps to Internet
+tailspin - Syntax Highlighter
+Cloudflared, ⁠Pangolin / , ⁠untun or ngrok - Introspectable Tunnel to Localhost Tools
+Bore - TCP Tunnel to Expose Servers Local Ports
+NConfig - Server Config
+Nginx-Admins-Handbook - Improve NGINX Performance
+Null PHP Script - Nulled Scripts
+Website Builders
+ Jamstack Generators - Static Site Generator Index
+ Eleventy - Static Site Generator /  / 
+ Hugo - Static Site Generator
+ Webstudio - Website Builder
+ VitePress - Static Site Generator
+ Astro - Static Site Generator /  /  / 
+ Docusaurus - Static Markdown Website Generators / 
+ Carrd - Simple Website Builder
+Retype - Static Markdown Website Generator / 
+Zola - Static Markdown Website Generator
+Publii - Static Markdown Website Generator / No Coding
+Jekyll - Static Markdown Website Generator
+docsify - Static Markdown Website Generator
+GitBook - Static Site Generator
+Pelican - Static Site Generator
+tilda - Website Builder
+cargo - Website Builder
+Framer - Website Builder
+Temper - Website Builder
+Silex - Website Builder
+mmm - Website Builder
+Straw.Page - Website Builder
+Feather Wiki - Extensible Website Generator
+SouPalt - Static Website Generator with HTML Element Tree
+Vvveb, Universe, Google Sites or Odoo - Drag & Drop Website Builders
+Tails - Tailwind CSS Website Builder
+Anvil or Lowdefy - Web App Creators
+Color Schemes
+️ Color Palette Generators
+️ Color Pickers
+ ColorHexa - Color Hex Encyclopedia
+ Realtime Colors - Preview Color Palettes
+ Color & Contrast - Color / Contrast Guide
+Colors & Fonts - Quickly Copy Colors
+Khroma or Paletton - Color Scheme Designers
+Palettte - Color Palette Editor
+Color Converter - Color Code Format Converter
+PaletteGenerator - Color Palette Extractor
+Colorable / , color.review, accessible-color-matrix or Accessible Brand Colors - Accessible Color Palette Builders
+Color Oracle, WhoCanUse or Toptal - Color Blindness Simulator / Tests
+Simpler Color - Create Web Color System
+ColorZilla - Color Picker, Gradient Generator & more
+MakeTintAndShade - Tint and Shade Generator
+Alphredo - Create Translucent Colors
+Contrast Checker or Colour Contrast - Background / Text Contrast Checkers
+Frontend / UI Tools
+ Awesome Design Systems - UI Design Systems / Libraries
+ ⁠mkdir - Web Design Inspiration Site Index
+ Awesome Web Animation - Web Animation Resources
+️ Design Resources, Image Design or Open Source Design
+ Design Checklist, Performance Checklist or Front-End Checklist - Frontend Development Checklist
+ ThemeWagon - Free HTML Templates
+ awwwards, Boilerplate or html5up - Custom HTML Templates
+UI Design Daily or UIVerse - Free UI Design Resources
+CollectUI, Hoverstat, httpster, Recent, Websitevice, Dribbble, ReallyGoodUX, ⁠Designeer, Pixlpin or Pageflows - UI / Site Design Inspiration
+⁠Supahero - Hero Design Inspiration
+Templatemo - Free CSS Templates
+Repth Themes - Y2K Anime Themes
+⁠Human Interface Guidelines: Windows / Gnome / KDE / Apple - Interface Guidelines
+Storybook or Mockend - UI Development Tools
+Open UI - Open Standard UI
+Same.new - Copy Sites User-Interface Code
+CodeMyUI or Fomantic-UI - User Interface Code Snippets
+Icon Shelf - Icon Manager
+Favicon Maker or Favicon Generator - Create Favicons
+Icon Horse or Favicone - Download a Site's Favicon / 
+Meta-Mapper - Website Metadata Thumbnails
+Scrollbar.app - Design Custom Scrollbars
+Emanote - Create Sites from Plain-Text Notes / 
+Bloo - Prototype / Test Websites Idea
+WebDesignMuseum - Website Designs Over Time
+PsdRepo - Templates, Mockups, Logos, Videos
+Daft Page - Landing Page Creator
+SaaS Pages, SaaS Landing Page or lapa - Landing Page Templates / Ideas
+Zeplin - Design Templates / Editor
+vite or layoutit - Frontend Development Tools
+Dembrandt - Extract / Derive Site Design / 
+the component gallery - Design Components Gallery
+UI Beats, ⁠Style UI /  or MagicUI - UI Components
+Hydrogen - Online Store Templates
+CSS Bed - Classless CSS Templates / 
+Beer CSS - Lightweight CSS Framework / 
+dummyimage or PicSum - Site Placeholder Images
+⁠BlurHash - Compact Representation Algorithm for Image Placeholders / 
+Visiwig - Copy / Paste Site Graphics
+T3, ⁠Lottie Creator or Mantra - Create Motion Graphics
+HTTP Cats - Put Cat Pictures in Your Status Codes
+WordPress Tools
+ Weadown or DDLCode - Premium Themes / Plugins
+ GPLDL - Premium Themes / Plugins / 25 Monthly / Requires Sign-Up
+Babiato - Themes / Plugins Forum / Requires Sign-Up
+Visual CSS Editor - WordPress Site Designer
+LocalWP - WordPress Site Deployment Tools
+faustjs - WordPress Framework
+Timber - WordPress Theme Creator / 
+KokoAnalytics - WordPress Analytics
+Regex Tools
+TIP
+You can use AI chatbots to create regex patterns more easily.
+
+ Regex Vis - Regex Visualizer
+ regex101 or RegExr - Regex Editors
+RegexLearn, RegexOne, refrf.dev or learn-regex - Regex Learning / Practice Resources
+Regex Syntax Cheatsheet - Regex Cheatsheet (JS Flavor)
+iHateRegex - Premade Regex Patterns List
+Globster - Test Glob Patterns
+Benchmarks / Accessibility
+ Awesome Accessibility - Accessibility Tools Index
+ LightTest, Yellow Lab Tools, PageSpeed, Geofetcher or GTmetrix - Test Webpage Speed
+ Geekflare Tools or Frontend Dogma - Site Benchmarking Tools
+LambdaTest - Cross Browser Testing Cloud
+Pa11y, ⁠Accessibility Support, Wave, Andi or A11ygator - Accessibility Evaluation Tools
+Accessibility Insights - Fix Accessibility Issues
+⁠ADG / , ⁠WebAIM, Accessibility Cheatsheet or A11Project - Site Accessibility Guidelines / Learning
+Web Vitals Leaderboard, CodSpeed or Lighthouse Metrics - Website Performance Tests
+Prometheus - Site Metrics / Setup
+Carbon Calculator - Estimate a Site's Carbon Footprint
+Rankchart - Optimization Reports
+Testmail - Site Signup Test
+Responsive Viewer - Test Site on Multiple Screen Types / Chrome
+Responsively or Am I Responsive - Website Responsiveness Tests
+LightHouse - Web App Performance Test
+SVG Tools
+️ SVG / Vector Icons
+️ Vector Editors
+Method, SVG.wtf, Lucide Studio, DrawSVG, Boxy SVG, Mossaik or SVG Viewer - SVG Editors / Viewers
+fffuel - SVG Generators
+⁠3DSVG - 3D SVG Editor
+SVGFilters - SVG Filter Builder
+SVGArtista or ⁠SVG Studio - SVG Animation Tools
+⁠morphicons - SVG Icon Morphing Tool / 
+FrameSVG - GIF to Animated SVG / 
+SVGO or SVGCrop - SVG Optimization / GUI
+SVG Tutorial - Learn How to Code SVG Images
+SVGX - SVG Assets Manager
+Vector Express - Vector Converters
+svgco or ⁠SVGFast - Image to SVG Converters
+⁠GLORP - Convert Pixel Art to Optimized SVGs /  / 
+⁠Book Of Shapes - Customizable SVG Shape & Patterns
+Pattern Monster - SVG Pattern Generator
+Abztract or Blobs - SVG Shape Generators
+Broider - Create Border Designs
+ShapeDivider - Make SVG Shape Divider
+SVG Path - SVG Path Visualizer
+svg-path-editor - SVG Path Editor
+SVGWave /  - SVG Wave Generator
+AutoTracer, ⁠Vectorize Image or ⁠vtracer /  - Image Vectorizers / Autotracers
+Hosting Tools 
+ FreeHosts or Awesome-Web-Hosting /  - Free Hosting Provider Indexes
+ Awesome Cloudflare - Cloudflare Resource Index
+ VPS Comparison Chart, VPS Rentals, ⁠servers.fyi, ⁠VPS Price Tracker or Bitcoin VPS - VPS Comparisons
+️ DNS Adblocking - DNS Providers & Adblocking
+️ Self-Hosted Wiki Alts
+ TLDES, TLDHub, TLD-List / 
+ or SitePrice - Domain Price Comparisons
+ censys, ⁠ICANN Lookup, wtfis, whois_ / , RDAP, digger.tools, LinkScope, DNSlytics, WhoisRequest, ⁠W.is or Whois Lookup - Domain Info / Whois Search
+ Check-Host or Uptime - Web-Based Uptime Monitors
+Secure Backend Guide - Secure Backend Guide
+Oracle Cloud - Free VPS / Requires Real Information / Guide (Important)
+InstantDomain, DomainTyper, ⁠Micro Domains, IWantMyName, Whois, Domainr or Atlaq - Domains
+Pyfunceble - Domain Availability App / 
+DNForum - Domain Name Forum
+DNSTwist / , HaveIBeenSquatted or DNSTwister - Typosquatting Checkers
+OONI - Check Site Location Availability
+Server Hunter or ServerSearcher - Search / Compare Servers
+GetDeploying - Compare Cloud Providers
+srvrlss - Search / Compare Serverless Platforms
+⁠Instances (Vantage) - Compare AWS, Azure, and GCP Instances / 
+⁠Val Town - Serverless Scripting and Sharing
+GoodBadISPs - Best ISPs for Tor Hosting
+Sandstorm / , Cosmos /  or Cloudron - Web App Hosts
+overscript - Imageboard Hosting / 
+ProBoards - Forum & Imageboard Hosting
+MyBB / , FreeFlarum or phpBB /  - Forum Hosting
+HumHub / , Hubzilla /  or scuttlebutt - Self-Hosted Social Network
+UNIT3D - Private Tracker Hosting
+OpenPanel /  or Moonlight /  - Web Hosting Panels
+24x7 - Various Hosting Tools
+Uptime Kuma / , Checkmate / , ⁠Gatus /  or UptimeRobot - Uptime Monitors
+Kener / , ⁠CachetNew /  or cState /  - Self-Hosted Status Pages
+redirect.name - URL Forwarding / 
+iana, arin, lacnic, afrinic or apnic - Internet Registry Sites
+AtSameIP - Find Websites on the Same IP
+Check for Cloudflare - Check Sites for Cloudflare
+Cloudflare Radar - Cloudflare Insights
+CloudFlare DDNS Updater - Cloudflare Dynamic DNS Auto-Update Script
+Meta Tag Gen / , OpenGraph or MetaTags - Meta Tag Generators
+Dynamic Page Hosting
+TIP
+The tags for this section are as follows: Storage Limit / Monthly Bandwidth Limit.
+
+ Cloudflare Workers - Unlimited Bandwidth (20MB Each) / 3MB Max Script Size / 100K Requests Daily
+ vercel - 1GB Storage / 100GB Bandwidth
+ alwaysdata.com - 1GB Storage / Unlimited Bandwidth / Unlimited DB / 256MB RAM
+⁠Coolify - Self-Hosting Platform / 
+AwardSpace.com - 1GB Storage / 5GB Bandwidth / 1 DB / 5K Monthly Visits
+Freehostia.com - 250MB Storage / 6GB Bandwidth / 1 DB
+FreeHostingEU.com - 200MB Storage / 4GB Bandwidth / 1 DB
+Batcave.net - 1GB Storage / 5GB Bandwidth / 1 DB
+CGIWebHost.com - 1GB Storage / 5GB Bandwidth / 1 DB
+FreeHostingNoAds.net - 1GB Storage / 5GB Bandwidth / 1 DB
+100WebSpace.com - 100MB Storage / 3GB Bandwidth / 1 DB
+netlify - 300 Credits / Monthly
+50Webs.com - 500MB Storage / 5GB Bandwidth / 0 DB
+Somee.com - 150MB Storage / 5GB Bandwidth / 1 DB
+FreeWebPageHost.Net - 1GB Storage / 5GB Bandwidth / 1 DB
+WebFreeHosting.net - 1GB Storage / 5GB Bandwidth / 1 DB
+Biz.ly - 50MB Storage / 1GB Bandwidth / 0 DB
+biz.ht - 1GB Storage / 5GB Bandwidth / 1 DB
+Freehostspace.com - 1GB Storage / 5GB Bandwidth / 1 DB
+RUNHOSTING.com - 1GB Storage / 5GB Bandwidth / 1 DB
+FreeSiteHosting.com - 1GB Storage / 5GB Bandwidth / 1 DB
+Freehostpro.com - 1GB Storage / 5GB Bandwidth / 1 DB
+Redwebhost.com - 1GB Storage / 5GB Bandwidth / 1 DB
+Tekcities.com - 1GB Storage / 5GB Bandwidth / 1 DB
+Agilityhoster.com - 1GB Storage / 5GB Bandwidth / 1 DB
+125mb.com - 1GB Storage / 5GB Bandwidth / 1 DB
+TinkerHost.net, 2, 3 - 5GB Storage / 100GB Bandwidth / Unlimited DB
+biz.nf - 1GB Storage / 5GB Bandwidth / 1 DB
+ATSPACE - 1GB Storage / Unlimited Bandwidth / 1 DB
+UHostFull.com or UHostAll.com - 5GB Storage / Unlimited Bandwidth / Unlimited DB
+Leprd - 1GB Storage / 10GB Bandwidth / Unlimited DB / Limited Registration
+x10hosting - 500MB Storage / Unlimited Bandwidth / 2 DB
+Profreehost - 5GB Storage / Unlimited Bandwidth / Unlimited DB
+Render
+pythonanywhere
+IBM Cloud
+Stormkit
+Static Page Hosting
+TIP
+The tags for this section are as follows: Storage Limit / Monthly Bandwidth Limit.
+
+ Cloudflare Pages - 20K Files (25MB Each) / Unlimited / 
+ surge - 450MB / Unlimited /  / 
+ GitHub Pages - 1GB (100MB per File) / 100GB
+ Sourcehut Pages - 1GB / Unlimited
+ Neocities - 1GB / 200GB / No Custom Domain / Resources / 
+ nekoweb - 500MB, 5K Files / Unlimited / 
+Web 1.0 Hosting - 100MB / Unlimited
+⁠pages.gay - Unspecified / Unspecified
+⁠AppWrite - 2GB Stage / 5GB / 
+BitBucket - 1GB (Hard Limit 4GB) / Unlimited / No Custom Domain
+Sevalla - 1GB / 100GB / No Custom Domain
+Codeberg Pages - 750MB / Unlimited / Only Open-Source Projects / Request Storage
+Reocities - 1GB / Unlimited / No Custom Domain
+Dynamic DNS & Subdomains 
+ deSEC - Free Dynamic DNS with DNSSEC
+DuckDNS, ClouDNS, FreeDNS / Warning, dynu, myaddr, nsupdate /  - Dynamic DNS Providers
+DigitalPlat / , is-a.dev, JS.ORG, TheDev, GetFreeDomain or Free For Life - Free Subdomain Services
+Cybersecurity Tools 
+ ⁠Awesome Formal Verification - Verification / Model Checking Techniques Index
+ ⁠Cyber Threat Intelligence - CTI Directory & Pricing Explorer
+ pyWhat, horsicq /  or ⁠CheckFileType - File Type Identification Tools
+Nuclei / , Synk or NVD - Vulnerability Tracking / Scanning
+Open Source Security Software - Cybersecurity Software
+osquery or Nmap / Results - Security Monitors
+Canarytokens - Network Breach Check
+masscan or ⁠RustScan - Port Scanners
+Zeek, Kismet, ntop or Sniffnet /  - Network Monitors
+Crowdsec - Crowd-Sourced Intrusion Detection / Prevention / 
+BBRadar, ⁠Open Bug Bounty or BugBountyHunting - Bug Bounty Trackers
+YARA /  or UnpacMe - Malware Identification Tools
+OpenSCA-CLI - Composition Analysis for Third Party Components
+Unblob - Extraction Suite / 
+Security Onion Solutions, Wazuh or Snyk /  - Site Security Monitor
+spur.us - Block VPNs / Proxies
+Greenbone - Vulnerability Management
+Grype - Container Images Vulnerability Scanner
+Evervault - Security / Compliance Infrastructure
+Observatory - HTTP Header Security Test
+UUID Tools /  or ⁠UUID Generator - UUID Generators
+favicon-hash - Favicon Hash Generator
+Al-Khaser - Anti-Malware Stress Test
+CVE Details or ⁠OpenCVE - CVE Details / Search
+AllSafe - Intentionally Vulnerable Android App
+Cybersecurity Indexes
+ Awesome Cyber Security - Cybersecurity Resources
+ Awesome CI/CD Security - CI/CD Security Resources
+️ Cybersecurity Learning
+⁠Threat Actor, ⁠Ransomware.live or X-Force Exchange - Threat Actor Intelligence Platforms
+Advisory Database, ⁠VEXRA, ThreatFox, Exploit DB or Att&ck - Cybersecurity Defense Databases
+Bazaar, MalShare, URLhaus, PulseDive or Malpedia - Malware Search / Indexes
+ThreatMap, Threat Radar or CyberMap - Live Malware Distribution Maps
+Rawsec's CyberSecurity Inventory - Cybersecurity Resources
+CybersecResources - Cybersecurity Resources / 
+Awesome List - Cybersecurity Resources
+Infosec Resources or My Infosec Awesome - Infosec Resources
+CyberSecTools - Cybersecurity Resources
+Pen Testing
+ Awesome Pen Testing - Penetration Testing Resources
+ Awesome Hacking - Pentesting / Security Index
+Metasploit / Cheatsheet - Pentesting Framework
+OSCP-Exam-Report-Template-Markdown - Offensive Security Exam Report Markdown / 
+Kali NetHunter or AndroGuard - Penetration Testing / Forensics Apps
+DNS Tools
+️ DNS Providers - Public & Privacy-Focused Providers
+ mess with dns - Experiment with DNS / 
+DNS over HTTPS - Encrypted DNS Providers & Resources / Public Servers / iOS + macOS Configs
+DNSPerf - DNS Provider Rankings / Speed Benchmark
+DNS Speed Test /  - DNS Speed Tests
+DNS Propagation - DNS Checker
+⁠DNS.is - DNS Resolution Check
+⁠DNS Coffee - DNS Search History Tool
+MXToolBox - MX Record Lookup Tool
+DNSDumpster, DNS Watch, DNSHistory or WhatsMyDNS - DNS Lookup / Security
+Web Check /  or NSLookup - DNS Information Tools
+Web Security
+ Cap / , LibreCaptcha, mCaptcha /  or Anubis /  - Bot Protection / Captchas
+⁠Iocaine - Anti-Web Crawler Software / 
+⁠The Crawler Zoo - Web Crawler Database / Bot Blocking Guides
+SupaBase, PocketBase / , ⁠Convex /  or Neon /  - Open-Source Backend Platforms
+WebAuthn - Web Authentication API - Demo
+Hydra, Pocket ID / , ⁠TinyauthNew /  or ⁠KeycloakNew - OAuth 2.0 Servers / OpenID Connect Providers
+SuperTokens, ⁠Better Auth or Lucia - User Authentication
+⁠crt.name - Passive Subdomain Index / Search
+SubDomainizer, Google Console, MerkleMap or SD Finder - Find Hidden Subdomains
+⁠GNUnet - Decentralized P2P Framework
+ZAP - Web App Security Testing
+IP Intelligence, AbuseIPDB, Scamalytics or Proxy Check - Proxy / VPN / Bad IP Detection
+Fail2Ban - Protect Servers from Brute Force Attacks
+Tempesta FW - DDoS / Web Attack Protection
+IPv6 Leak Test or Test-IPv6 - IPv6 Test
+How To Turn off IPv6 - Prevent IPv6 Leaks
+Encryption / Certificates
+ Awesome Cryptography - Cryptography Resources
+mitmproxy - Analyze and modify HTTPS traffic / OpenAPI Converter / 
+HTTPToolkit / Pro - Intercept, Debug, and Mock HTTP(S)
+TLSRef - SSL Configuration Generator / 
+SSLLabs - SSL Testing
+Hitch - SSL / TLS Proxy / 
+Let's Encrypt or ZeroSSL - Free TLS Certificates
+SSL for Free - Free SSL Certificates
+CertAlert - TLS/SSL Certificate Expiration Alerts
+acme.sh or Certbot - Automatically Configure / Renew Certificates
+mkcert - Locally Trusted Development Certificates
+SSLMate CAA - CAA Record Helper
+minisign - Sign Files / Verify Digital Signatures / 
+Reverse Engineering
+ ⁠Reverse Engineering Notes or ReversingBits /  - Reverse Engineering Resources
+ Awesome Android Reverse Engineering - Android Reverse Engineering Resources
+ Awesome Malware Analysis - Malware Analysis Resources
+ IDA Pro (search) - Software Disassembler / Decompiler / Plugins
+ GHIDRA - Reverse Engineering Framework / Plugins
+ Binary Ninja - Decompiler / Disassembler / Debugger / Plugins
+ Frida - Dynamic Instrumentation Toolkit / 
+ x64dbg - Debugger for Reverse Engineering / Plugins
+⁠Reverse Engineering (discord) - Reverse Engineering Community
+⁠LemmeDebug - Disable Anti-Devtools for Reverse Engineering / Debugging
+REA - Reverse Engineering Tools for AI Agents / 
+Radare - Free Reversing Toolkit /  / 
+Rizin or Cutter - Reverse Engineering Framework
+Flare VM - Reverse Engineering Environment Setup Script
+REMnux - Reverse Engineering / Malware Analysis
+dnSpyEx - .NET Debugger and Assembly Editor
+Gaultier Blog - Learn x86-64 Assembly
+ROP Emporium - Learn Return-Oriented Programming
+APK Editor Studio /  or APKTool /  - APK Reverse Engineering
+MSTG or DVIA-v2 - App Security Testing / Reverse Engineering
+Malimite - iOS / macOS Decompiler
+challenges.re - Reverse Engineer Code
+Edit this page
+Pager
