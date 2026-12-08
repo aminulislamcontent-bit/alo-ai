@@ -11,6 +11,7 @@ import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import * as archiver from "archiver";
 import JSZip from "jszip";
+import { createUnifiedGatewayV1Router, createGatewayControlRouter } from "./src/core/gateway/gatewayRouter";
 
 const upload = multer({ dest: 'tmp/uploads/' });
 // Persistent Memory Store Path
@@ -190,7 +191,7 @@ async function executeLocalTool(toolName: string, args: any) {
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Custom lightweight security headers middleware (Helmet-like, iframe-friendly)
 app.use((req, res, next) => {
@@ -4240,6 +4241,22 @@ app.post("/api/chat/custom", async (req, res) => {
     }
     return res.status(500).json({ success: false, error: errorMessage });
   }
+});
+
+// Mount ALO Unified API Gateway (/v1/*) and Control-Plane (/api/gateway/*)
+app.use("/v1", createUnifiedGatewayV1Router());
+app.use("/api/gateway", createGatewayControlRouter());
+
+// Lightweight health check for Ubuntu PM2 / Nginx / GitHub Actions deploy verification
+app.get(["/healthz", "/api/health"], (_req, res) => {
+  res.json({
+    ok: true,
+    status: "healthy",
+    service: "alo-ai-gateway",
+    uptimeSec: Math.floor(process.uptime()),
+    env: process.env.NODE_ENV || "development",
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Serve frontend build output or run Vite dev server

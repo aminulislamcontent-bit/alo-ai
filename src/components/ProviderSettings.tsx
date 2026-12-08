@@ -13,9 +13,11 @@ import {
   Sparkles,
   Check,
   ExternalLink,
-  Sliders
+  Sliders,
+  BookOpen
 } from "lucide-react";
-import { ProviderInfo, ModelInfo, ProviderId, CustomProvider } from "../types";
+import { ProviderInfo, ModelInfo, ProviderId, CustomProvider, PromptTemplate, ChatSession } from "../types";
+import SystemPromptLibrary from "./SystemPromptLibrary";
 
 interface ProviderSettingsProps {
   providers: ProviderInfo[];
@@ -30,6 +32,18 @@ interface ProviderSettingsProps {
   onUpdateCustomProviders?: (providers: CustomProvider[]) => void;
   onOpenCustomSettings?: () => void;
   onApplyModelConfig?: (modelId: string) => void;
+  systemPrompts: PromptTemplate[];
+  sessions: ChatSession[];
+  activeSession: ChatSession;
+  currentSystemInstruction: string;
+  onApplySystemPrompt: (prompt: PromptTemplate, targetSessionId?: string) => void;
+  onSaveSystemPrompt: (
+    draft: { id?: string; title: string; description: string; content: string; category: string },
+    applyToSessionId?: string
+  ) => void;
+  onDeleteSystemPrompt: (promptId: string) => void;
+  onSwitchSession?: (sessionId: string) => void;
+  onOpenChat?: () => void;
 }
 
 interface HfModelItem {
@@ -51,8 +65,18 @@ export default function ProviderSettings({
   customProviders = [],
   onUpdateCustomProviders,
   onOpenCustomSettings,
-  onApplyModelConfig
+  onApplyModelConfig,
+  systemPrompts,
+  sessions,
+  activeSession,
+  currentSystemInstruction,
+  onApplySystemPrompt,
+  onSaveSystemPrompt,
+  onDeleteSystemPrompt,
+  onSwitchSession,
+  onOpenChat
 }: ProviderSettingsProps) {
+  const [settingsTab, setSettingsTab] = useState<"all" | "prompts" | "providers">("all");
   const [expandedProvider, setExpandedProvider] = useState<ProviderId | null>("nvidia");
   const [editingKeys, setEditingKeys] = useState<Record<string, string>>({});
 
@@ -201,6 +225,58 @@ export default function ProviderSettings({
           </div>
         </div>
 
+        {/* Settings Section Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-[#111116] border border-[#1f1f26]">
+            <button
+              type="button"
+              onClick={() => setSettingsTab("all")}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                settingsTab === "all" ? "bg-[#1e1e28] text-white" : "text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              All Settings
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab("prompts")}
+              className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                settingsTab === "prompts" ? "bg-indigo-500/20 text-indigo-300" : "text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              System Prompt Library ({systemPrompts.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab("providers")}
+              className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                settingsTab === "providers" ? "bg-rose-500/20 text-rose-300" : "text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              <Server className="w-3.5 h-3.5" />
+              Providers & GPU Gateways
+            </button>
+          </div>
+        </div>
+
+        {/* System Prompt Library Section */}
+        {(settingsTab === "all" || settingsTab === "prompts") && (
+          <SystemPromptLibrary
+            prompts={systemPrompts}
+            sessions={sessions}
+            activeSession={activeSession}
+            currentSystemInstruction={currentSystemInstruction}
+            onApplyPrompt={onApplySystemPrompt}
+            onSavePrompt={onSaveSystemPrompt}
+            onDeletePrompt={onDeleteSystemPrompt}
+            onSelectSession={onSwitchSession}
+            onOpenChat={onOpenChat}
+          />
+        )}
+
+        {(settingsTab === "all" || settingsTab === "providers") && (
+          <>
         {/* Custom Providers & Free/Cloud GPU Section (FCC Workflow) */}
         <div className="p-5 bg-[#111116] border border-[#23232c] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -535,6 +611,8 @@ export default function ProviderSettings({
             </p>
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

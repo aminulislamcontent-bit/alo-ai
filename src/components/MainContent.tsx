@@ -7,7 +7,8 @@ import {
   CustomProvider,
   RoutingMode,
   OpenRoutingConfig,
-  ProviderId
+  ProviderId,
+  PromptTemplate
 } from "../types";
 import ChatHub from "./ChatHub";
 import CodeWorkspace from "./CodeWorkspace";
@@ -18,6 +19,7 @@ import ResearchHub from "./ResearchHub";
 import OpenRouterHub from "./OpenRouterHub";
 import UbuntuToolsHub from "./UbuntuToolsHub";
 import FreeAiTierHub from "./FreeAiTierHub";
+import UnifiedGatewayHub from "./UnifiedGatewayHub";
 
 interface MainContentProps {
   activePanel: string;
@@ -29,6 +31,11 @@ interface MainContentProps {
   onChangeRoutingMode: (mode: RoutingMode) => void;
   systemInstruction: string;
   onUpdateSystemInstruction: (val: string) => void;
+  systemPrompts: PromptTemplate[];
+  activeSystemPromptId?: string;
+  onApplySystemPrompt: (prompt: PromptTemplate) => void;
+  onSaveSystemPrompt: (draft: { title: string; description: string; content: string; category: string }) => void;
+  onOpenPromptLibrary: () => void;
   files: FileMetadata[];
   onUploadFile: (name: string, size: number, content: string) => Promise<void>;
   onRemoveFile: (id: string) => void;
@@ -49,6 +56,7 @@ interface MainContentProps {
   ) => void;
   onAbort?: () => void;
   onSelectModel?: (modelId: string) => void;
+  onSetComparisonModels?: (modelIds: string[]) => void;
   onNewChat: () => void;
   onClearHistory: () => void;
   onToggleHistory: () => void;
@@ -82,6 +90,11 @@ export default function MainContent({
   onChangeRoutingMode,
   systemInstruction,
   onUpdateSystemInstruction,
+  systemPrompts,
+  activeSystemPromptId,
+  onApplySystemPrompt,
+  onSaveSystemPrompt,
+  onOpenPromptLibrary,
   files,
   onUploadFile,
   onRemoveFile,
@@ -92,6 +105,7 @@ export default function MainContent({
   onSendMessage,
   onAbort,
   onSelectModel,
+  onSetComparisonModels,
   onNewChat,
   onClearHistory,
   onToggleHistory,
@@ -125,11 +139,17 @@ export default function MainContent({
           onSendMessage={onSendMessage}
           onAbort={onAbort}
           onSelectModel={onSelectModel}
+          onSetComparisonModels={onSetComparisonModels}
           isSending={isSending}
           routingMode={routingMode}
           onChangeRoutingMode={onChangeRoutingMode}
           systemInstruction={systemInstruction}
           onUpdateSystemInstruction={onUpdateSystemInstruction}
+          systemPrompts={systemPrompts}
+          activeSystemPromptId={activeSystemPromptId}
+          onApplySystemPrompt={onApplySystemPrompt}
+          onSaveSystemPrompt={onSaveSystemPrompt}
+          onOpenPromptLibrary={onOpenPromptLibrary}
           onNewChat={onNewChat}
           onClearHistory={onClearHistory}
           onToggleHistory={onToggleHistory}
@@ -208,6 +228,14 @@ export default function MainContent({
           openRoutingConfig={openRoutingConfig}
           onUpdateOpenRoutingConfig={onUpdateOpenRoutingConfig}
           onOpenChat={() => onOpenChat?.()}
+          onAskAiWithPrompt={onAskAiWithPrompt}
+        />
+      );
+
+    case "gateway":
+      return (
+        <UnifiedGatewayHub
+          customProviders={customProviders}
           onAskAiWithPrompt={onAskAiWithPrompt}
         />
       );

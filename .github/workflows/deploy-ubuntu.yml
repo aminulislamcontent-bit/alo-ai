@@ -1,0 +1,73 @@
+name: Auto-Deploy to Ubuntu Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ubuntu-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Validate Build Before Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Lint
+        run: npm run lint
+
+      - name: Production Build
+        run: npm run build
+
+  deploy:
+    name: Deploy Live to Ubuntu VPS
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Required Deployment Secrets
+        env:
+          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
+          UBUNTU_USER: ${{ secrets.UBUNTU_USER }}
+          UBUNTU_SSH_KEY: ${{ secrets.UBUNTU_SSH_KEY }}
+        run: |
+          if [ -z "$UBUNTU_HOST" ] || [ -z "$UBUNTU_USER" ] || [ -z "$UBUNTU_SSH_KEY" ]; then
+            echo "::error::Missing required GitHub Secrets: UBUNTU_HOST, UBUNTU_USER, and UBUNTU_SSH_KEY must be set in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Configure SSH Client
+        env:
+          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
+          UBUNTU_SSH_KEY: ${{ secrets.UBUNTU_SSH_KEY }}
+          UBUNTU_PORT: ${{ secrets.UBUNTU_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$UBUNTU_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$UBUNTU_PORT" -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Pull Latest main & Reload PM2 on Ubuntu
+        env:
+          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
+          UBUNTU_USER: ${{ secrets.UBUNTU_USER }}
+          UBUNTU_PORT: ${{ secrets.UBUNTU_PORT || '22' }}
+          UBUNTU_APP_DIR: ${{ secrets.UBUNTU_APP_DIR || '/var/www/alo-ai' }}
+          TARGET_BRANCH: main
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$UBUNTU_PORT" -o StrictHostKeyChecking=accept-new "$UBUNTU_USER@$UBUNTU_HOST" \
+            "APP_DIR='$UBUNTU_APP_DIR' BRANCH='$TARGET_BRANCH' bash -lc 'cd \"\$APP_DIR\" && git fetch origin \"\$BRANCH\" && git reset --hard \"origin/\$BRANCH\" && bash deploy/update.sh'"

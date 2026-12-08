@@ -2,6 +2,9 @@ node_modules/
 build/
 dist/
 coverage/
+tmp/
+memory.json
+server_audit.log
 .DS_Store
 *.log
 .env*

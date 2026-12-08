@@ -23,7 +23,8 @@ import {
   Heart,
   GitBranch,
   Wrench,
-  Server
+  Server,
+  Network
 } from "lucide-react";
 import { ProviderInfo, ModelInfo, ProviderId, ChatSession } from "../types";
 
@@ -76,9 +77,10 @@ export default function Sidebar({
     { id: "media", label: "Media Hub", subtitle: "SVG & Speech Synthesizer", icon: Sparkles, category: "Cognitive Rooms" },
     { id: "memory", label: "Memory", subtitle: "Cognitive Memory Manager", icon: Brain, category: "Cognitive Rooms" },
     { id: "tools", label: "Ubuntu Tools", subtitle: "Free Server & CLI Hub", icon: Wrench, category: "Cognitive Rooms" },
+    { id: "gateway", label: "ALO Gateway OS", subtitle: "Unified /v1, Keys & Combos", icon: Network, category: "System & Infrastructure" },
     { id: "free-tier", label: "Free AI Tier", subtitle: "Ubuntu Ready GPU Models", icon: Server, category: "System & Infrastructure" },
     { id: "routing", label: "Open Routing", subtitle: "Free ↔ Paid Auto Failover", icon: GitBranch, category: "System & Infrastructure" },
-    { id: "providers", label: "Providers", subtitle: "API Keys & GPU Servers", icon: Key, category: "System & Infrastructure" }
+    { id: "providers", label: "Providers & Settings", subtitle: "Keys, GPUs & Prompts", icon: Key, category: "System & Infrastructure" }
   ];
 
   const categories = Array.from(new Set(menuItems.map(item => item.category)));

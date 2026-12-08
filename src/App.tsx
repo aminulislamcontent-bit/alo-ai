@@ -20,7 +20,8 @@ import {
   Brain
 } from "lucide-react";
 
-import { ProviderInfo, ModelInfo, ChatMessage, FileMetadata, CrewAgent, ChatSession, CustomProvider, RoutingMode, OpenRoutingConfig } from "./types";
+import { ProviderInfo, ModelInfo, ChatMessage, FileMetadata, CrewAgent, ChatSession, CustomProvider, RoutingMode, OpenRoutingConfig, PromptTemplate } from "./types";
+import { DEFAULT_SYSTEM_PROMPTS, DEFAULT_SYSTEM_INSTRUCTION } from "./data/defaultSystemPrompts";
 import Sidebar from "./components/Sidebar";
 import RightRail from "./components/RightRail";
 import MainContent from "./components/MainContent";
@@ -76,7 +77,7 @@ const DEFAULT_PROVIDERS: ProviderInfo[] = [
 ];
 
 export default function App() {
-  type Panel = "chat" | "code" | "data" | "providers" | "media" | "memory" | "research" | "routing" | "tools" | "free-tier";
+  type Panel = "chat" | "code" | "data" | "providers" | "media" | "memory" | "research" | "routing" | "tools" | "free-tier" | "gateway";
   const [activePanel, setActivePanel] = useState<Panel>("chat");
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [hasSeenIntro, setHasSeenIntro] = useState(true);
@@ -120,9 +121,25 @@ export default function App() {
     } catch (e) {}
     return defaultCfg;
   });
-  const [systemInstruction, setSystemInstruction] = useState(
-    "You are ALO AI, an advanced developer-grade multi-provider AI and open-source GPU orchestration system."
-  );
+  const [systemPrompts, setSystemPrompts] = useState<PromptTemplate[]>(() => {
+    try {
+      const saved = localStorage.getItem("alo_ai_system_prompt_library");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Ensure all built-in defaults exist while preserving usage counts & custom prompts
+          const existingIds = new Set(parsed.map((p: PromptTemplate) => p.id));
+          const missingDefaults = DEFAULT_SYSTEM_PROMPTS.filter((d) => !existingIds.has(d.id));
+          return [...parsed, ...missingDefaults];
+        }
+      }
+    } catch (e) {
+      console.error("Failed to parse system prompt library", e);
+    }
+    return DEFAULT_SYSTEM_PROMPTS;
+  });
+
+  const [systemInstruction, setSystemInstruction] = useState(DEFAULT_SYSTEM_INSTRUCTION);
 
   // Responsive UI States
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -164,6 +181,8 @@ export default function App() {
     fileIds: [],
     budgetLimit: 5.0,
     currentSpend: 0.0,
+    systemInstruction: DEFAULT_SYSTEM_INSTRUCTION,
+    systemPromptId: "sys-alo-orchestrator",
     createdAt: new Date().toISOString()
   });
 
@@ -270,6 +289,10 @@ export default function App() {
     localStorage.setItem("alo_ai_open_routing_config", JSON.stringify(openRoutingConfig));
   }, [openRoutingConfig]);
 
+  useEffect(() => {
+    localStorage.setItem("alo_ai_system_prompt_library", JSON.stringify(systemPrompts));
+  }, [systemPrompts]);
+
   // Sync current session into the sessions list
   useEffect(() => {
     // Auto-name the session if it's new and has messages
@@ -309,9 +332,12 @@ export default function App() {
       fileIds: [],
       budgetLimit: 5.0,
       currentSpend: 0.0,
+      systemInstruction: DEFAULT_SYSTEM_INSTRUCTION,
+      systemPromptId: "sys-alo-orchestrator",
       createdAt: new Date().toISOString()
     };
     setSession(newSession);
+    setSystemInstruction(DEFAULT_SYSTEM_INSTRUCTION);
     setActivePanel("chat");
   };
 
@@ -319,10 +345,88 @@ export default function App() {
     const target = sessions.find(s => s.id === id);
     if (target) {
       setSession(target);
+      setSystemInstruction(target.systemInstruction || DEFAULT_SYSTEM_INSTRUCTION);
       setFiles([]);
       setActivePanel("chat");
       setIsSidebarOpen(false);
     }
+  };
+
+  const handleUpdateSessionSystemInstruction = (nextInstruction: string, promptId?: string, targetSessionId?: string) => {
+    const sid = targetSessionId || session.id;
+    if (sid === session.id) {
+      setSystemInstruction(nextInstruction);
+      setSession(prev => ({
+        ...prev,
+        systemInstruction: nextInstruction,
+        systemPromptId: promptId
+      }));
+    }
+    setSessions(prev =>
+      prev.map(s =>
+        s.id === sid
+          ? { ...s, systemInstruction: nextInstruction, systemPromptId: promptId }
+          : s
+      )
+    );
+  };
+
+  const handleApplySystemPrompt = (prompt: PromptTemplate, targetSessionId?: string) => {
+    handleUpdateSessionSystemInstruction(prompt.content, prompt.id, targetSessionId);
+    setSystemPrompts(prev =>
+      prev.map(p =>
+        p.id === prompt.id
+          ? { ...p, usageCount: (p.usageCount || 0) + 1, updatedAt: new Date().toISOString() }
+          : p
+      )
+    );
+  };
+
+  const handleSaveSystemPrompt = (
+    draft: { id?: string; title: string; description: string; content: string; category: string },
+    applyToSessionId?: string
+  ) => {
+    const now = new Date().toISOString();
+    let savedPrompt: PromptTemplate;
+
+    if (draft.id) {
+      const existing = systemPrompts.find(p => p.id === draft.id);
+      savedPrompt = {
+        id: draft.id,
+        title: draft.title,
+        description: draft.description,
+        content: draft.content,
+        category: draft.category,
+        tags: existing?.tags || [draft.category.toLowerCase()],
+        isBuiltIn: existing?.isBuiltIn ?? false,
+        usageCount: existing?.usageCount || 0,
+        createdAt: existing?.createdAt || now,
+        updatedAt: now
+      };
+      setSystemPrompts(prev => prev.map(p => (p.id === draft.id ? savedPrompt : p)));
+    } else {
+      savedPrompt = {
+        id: `sys-custom-${Date.now()}`,
+        title: draft.title,
+        description: draft.description,
+        content: draft.content,
+        category: draft.category,
+        tags: [draft.category.toLowerCase()],
+        isBuiltIn: false,
+        usageCount: applyToSessionId ? 1 : 0,
+        createdAt: now,
+        updatedAt: now
+      };
+      setSystemPrompts(prev => [savedPrompt, ...prev]);
+    }
+
+    if (applyToSessionId) {
+      handleUpdateSessionSystemInstruction(savedPrompt.content, savedPrompt.id, applyToSessionId);
+    }
+  };
+
+  const handleDeleteSystemPrompt = (promptId: string) => {
+    setSystemPrompts(prev => prev.filter(p => p.id !== promptId || p.isBuiltIn));
   };
 
   const handleDeleteSession = (id: string) => {
@@ -641,6 +745,14 @@ export default function App() {
     }));
   };
 
+  const handleSetComparisonModels = (modelIds: string[]) => {
+    const uniqueIds = Array.from(new Set(modelIds.filter(Boolean))).slice(0, 4);
+    setSession((prev) => ({
+      ...prev,
+      activeModelIds: uniqueIds
+    }));
+  };
+
   // Handle send message with Tool Orchestrator integration
   const handleSendMessage = async (
     text: string,
@@ -768,6 +880,7 @@ export default function App() {
         content: m.content
       }));
 
+      const customReqStart = Date.now();
       try {
         const isLocalhost = activeCustom.baseUrl.includes('localhost') || activeCustom.baseUrl.includes('127.0.0.1');
         const apiFormat = activeCustom.apiFormat || "openai-compatible";
@@ -845,6 +958,9 @@ export default function App() {
         const assistantMsgId = `msg-${Date.now()}-custom`;
         const rawContent = data.choices?.[0]?.message?.content || "No response returned.";
         const parsed = parseThinkingTags(rawContent);
+        const latencyMs = Date.now() - customReqStart;
+        const estInTokens = data.usage?.prompt_tokens ?? Math.max(1, Math.ceil((textToProcess.length + (systemInstruction?.length || 0)) / 4));
+        const estOutTokens = data.usage?.completion_tokens ?? Math.max(1, Math.ceil(rawContent.length / 4));
 
         setSession(prev => ({
           ...prev,
@@ -857,7 +973,14 @@ export default function App() {
             warning: data.warnings?.length ? data.warnings.join(" | ") : undefined,
             timestamp: new Date().toLocaleTimeString(),
             modelId: customModelId,
-            routingReason: `Custom GPU (${apiFormat}): ${activeCustom.name}`
+            routingReason: `Custom GPU (${apiFormat}): ${activeCustom.name}`,
+            latencyMs,
+            tokens: {
+              input: estInTokens,
+              output: estOutTokens,
+              total: data.usage?.total_tokens ?? (estInTokens + estOutTokens)
+            },
+            cost: 0
           }]
         }));
         
@@ -1422,41 +1545,142 @@ export default function App() {
       let lastError = "";
 
       if (routingMode === "parallel") {
-        // Parallel model comparison mode! Run requests to all active models concurrently.
+        // Side-by-side Parallel model comparison mode! Run requests to active models concurrently.
         let activeModelIds = session.activeModelIds.filter(id => id !== "system");
-        
-        if (activeModelIds.length <= 1) {
-          // If the user hasn't selected multiple comparison nodes yet, automatically pick the best models with keys (or popular defaults)
+
+        if (activeModelIds.length < 2) {
+          // Pick 2 distinct models automatically for side-by-side comparison
           const modelsWithKeys = models.filter(m => m.status !== "inactive" && hasKeys.includes(m.provider));
-          if (modelsWithKeys.length >= 2) {
-            activeModelIds = modelsWithKeys.slice(0, 4).map(m => m.id);
-          } else {
-            // Pick top popular accessible models
-            const popularDefaults = ["gpt-4o-mini", "claude-3-5-haiku", "deepseek-v3", "gemini-4-hydrogen"];
-            const availablePopular = models.filter(m => popularDefaults.includes(m.id) && m.status !== "inactive");
-            if (availablePopular.length >= 2) {
-              activeModelIds = availablePopular.map(m => m.id);
-            } else {
-              activeModelIds = models.slice(0, 3).map(m => m.id);
-            }
-          }
-          
-          // Sync with state so the UI registers the active comparison nodes
+          const candidatePool = modelsWithKeys.length >= 2
+            ? modelsWithKeys
+            : models.filter(m =>
+                ["gpt-4o-mini", "claude-3-5-haiku", "deepseek-v3", "gemini-4-hydrogen", "gemini-3.1-flash-lite"].includes(m.id) &&
+                m.status !== "inactive"
+              );
+          const fallbackPool = candidatePool.length >= 2 ? candidatePool : models;
+          const merged = Array.from(new Set([...activeModelIds, ...fallbackPool.map(m => m.id)]));
+          activeModelIds = merged.slice(0, 2);
           setSession(prev => ({ ...prev, activeModelIds }));
         }
-        
-        const parallelPromises = activeModelIds.map(async (modelId) => {
-          const activeModelInfo = models.find((m) => m.id === modelId) || models[0];
+
+        const comparisonGroupId = `cmp-${Date.now()}`;
+        const userPayloadText = text.trim() || "Inspect and analyze attached files.";
+        const placeholderEntries = activeModelIds.map((modelId, idx) => ({
+          modelId,
+          assistantMsgId: `msg-${Date.now()}-${idx}-${modelId.replace(/[^a-zA-Z0-9_-]/g, "_")}`
+        }));
+
+        // Render all comparison columns immediately side-by-side in streaming state
+        setSession((prev) => ({
+          ...prev,
+          messages: [
+            ...prev.messages,
+            ...placeholderEntries.map(({ modelId, assistantMsgId }) => ({
+              id: assistantMsgId,
+              role: "assistant" as const,
+              content: "",
+              timestamp: new Date().toLocaleTimeString(),
+              modelId,
+              routingReason: "Parallel Comparison",
+              comparisonGroupId,
+              isStreaming: true
+            }))
+          ]
+        }));
+        setFiles([]);
+
+        const parallelPromises = placeholderEntries.map(async ({ modelId, assistantMsgId }) => {
+          const reqStart = Date.now();
+          const matchedCustom = customProviders.find(
+            (cp) =>
+              cp.modelId === modelId ||
+              cp.modelIds?.includes(modelId) ||
+              cp.fetchedModels?.includes(modelId)
+          );
+
+          const activeModelInfo = models.find((m) => m.id === modelId);
           const providerId = activeModelInfo?.provider || "openai";
-          let customApiKey = keysObj[providerId] || "";
+          const customApiKey = keysObj[providerId] || "";
+
+          const estimateTokensAndCost = (outText: string) => {
+            const inTokens = Math.max(1, Math.ceil((userPayloadText.length + (finalSystemInstruction?.length || 0)) / 4));
+            const outTokens = Math.max(1, Math.ceil(outText.length / 4));
+            const pricing = activeModelInfo?.pricing || { inputPer1M: 0, outputPer1M: 0 };
+            const cost = (inTokens * pricing.inputPer1M + outTokens * pricing.outputPer1M) / 1000000;
+            return {
+              tokens: { input: inTokens, output: outTokens, total: inTokens + outTokens },
+              cost
+            };
+          };
 
           try {
+            // Support Custom GPU Server models directly inside side-by-side comparison
+            if (matchedCustom && !activeModelInfo) {
+              const apiFormat = matchedCustom.apiFormat || "openai-compatible";
+              const response = await fetch("/api/chat/custom", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                signal: controller.signal,
+                body: JSON.stringify({
+                  baseUrl: matchedCustom.baseUrl,
+                  apiKey: matchedCustom.apiKey,
+                  modelId,
+                  apiFormat,
+                  contextWindow: matchedCustom.contextWindow || 32768,
+                  enableToolCalling: matchedCustom.enableToolCalling ?? true,
+                  enableWebServerTools: matchedCustom.enableWebServerTools ?? false,
+                  systemInstruction: finalSystemInstruction || "",
+                  messages: [...apiHistory, { role: "user", content: userPayloadText }],
+                  stream: false
+                })
+              });
+
+              const responseText = await response.text();
+              if (!response.ok) {
+                let errMsg = `Custom GPU error (${response.status})`;
+                try {
+                  errMsg = JSON.parse(responseText).error || errMsg;
+                } catch {}
+                throw new Error(errMsg);
+              }
+              const data = JSON.parse(responseText);
+              const rawContent = data.choices?.[0]?.message?.content || "No response returned.";
+              const parsed = parseThinkingTags(rawContent);
+              const latencyMs = Date.now() - reqStart;
+              const inTokens = data.usage?.prompt_tokens ?? Math.max(1, Math.ceil((userPayloadText.length + (finalSystemInstruction?.length || 0)) / 4));
+              const outTokens = data.usage?.completion_tokens ?? Math.max(1, Math.ceil(rawContent.length / 4));
+
+              setSession((prev) => ({
+                ...prev,
+                messages: prev.messages.map((m) =>
+                  m.id === assistantMsgId
+                    ? {
+                        ...m,
+                        content: parsed.content || rawContent,
+                        reasoning: parsed.reasoning || data.choices?.[0]?.message?.reasoning_content || undefined,
+                        toolCalls: data.toolCalls?.length ? data.toolCalls : undefined,
+                        warning: data.warnings?.length ? data.warnings.join(" | ") : undefined,
+                        latencyMs,
+                        tokens: {
+                          input: inTokens,
+                          output: outTokens,
+                          total: data.usage?.total_tokens ?? (inTokens + outTokens)
+                        },
+                        cost: 0,
+                        isStreaming: false
+                      }
+                    : m
+                )
+              }));
+              return;
+            }
+
             const response = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               signal: controller.signal,
               body: JSON.stringify({
-                messages: [...apiHistory, { role: "user", content: text.trim() || "Inspect and analyze attached files." }],
+                messages: [...apiHistory, { role: "user", content: userPayloadText }],
                 modelId: modelId,
                 providerId: providerId,
                 customApiKey,
@@ -1480,34 +1704,21 @@ export default function App() {
                 const errData = await response.json();
                 throw new Error(errData.error || `Request failed (${response.status})`);
               } else {
-                const text = await response.text();
-                console.error("Non-JSON Error Response:", text);
+                const errText = await response.text();
+                console.error("Non-JSON Error Response:", errText);
                 throw new Error(`Server error (${response.status})`);
               }
             }
 
             if (response.headers.get("Content-Type")?.includes("text/event-stream")) {
-              setFiles([]);
               const reader = response.body?.getReader();
               const decoder = new TextDecoder();
-              const assistantMsgId = `msg-${Date.now()}-${modelId}`;
-
-              // Add initial empty message for this model
-              setSession((prev) => ({
-                ...prev,
-                messages: [...prev.messages, {
-                  id: assistantMsgId,
-                  role: "assistant",
-                  content: "",
-                  timestamp: new Date().toLocaleTimeString(),
-                  modelId: modelId,
-                  routingReason: "Parallel Comparison"
-                }]
-              }));
 
               let fullContent = "";
               let currentThinking = "";
               let buffer = "";
+              let streamErr: string | null = null;
+              let receivedDone = false;
 
               if (reader) {
                 while (true) {
@@ -1529,18 +1740,33 @@ export default function App() {
 
                         if (data.type === "content") {
                           fullContent += data.content;
+                          const parsed = parseThinkingTags(fullContent);
                           setSession((prev) => ({
                             ...prev,
                             messages: prev.messages.map(m =>
-                              m.id === assistantMsgId ? { ...m, content: fullContent } : m
+                              m.id === assistantMsgId
+                                ? {
+                                    ...m,
+                                    content: parsed.content,
+                                    reasoning: currentThinking
+                                      ? currentThinking + (parsed.reasoning ? "\n\n" + parsed.reasoning : "")
+                                      : parsed.reasoning
+                                  }
+                                : m
                             )
                           }));
                         } else if (data.type === "reasoning") {
                           currentThinking += data.content;
+                          const parsed = parseThinkingTags(fullContent);
                           setSession((prev) => ({
                             ...prev,
                             messages: prev.messages.map(m =>
-                              m.id === assistantMsgId ? { ...m, reasoning: currentThinking } : m
+                              m.id === assistantMsgId
+                                ? {
+                                    ...m,
+                                    reasoning: currentThinking + (parsed.reasoning ? "\n\n" + parsed.reasoning : "")
+                                  }
+                                : m
                             )
                           }));
                         } else if (data.type === "notification") {
@@ -1551,9 +1777,9 @@ export default function App() {
                           setSession((prev) => ({
                             ...prev,
                             messages: prev.messages.map(m =>
-                              m.id === assistantMsgId ? { 
-                                ...m, 
-                                toolCalls: [...(m.toolCalls || []), tool] 
+                              m.id === assistantMsgId ? {
+                                ...m,
+                                toolCalls: [...(m.toolCalls || []), tool]
                               } : m
                             )
                           }));
@@ -1563,68 +1789,130 @@ export default function App() {
                           setSession((prev) => ({
                             ...prev,
                             messages: prev.messages.map(m =>
-                              m.id === assistantMsgId ? { 
-                                ...m, 
+                              m.id === assistantMsgId ? {
+                                ...m,
                                 toolCalls: (m.toolCalls || []).map(tc => tc.toolId === tool.toolId ? tool : tc)
                               } : m
                             )
                           }));
                         } else if (data.type === "done") {
-                          const metadata = data.metadata;
+                          receivedDone = true;
+                          const metadata = data.metadata || {};
+                          const finalRaw = metadata.content || fullContent;
+                          const parsed = parseThinkingTags(finalRaw);
+                          const fallbackEst = estimateTokensAndCost(finalRaw);
+                          const finalLatency = metadata.latencyMs ?? (Date.now() - reqStart);
+                          const finalTokens = metadata.tokens || fallbackEst.tokens;
+                          const finalCost = typeof metadata.cost === "number" ? metadata.cost : fallbackEst.cost;
+
                           setSession((prev) => ({
                             ...prev,
+                            currentSpend: prev.currentSpend + finalCost,
                             messages: prev.messages.map(m =>
                               m.id === assistantMsgId ? {
                                 ...m,
                                 ...metadata,
-                                content: fullContent
+                                id: assistantMsgId,
+                                comparisonGroupId,
+                                routingReason: "Parallel Comparison",
+                                content: parsed.content,
+                                reasoning: currentThinking
+                                  ? currentThinking + (parsed.reasoning ? "\n\n" + parsed.reasoning : "")
+                                  : parsed.reasoning,
+                                latencyMs: finalLatency,
+                                tokens: finalTokens,
+                                cost: finalCost,
+                                isStreaming: false
                               } : m
                             )
                           }));
+                        } else if (data.type === "error") {
+                          streamErr = data.message || "Upstream stream error.";
+                          break;
                         }
                       } catch (e) {}
                     }
                   }
+                  if (streamErr) break;
                 }
               }
-            } else if (response.ok) {
-              const text = await response.text();
-              const chatData = JSON.parse(text);
-              const assistantMsgId = `msg-${Date.now()}-${modelId}`;
+
+              if (streamErr) {
+                throw new Error(streamErr);
+              }
+
+              if (!receivedDone) {
+                const parsed = parseThinkingTags(fullContent);
+                const fallbackEst = estimateTokensAndCost(fullContent);
+                setSession((prev) => ({
+                  ...prev,
+                  currentSpend: prev.currentSpend + fallbackEst.cost,
+                  messages: prev.messages.map(m =>
+                    m.id === assistantMsgId ? {
+                      ...m,
+                      content: parsed.content || fullContent,
+                      reasoning: currentThinking || parsed.reasoning || undefined,
+                      latencyMs: m.latencyMs ?? (Date.now() - reqStart),
+                      tokens: m.tokens || fallbackEst.tokens,
+                      cost: typeof m.cost === "number" ? m.cost : fallbackEst.cost,
+                      isStreaming: false
+                    } : m
+                  )
+                }));
+              }
+            } else {
+              const respText = await response.text();
+              const chatData = JSON.parse(respText);
+              const rawContent = chatData.content || "Error: Failed to generate response.";
+              const parsed = parseThinkingTags(rawContent);
+              const fallbackEst = estimateTokensAndCost(rawContent);
+              const finalLatency = chatData.latencyMs ?? (Date.now() - reqStart);
+              const finalTokens = chatData.tokens || fallbackEst.tokens;
+              const finalCost = typeof chatData.cost === "number" ? chatData.cost : fallbackEst.cost;
 
               setSession((prev) => ({
                 ...prev,
-                messages: [...prev.messages, {
-                  id: assistantMsgId,
-                  role: "assistant",
-                  content: chatData.content || "Error: Failed to generate response.",
-                  reasoning: chatData.reasoning || "",
-                  timestamp: new Date().toLocaleTimeString(),
-                  modelId: modelId,
-                  routingReason: "Parallel Comparison",
-                  appliedParams: chatData.appliedParams,
-                  latencyMs: chatData.latencyMs,
-                  tokens: chatData.tokens,
-                  cost: chatData.cost
-                }]
+                currentSpend: prev.currentSpend + finalCost,
+                messages: prev.messages.map((m) =>
+                  m.id === assistantMsgId
+                    ? {
+                        ...m,
+                        content: parsed.content || rawContent,
+                        reasoning: chatData.reasoning || parsed.reasoning || "",
+                        appliedParams: chatData.appliedParams,
+                        latencyMs: finalLatency,
+                        tokens: finalTokens,
+                        cost: finalCost,
+                        isStreaming: false
+                      }
+                    : m
+                )
               }));
-            } else {
-              const textOutput = await response.text();
-              throw new Error(`Unexpected server response (${response.status}): ${textOutput.slice(0, 100)}`);
             }
           } catch (modelErr: any) {
+            if (modelErr?.name === "AbortError") {
+              setSession((prev) => ({
+                ...prev,
+                messages: prev.messages.map((m) =>
+                  m.id === assistantMsgId ? { ...m, isStreaming: false, error: "Request stopped by user." } : m
+                )
+              }));
+              return;
+            }
             console.error(`Parallel model execution failed for ${modelId}:`, modelErr);
-            const assistantMsgId = `msg-${Date.now()}-${modelId}`;
             setSession((prev) => ({
               ...prev,
-              messages: [...prev.messages, {
-                id: assistantMsgId,
-                role: "assistant",
-                content: `[ERR] Parallel Comparison Error: ${modelErr.message}`,
-                modelId: modelId,
-                timestamp: new Date().toLocaleTimeString(),
-                error: modelErr.message
-              }]
+              messages: prev.messages.map((m) =>
+                m.id === assistantMsgId
+                  ? {
+                      ...m,
+                      content: `[ERR] Parallel Comparison Error: ${modelErr.message}`,
+                      error: modelErr.message,
+                      latencyMs: Date.now() - reqStart,
+                      isStreaming: false
+                    }
+                  : m
+              )
             }));
           }
         });
@@ -2166,6 +2454,15 @@ export default function App() {
                 handleSelectModel(modelId);
                 setActivePanel("chat");
               }}
+              systemPrompts={systemPrompts}
+              sessions={sessions}
+              activeSession={session}
+              currentSystemInstruction={session.systemInstruction ?? systemInstruction}
+              onApplySystemPrompt={handleApplySystemPrompt}
+              onSaveSystemPrompt={handleSaveSystemPrompt}
+              onDeleteSystemPrompt={handleDeleteSystemPrompt}
+              onSwitchSession={handleSwitchSession}
+              onOpenChat={() => setActivePanel("chat")}
             />
           ) : (
             <MainContent
@@ -2176,8 +2473,13 @@ export default function App() {
               isSending={isSending}
               routingMode={routingMode}
               onChangeRoutingMode={setRoutingMode}
-              systemInstruction={systemInstruction}
-              onUpdateSystemInstruction={setSystemInstruction}
+              systemInstruction={session.systemInstruction ?? systemInstruction}
+              onUpdateSystemInstruction={(val) => handleUpdateSessionSystemInstruction(val)}
+              systemPrompts={systemPrompts}
+              activeSystemPromptId={session.systemPromptId}
+              onApplySystemPrompt={(prompt) => handleApplySystemPrompt(prompt, session.id)}
+              onSaveSystemPrompt={(draft) => handleSaveSystemPrompt(draft, session.id)}
+              onOpenPromptLibrary={() => setActivePanel("providers")}
               files={files}
               onUploadFile={handleUploadFile}
               onRemoveFile={handleRemoveFile}
@@ -2188,6 +2490,7 @@ export default function App() {
               onSendMessage={handleSendMessage}
               onAbort={handleAbortRequest}
               onSelectModel={handleSelectModel}
+              onSetComparisonModels={handleSetComparisonModels}
               onNewChat={handleNewChat}
               onClearHistory={clearChat}
               onToggleHistory={() => setIsRightRailOpen(true)}
@@ -2218,7 +2521,7 @@ export default function App() {
               }}
               onAskAiWithPrompt={(prompt) => {
                 setActivePanel("chat");
-                handleSendMessage(prompt, routingMode, systemInstruction, "balanced");
+                handleSendMessage(prompt, routingMode, session.systemInstruction ?? systemInstruction, "balanced");
               }}
               onIntegrateCustomProvider={(newProvider) => {
                 setCustomProviders((prev) => {

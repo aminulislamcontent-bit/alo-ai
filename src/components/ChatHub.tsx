@@ -55,11 +55,13 @@ import {
   PanelRight,
   ArrowRight,
   Lightbulb,
-  GitBranch
+  GitBranch,
+  Columns2,
+  ArrowLeftRight
 } from "lucide-react";
 import NeuralRoutingVisualizer from "./NeuralRoutingVisualizer";
 import SystemNotificationCenter from "./SystemNotificationCenter";
-import { ChatMessage, ModelInfo, ProviderInfo, FileMetadata, CustomProvider, RoutingMode } from "../types";
+import { ChatMessage, ModelInfo, ProviderInfo, FileMetadata, CustomProvider, RoutingMode, PromptTemplate } from "../types";
 import { copyTextToClipboard } from "../core/utils/clipboard";
 import { ThinkingAnimation } from "./ThinkingAnimation";
 import { FileExplorer, FileNode } from "./FileExplorer";
@@ -94,11 +96,17 @@ interface ChatHubProps {
   onSendMessage: (text: string, routingMode: string, customSystemInstruction: string, aiMode: "fast" | "balanced" | "deep" | "agent" | "swarm" | "research" | "planner", isContinue?: boolean, effortLevel?: "low" | "medium" | "high" | "max", behaviorMode?: "normal" | "assistant" | "expert" | "architect", selectedModelId?: string, deepThinkEnabled?: boolean) => void;
   onAbort?: () => void;
   onSelectModel?: (modelId: string) => void;
+  onSetComparisonModels?: (modelIds: string[]) => void;
   isSending: boolean;
   routingMode: RoutingMode;
   onChangeRoutingMode: (mode: RoutingMode) => void;
   systemInstruction: string;
   onUpdateSystemInstruction: (val: string) => void;
+  systemPrompts?: PromptTemplate[];
+  activeSystemPromptId?: string;
+  onApplySystemPrompt?: (prompt: PromptTemplate) => void;
+  onSaveSystemPrompt?: (draft: { title: string; description: string; content: string; category: string }) => void;
+  onOpenPromptLibrary?: () => void;
   onNewChat: () => void;
   onClearHistory: () => void;
   onToggleHistory: () => void;
@@ -495,11 +503,17 @@ export default function ChatHub({
   onSendMessage,
   onAbort,
   onSelectModel,
+  onSetComparisonModels,
   isSending,
   routingMode,
   onChangeRoutingMode,
   systemInstruction,
   onUpdateSystemInstruction,
+  systemPrompts = [],
+  activeSystemPromptId,
+  onApplySystemPrompt,
+  onSaveSystemPrompt,
+  onOpenPromptLibrary,
   onNewChat,
   onClearHistory,
   onToggleHistory,
@@ -600,7 +614,12 @@ export default function ChatHub({
   const [behaviorMode, setBehaviorMode] = useState<"normal" | "assistant" | "expert" | "architect">("normal");
   const [aiMode, setAiMode] = useState<"fast" | "balanced" | "deep" | "agent" | "swarm" | "research" | "planner">("balanced");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isPersonaOpen, setIsPersonaOpen] = useState(false);
+  const [quickPromptTitle, setQuickPromptTitle] = useState("");
+  const [showQuickSaveForm, setShowQuickSaveForm] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
+  const personaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Sync external routingMode changes into selector
@@ -620,6 +639,93 @@ export default function ChatHub({
       setSelectedModelType(activeModelIds[0]);
     }
   }, [activeModelIds, routingMode]);
+
+  // Close Persona popover on outside click / Escape
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (personaRef.current && !personaRef.current.contains(event.target as Node)) {
+        setIsPersonaOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsPersonaOpen(false);
+      }
+    }
+    if (isPersonaOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isPersonaOpen]);
+
+  // Available models for Side-by-Side Comparison A / B pickers (cloud + custom GPU servers)
+  const comparableModelOptions = React.useMemo(() => {
+    const keyedProviderIds = new Set(providers.filter((p) => p.hasKey).map((p) => p.id));
+    const filteredModels = models.filter((m) => m.status !== "inactive" && (!freeOnly || m.isFree));
+    const sorted = [...filteredModels].sort((a, b) => {
+      const aKeyed = keyedProviderIds.has(a.provider) ? 0 : 1;
+      const bKeyed = keyedProviderIds.has(b.provider) ? 0 : 1;
+      if (aKeyed !== bKeyed) return aKeyed - bKeyed;
+      return a.displayName.localeCompare(b.displayName);
+    });
+
+    const customOpts = (customProviders || []).flatMap((cp) => {
+      const ids = Array.from(
+        new Set([...(cp.modelIds || []), ...(cp.fetchedModels || []), ...(cp.modelId ? [cp.modelId] : [])])
+      ).filter(Boolean);
+      return ids.map((id) => ({
+        id,
+        label: `[GPU: ${cp.name}] ${id}`,
+        provider: cp.name,
+        isKeyed: true,
+        isFree: true
+      }));
+    });
+
+    const cloudOpts = sorted.map((m) => ({
+      id: m.id,
+      label: `${m.displayName} (${m.provider.toUpperCase()})`,
+      provider: m.provider,
+      isKeyed: keyedProviderIds.has(m.provider),
+      isFree: !!m.isFree
+    }));
+
+    return [...customOpts, ...cloudOpts];
+  }, [models, providers, customProviders, freeOnly]);
+
+  const compareModelA = activeModelIds[0] || comparableModelOptions[0]?.id || "gpt-4o-mini";
+  const compareModelB =
+    activeModelIds[1] ||
+    comparableModelOptions.find((o) => o.id !== compareModelA)?.id ||
+    comparableModelOptions[1]?.id ||
+    "claude-3-5-haiku";
+
+  const handleToggleSideBySideCompare = () => {
+    if (routingMode === "parallel") {
+      onChangeRoutingMode("best_match");
+      setSelectedModelType("auto");
+    } else {
+      const firstId = activeModelIds[0] || comparableModelOptions[0]?.id || "gpt-4o-mini";
+      const secondId =
+        activeModelIds[1] ||
+        comparableModelOptions.find((o) => o.id !== firstId)?.id ||
+        "claude-3-5-haiku";
+      onSetComparisonModels?.([firstId, secondId]);
+      onChangeRoutingMode("parallel");
+      setSelectedModelType("hybrid");
+    }
+  };
+
+  const activePersonaTemplate = React.useMemo(() => {
+    return (
+      systemPrompts.find((p) => p.id === activeSystemPromptId) ||
+      systemPrompts.find((p) => p.content.trim() === systemInstruction.trim())
+    );
+  }, [systemPrompts, activeSystemPromptId, systemInstruction]);
 
   const [showToolMenu, setShowToolMenu] = useState(false);
   const toolMenuRef = useRef<HTMLDivElement>(null);
@@ -1235,289 +1341,568 @@ export default function ChatHub({
           </div>
         ) : (
           /* Real Message Stream */
-          <div className="space-y-6 pb-4">
-            {messages.map((msg, idx) => {
-              if (msg.role === "system") {
-                return (
-                  <div key={idx} className="flex justify-center my-3 font-sans animate-fade-in">
-                    <div className="flex items-center gap-2.5 px-4 py-2.5  bg-zinc-900/80 border border-zinc-800/80 text-xs text-zinc-300 shadow-md rounded-full">
-                      <span className="text-gray-300 text-sm">[+]</span>
-                      <span className="font-medium tracking-wide">{msg.content}</span>
-                    </div>
-                  </div>
-                );
+          <div className="space-y-6 pb-4 max-w-6xl mx-auto w-full">
+            {(() => {
+              // Group consecutive parallel comparison assistant responses into side-by-side comparison blocks
+              type RenderBlock =
+                | { kind: "single"; msg: ChatMessage; idx: number }
+                | { kind: "comparison"; groupId: string; items: { msg: ChatMessage; idx: number }[] };
+
+              const blocks: RenderBlock[] = [];
+              let i = 0;
+              while (i < messages.length) {
+                const msg = messages[i];
+                const isCompareMsg =
+                  msg.role === "assistant" &&
+                  (!!msg.comparisonGroupId || msg.routingReason === "Parallel Comparison");
+
+                if (isCompareMsg) {
+                  const groupId = msg.comparisonGroupId || `legacy-cmp-${i}`;
+                  const items: { msg: ChatMessage; idx: number }[] = [{ msg, idx: i }];
+                  let j = i + 1;
+                  while (j < messages.length) {
+                    const nextMsg = messages[j];
+                    const matchesSameGroup = msg.comparisonGroupId
+                      ? nextMsg.comparisonGroupId === msg.comparisonGroupId
+                      : nextMsg.role === "assistant" && nextMsg.routingReason === "Parallel Comparison" && !nextMsg.comparisonGroupId;
+                    if (matchesSameGroup) {
+                      items.push({ msg: nextMsg, idx: j });
+                      j++;
+                    } else {
+                      break;
+                    }
+                  }
+                  if (items.length >= 2) {
+                    blocks.push({ kind: "comparison", groupId, items });
+                    i = j;
+                    continue;
+                  }
+                }
+                blocks.push({ kind: "single", msg, idx: i });
+                i++;
               }
 
-              if (msg.role === "user") {
-                return (
-                  <div key={idx} className="flex justify-end font-sans">
-                    <div className="max-w-[85%] bg-white/5 border border-white/10 px-5 py-3 rounded-[20px] rounded-tr-[4px] text-gray-100 shadow-xl backdrop-blur-md">
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                    </div>
-                  </div>
-                );
-              }
+              const formatLatency = (ms?: number) => {
+                if (typeof ms !== "number" || ms <= 0) return "--";
+                return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`;
+              };
 
-              // If assistant message is completely empty, don't render the box yet
-              if (msg.role === "assistant" && !msg.content && !msg.reasoning && !msg.toolCalls && !msg.agentTask && !msg.error) {
-                return null;
-              }
+              const formatCost = (cost?: number) => {
+                if (typeof cost !== "number") return "--";
+                if (cost === 0) return "$0.0000 (Free)";
+                if (cost < 0.0001) return `$${cost.toFixed(6)}`;
+                return `$${cost.toFixed(5)}`;
+              };
 
-              const isHighEffort = effortLevel === "high" || effortLevel === "max";
-              const isDeepMode = aiMode === "deep" || aiMode === "agent" || aiMode === "swarm" || aiMode === "research";
-              
-              let glowClass = "";
-              if (isHighEffort && isDeepMode) glowClass = "bg-mesh-glow-strong";
-              else if (isHighEffort || isDeepMode) glowClass = "bg-mesh-glow";
+              return blocks.map((block) => {
+                if (block.kind === "comparison") {
+                  const completedWithLatency = block.items.filter(
+                    ({ msg }) => !msg.isStreaming && !msg.error && typeof msg.latencyMs === "number" && msg.latencyMs > 0
+                  );
+                  const fastestLatency =
+                    completedWithLatency.length >= 2
+                      ? Math.min(...completedWithLatency.map(({ msg }) => msg.latencyMs!))
+                      : null;
+                  const slowestLatency =
+                    completedWithLatency.length >= 2
+                      ? Math.max(...completedWithLatency.map(({ msg }) => msg.latencyMs!))
+                      : null;
 
-              return (
-                <div
-                  key={msg.id}
-                  className={`border rounded-[24px] rounded-tl-[4px] p-5 shadow-2xl relative overflow-hidden transition-all duration-500 ${
-                    msg.error 
-                      ? "border-red-500/30 bg-red-500/5 text-red-100 font-sans" 
-                      : glowClass 
-                        ? `${glowClass} border-[#312e81]/40` 
-                        : "border-[#212126] bg-[#141419] font-sans"
-                  }`}
-                >
-                  {/* Model information banner */}
-                  <div className="flex items-center justify-between border-b border-[#212126]/50 pb-1.5 mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs opacity-70">{getModelLogo(msg.modelId)}</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[10px] text-gray-400 uppercase tracking-tight">
-                            {getModelDisplayName(msg.modelId)}
-                          </span>
-                          <span className="text-[9px] text-gray-600">
-                            {msg.timestamp}
+                  const completedWithCost = block.items.filter(
+                    ({ msg }) => !msg.isStreaming && !msg.error && typeof msg.cost === "number"
+                  );
+                  const lowestCost =
+                    completedWithCost.length >= 2
+                      ? Math.min(...completedWithCost.map(({ msg }) => msg.cost!))
+                      : null;
+                  const highestCost =
+                    completedWithCost.length >= 2
+                      ? Math.max(...completedWithCost.map(({ msg }) => msg.cost!))
+                      : null;
+
+                  const fastestItem =
+                    fastestLatency !== null
+                      ? completedWithLatency.find(({ msg }) => msg.latencyMs === fastestLatency)
+                      : null;
+
+                  return (
+                    <div key={block.groupId} className="space-y-2.5 font-sans animate-fade-in">
+                      {/* Side-by-Side Comparison Evaluation Header */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                        <div className="flex items-center gap-2 text-gray-300 font-semibold">
+                          <Columns2 className="w-3.5 h-3.5 text-rose-400" />
+                          <span>Side-by-Side Comparison</span>
+                          <span className="text-gray-600" aria-hidden="true">·</span>
+                          <span className="font-mono text-[11px] text-gray-400 tabular-nums">
+                            {block.items.length} active models
                           </span>
                         </div>
+
+                        {fastestItem && fastestLatency !== null && slowestLatency !== null && (
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-gray-400">
+                            <span className="text-emerald-400">
+                              Fastest: {getModelDisplayName(fastestItem.msg.modelId)} ({formatLatency(fastestLatency)})
+                            </span>
+                            {slowestLatency > fastestLatency && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{formatLatency(slowestLatency - fastestLatency)} faster</span>
+                              </>
+                            )}
+                            {lowestCost !== null && highestCost !== null && highestCost > lowestCost && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="text-indigo-300">
+                                  Cost spread: {formatCost(highestCost - lowestCost)}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 2-Column Side-by-Side Grid */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                        {block.items.map(({ msg, idx }, colIndex) => {
+                          const modelMeta = models.find((m) => m.id === msg.modelId);
+                          const isFastest =
+                            fastestLatency !== null &&
+                            !msg.error &&
+                            !msg.isStreaming &&
+                            msg.latencyMs === fastestLatency &&
+                            slowestLatency !== fastestLatency;
+                          const isCheapest =
+                            lowestCost !== null &&
+                            !msg.error &&
+                            !msg.isStreaming &&
+                            msg.cost === lowestCost &&
+                            highestCost !== lowestCost;
+                          const isColumnStreaming = Boolean(msg.isStreaming && isSending);
+                          const columnLabel = colIndex === 0 ? "Model A" : colIndex === 1 ? "Model B" : `Model ${colIndex + 1}`;
+
+                          return (
+                            <div
+                              key={msg.id}
+                              className={`border rounded-2xl flex flex-col justify-between overflow-hidden transition-colors ${
+                                msg.error
+                                  ? "border-red-500/30 bg-red-500/5"
+                                  : isFastest
+                                    ? "border-emerald-500/30 bg-[#141419]"
+                                    : "border-[#23232c] bg-[#141419]"
+                              }`}
+                            >
+                              {/* Column Header */}
+                              <div className="px-4 py-3 border-b border-[#212126] bg-[#101015] flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[11px] font-mono text-gray-500 uppercase">
+                                      {columnLabel}
+                                    </span>
+                                    <span className="text-gray-600" aria-hidden="true">·</span>
+                                    <span className="text-sm font-bold text-gray-100 truncate">
+                                      {getModelDisplayName(msg.modelId)}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-500 mt-0.5 tabular-nums">
+                                    <span>{(modelMeta?.provider || "custom").toUpperCase()}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>{msg.timestamp}</span>
+                                    {isColumnStreaming && (
+                                      <>
+                                        <span aria-hidden="true">·</span>
+                                        <span className="text-rose-400">Streaming...</span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  {msg.modelId && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onSelectModel?.(msg.modelId!);
+                                        onChangeRoutingMode("manuel");
+                                      }}
+                                      className="px-2.5 py-1 text-[11px] font-medium bg-[#1a1a24] hover:bg-rose-500/15 border border-[#282834] hover:border-rose-500/40 text-gray-300 hover:text-rose-300 transition cursor-pointer"
+                                      title="Switch chat to continue with this model"
+                                    >
+                                      Use Model
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      copyTextToClipboard(msg.content);
+                                      setCopiedMsgId(msg.id);
+                                      setTimeout(() => setCopiedMsgId(null), 1800);
+                                    }}
+                                    className="p-1.5 hover:bg-white/5 text-gray-400 hover:text-gray-200 transition cursor-pointer"
+                                    title="Copy response"
+                                  >
+                                    {copiedMsgId === msg.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Column Body */}
+                              <div className="p-4 flex-1 min-h-[120px] max-h-[540px] overflow-y-auto">
+                                {msg.error ? (
+                                  <div className="space-y-1.5 text-xs">
+                                    <span className="text-red-400 font-bold block">Model Request Failed</span>
+                                    <p className="text-gray-300 leading-relaxed">{msg.error}</p>
+                                  </div>
+                                ) : isColumnStreaming && !msg.content && !msg.reasoning ? (
+                                  <div className="py-4 flex items-center gap-2.5 text-xs text-gray-400 font-mono">
+                                    <div className="w-3.5 h-3.5 border-2 border-rose-500/30 border-t-rose-400 rounded-full animate-spin" />
+                                    <span>Waiting for first token from {getModelDisplayName(msg.modelId)}...</span>
+                                  </div>
+                                ) : (
+                                  <RenderFormattedContent
+                                    content={msg.content}
+                                    reasoning={msg.reasoning}
+                                    toolCalls={msg.toolCalls}
+                                    isLatestAssistantMessage={idx === messages.length - 1}
+                                    aiMode={aiMode}
+                                    isStreaming={isColumnStreaming}
+                                  />
+                                )}
+                              </div>
+
+                              {/* Side-by-Side Performance Metrics Footer */}
+                              <div className="px-4 py-2.5 border-t border-[#212126] bg-[#0e0e13] grid grid-cols-3 gap-3 font-mono tabular-nums text-[11px]">
+                                <div>
+                                  <div className="text-gray-500 flex items-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    <span>Latency</span>
+                                  </div>
+                                  <div className="text-gray-200 font-semibold mt-0.5 flex items-center gap-1.5">
+                                    <span>{isColumnStreaming ? "..." : formatLatency(msg.latencyMs)}</span>
+                                    {isFastest && <span className="text-emerald-400 text-[10px]">Faster</span>}
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <div className="text-gray-500 flex items-center gap-1">
+                                    <Layers className="w-3 h-3" />
+                                    <span>Tokens</span>
+                                  </div>
+                                  <div className="text-gray-200 font-semibold mt-0.5">
+                                    {msg.tokens ? `${msg.tokens.total.toLocaleString()} tok` : isColumnStreaming ? "..." : "--"}
+                                  </div>
+                                  {msg.tokens && (
+                                    <div className="text-[10px] text-gray-500">
+                                      In {msg.tokens.input} · Out {msg.tokens.output}
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div>
+                                  <div className="text-gray-500 flex items-center gap-1">
+                                    <Coins className="w-3 h-3" />
+                                    <span>Token Cost</span>
+                                  </div>
+                                  <div className="text-gray-200 font-semibold mt-0.5 flex items-center gap-1.5">
+                                    <span>{isColumnStreaming ? "..." : formatCost(msg.cost)}</span>
+                                    {isCheapest && <span className="text-emerald-400 text-[10px]">Lower</span>}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => {
-                          copyTextToClipboard(msg.content);
-                        }}
-                        className="p-1 hover:bg-white/5 text-gray-500 hover:text-gray-300 transition-colors"
-                        title="Copy message"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
+                  );
+                }
 
-                  {msg.warning && (
-                    <div className="p-2.5 mb-3  bg-amber-500/5 border border-amber-500/10 text-[10px] text-amber-300 flex items-start gap-1.5 leading-normal">
-                      <Info className="w-3.5 h-3.5 flex-shrink-0 text-amber-400 mt-0.5" />
-                      <span>{msg.warning}</span>
+                // Single standard message rendering
+                const { msg, idx } = block;
+                if (msg.role === "system") {
+                  return (
+                    <div key={idx} className="flex justify-center my-3 font-sans animate-fade-in">
+                      <div className="flex items-center gap-2.5 px-4 py-2.5 bg-zinc-900/80 border border-zinc-800/80 text-xs text-zinc-300 shadow-md">
+                        <span className="text-gray-300 text-sm">[+]</span>
+                        <span className="font-medium tracking-wide">{msg.content}</span>
+                      </div>
                     </div>
-                  )}
+                  );
+                }
 
-                  {!msg.error && (
-                    <div className="flex flex-wrap gap-1.5 mb-3 font-sans">
-                      {msg.fallbackTriggered && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-bold">
+                if (msg.role === "user") {
+                  return (
+                    <div key={idx} className="flex justify-end font-sans">
+                      <div className="max-w-[85%] bg-white/5 border border-white/10 px-5 py-3 rounded-[20px] rounded-tr-[4px] text-gray-100 shadow-xl backdrop-blur-md">
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                      </div>
+                    </div>
+                  );
+                }
+
+                // If assistant message is completely empty and not a streaming comparison column, don't render the box yet
+                if (msg.role === "assistant" && !msg.content && !msg.reasoning && !msg.toolCalls && !msg.agentTask && !msg.error) {
+                  return null;
+                }
+
+                const isHighEffort = effortLevel === "high" || effortLevel === "max";
+                const isDeepMode = aiMode === "deep" || aiMode === "agent" || aiMode === "swarm" || aiMode === "research";
+
+                let glowClass = "";
+                if (isHighEffort && isDeepMode) glowClass = "bg-mesh-glow-strong";
+                else if (isHighEffort || isDeepMode) glowClass = "bg-mesh-glow";
+
+                return (
+                  <div
+                    key={msg.id}
+                    className={`border rounded-[24px] rounded-tl-[4px] p-5 shadow-2xl relative overflow-hidden transition-all duration-500 ${
+                      msg.error
+                        ? "border-red-500/30 bg-red-500/5 text-red-100 font-sans"
+                        : glowClass
+                          ? `${glowClass} border-[#312e81]/40`
+                          : "border-[#212126] bg-[#141419] font-sans"
+                    }`}
+                  >
+                    {/* Model information banner */}
+                    <div className="flex items-center justify-between border-b border-[#212126]/50 pb-1.5 mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs opacity-70">{getModelLogo(msg.modelId)}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-[10px] text-gray-400 uppercase tracking-tight">
+                              {getModelDisplayName(msg.modelId)}
+                            </span>
+                            <span className="text-[9px] text-gray-600">
+                              {msg.timestamp}
+                            </span>
+                            {typeof msg.latencyMs === "number" && (
+                              <span className="text-[10px] font-mono tabular-nums text-gray-500">
+                                · {formatLatency(msg.latencyMs)}
+                              </span>
+                            )}
+                            {typeof msg.cost === "number" && (
+                              <span className="text-[10px] font-mono tabular-nums text-gray-500">
+                                · {formatCost(msg.cost)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            copyTextToClipboard(msg.content);
+                          }}
+                          className="p-1 hover:bg-white/5 text-gray-500 hover:text-gray-300 transition-colors"
+                          title="Copy message"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {msg.warning && (
+                      <div className="p-2.5 mb-3 bg-amber-500/5 border border-amber-500/10 text-[10px] text-amber-300 flex items-start gap-1.5 leading-normal">
+                        <Info className="w-3.5 h-3.5 flex-shrink-0 text-amber-400 mt-0.5" />
+                        <span>{msg.warning}</span>
+                      </div>
+                    )}
+
+                    {!msg.error && msg.fallbackTriggered && (
+                      <div className="flex flex-wrap gap-1.5 mb-3 font-sans">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-bold">
                           <GitBranch className="w-3 h-3" />
                           Auto-Failover: {msg.routingReason || "Switched Model"}
                         </span>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
 
-                  {msg.error ? (
-                    <div className="space-y-2 text-xs font-sans">
-                      <span className="text-red-400 font-bold block">Routing Interruption</span>
-                      <p className="text-gray-300 leading-normal">{msg.error}</p>
-                    </div>
-                  ) : (
-                    <>
-                      {msg.agentTask && (
-                        <div className="border border-amber-500/20  overflow-hidden bg-[#15151b] mb-4 font-sans text-xs">
-                          <div className="flex items-center justify-between px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-500/20">
-                            <div className="flex items-center gap-2">
-                              <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-                              <span className="font-bold text-amber-400">Autonomous Agent Workflow ({msg.agentTask.steps.length} Steps)</span>
-                            </div>
-                            <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded ${
-                              msg.agentTask.status === "completed" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" :
-                              msg.agentTask.status === "running" ? "bg-amber-500/15 text-amber-400 border border-amber-500/25 animate-pulse" :
-                              "bg-gray-500/15 text-gray-400 border border-gray-500/25"
-                            }`}>
-                              {msg.agentTask.status === "completed" ? "Completed" :
-                               msg.agentTask.status === "running" ? "Running" : "Pending"}
-                            </span>
-                          </div>
-                          <div className="p-3.5 space-y-3 bg-[#111116]/80">
-                            {msg.agentTask.steps.map((step: any, index: number) => (
-                              <div key={step.id} className="flex items-start gap-3 p-2.5  bg-[#16161f] border border-[#23232c]/60">
-                                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                                  step.status === "completed" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" :
-                                  step.status === "running" ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-spin" :
-                                  step.status === "failed" ? "bg-red-500/20 text-red-400 border border-red-500/30" :
-                                  "bg-gray-500/10 text-gray-500 border border-gray-500/20"
-                                }`}>
-                                  {step.status === "completed" ? "✓" : step.status === "running" ? "⚙" : index + 1}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="font-semibold text-gray-200 block text-[11px]">{step.description}</span>
-                                    <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded ${
-                                      step.status === "completed" ? "bg-emerald-500/10 text-emerald-400" :
-                                      step.status === "running" ? "bg-amber-500/10 text-amber-400" :
-                                      step.status === "failed" ? "bg-red-500/10 text-red-400" :
-                                      "bg-gray-500/10 text-gray-500"
-                                    }`}>
-                                      {step.toolId}
-                                    </span>
-                                  </div>
-                                  {step.output && (
-                                    <details className="mt-2 text-[10px] font-mono text-gray-400 bg-[#0c0c10] rounded p-2 border border-[#1b1b22]/80">
-                                      <summary className="cursor-pointer hover:text-gray-200 select-none text-gray-300 font-bold">
-                                        View Tool Output
-                                      </summary>
-                                      <pre className="mt-2 overflow-x-auto max-h-36 whitespace-pre-wrap leading-relaxed text-gray-300">
-                                        {typeof step.output === "object" ? JSON.stringify(step.output, null, 2) : String(step.output)}
-                                      </pre>
-                                    </details>
-                                  )}
-                                  {step.error && (
-                                    <div className="mt-1.5 text-[10px] font-mono text-red-400 bg-red-500/10 border border-red-500/20 rounded p-1.5">
-                                      Error: {step.error}
-                                    </div>
-                                  )}
-                                </div>
+                    {msg.error ? (
+                      <div className="space-y-2 text-xs font-sans">
+                        <span className="text-red-400 font-bold block">Routing Interruption</span>
+                        <p className="text-gray-300 leading-normal">{msg.error}</p>
+                      </div>
+                    ) : (
+                      <>
+                        {msg.agentTask && (
+                          <div className="border border-amber-500/20 overflow-hidden bg-[#15151b] mb-4 font-sans text-xs">
+                            <div className="flex items-center justify-between px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-500/20">
+                              <div className="flex items-center gap-2">
+                                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+                                <span className="font-bold text-amber-400">Autonomous Agent Workflow ({msg.agentTask.steps.length} Steps)</span>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
-                      <RenderFormattedContent 
-                        content={msg.content} 
-                        reasoning={msg.reasoning} 
-                        toolCalls={msg.toolCalls} 
-                        isLatestAssistantMessage={idx === messages.length - 1 && msg.role === "assistant"} 
-                        aiMode={aiMode}
-                        isStreaming={isSending && idx === messages.length - 1}
-                      />
-
-                      {(() => {
-                        const filesCreatedInThisMessage = (msg.toolCalls || [])
-                          .filter((tc: any) => tc.success && (tc.toolId === "file_write_tool" || tc.toolId === "file_patch_tool" || tc.toolId === "zip_create_tool"))
-                          .map((tc: any) => {
-                            const fileId = tc.output?.fileId || (tc.input?.path ? tc.input.path.split('/').pop() : null);
-                            const cleanName = fileId ? fileId.replace(/^\d+-/, '') : (tc.input?.path ? tc.input.path.split('/').pop() : "file");
-                            return {
-                              id: fileId,
-                              name: cleanName,
-                              url: tc.output?.fileUrl || `/api/files/download/${fileId}`
-                            };
-                          })
-                          .filter((f: any) => f.id);
-
-                        const agentFilesCreated = msg.agentTask?.steps
-                          ? msg.agentTask.steps
-                              .filter((step: any) => step.status === "completed" && (step.toolId === "file_write_tool" || step.toolId === "file_patch_tool" || step.toolId === "zip_create_tool"))
-                              .map((step: any) => {
-                                const fileId = step.output?.fileId || (step.input?.path ? step.input.path.split('/').pop() : null);
-                                const cleanName = fileId ? fileId.replace(/^\d+-/, '') : (step.input?.path ? step.input.path.split('/').pop() : "file");
-                                return {
-                                  id: fileId,
-                                  name: cleanName,
-                                  url: step.output?.fileUrl || `/api/files/download/${fileId}`
-                                };
-                              })
-                              .filter((f: any) => f.id)
-                          : [];
-
-                        const matchedFiles = generatedFiles.filter(f => {
-                          const isAlreadyDetected = [...filesCreatedInThisMessage, ...agentFilesCreated].some(created => created.id === f.id);
-                          if (isAlreadyDetected) return false;
-                          const lowercaseContent = msg.content.toLowerCase();
-                          const lowercaseName = f.name.toLowerCase();
-                          return lowercaseContent.includes(lowercaseName);
-                        });
-
-                        const allMessageFiles = [
-                          ...filesCreatedInThisMessage,
-                          ...agentFilesCreated,
-                          ...matchedFiles.map(f => ({ id: f.id, name: f.name, url: f.url }))
-                        ];
-
-                        const uniqueMessageFiles = Array.from(new Map(allMessageFiles.map(item => [item.name, item])).values());
-
-                        if (uniqueMessageFiles.length === 0) return null;
-
-                        return (
-                          <div className="mt-4 p-3.5  bg-[#14141d] border border-gray-700/50 space-y-2.5 font-sans">
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-300 uppercase tracking-wider">
-                              <FileText className="w-4 h-4 text-gray-300" />
-                              <span>Generated Files ({uniqueMessageFiles.length})</span>
+                              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 ${
+                                msg.agentTask.status === "completed" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" :
+                                msg.agentTask.status === "running" ? "bg-amber-500/15 text-amber-400 border border-amber-500/25" :
+                                "bg-gray-500/15 text-gray-400 border border-gray-500/25"
+                              }`}>
+                                {msg.agentTask.status === "completed" ? "Completed" :
+                                 msg.agentTask.status === "running" ? "Running" : "Pending"}
+                              </span>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                              {uniqueMessageFiles.map((file, fIdx) => (
-                                <div key={fIdx} className="flex items-center justify-between p-3  bg-[#0c0c10] border border-[#23232c]/60 hover:border-blue-500/30 transition group">
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <span className="text-xl shrink-0">📄</span>
-                                    <div className="min-w-0">
-                                      <span className="font-semibold text-xs text-gray-200 block truncate" title={file.name}>
-                                        {file.name}
-                                      </span>
-                                      <span className="text-[9px] text-gray-500 block">
-                                        Click to download
+                            <div className="p-3.5 space-y-3 bg-[#111116]/80">
+                              {msg.agentTask.steps.map((step: any, index: number) => (
+                                <div key={step.id} className="flex items-start gap-3 p-2.5 bg-[#16161f] border border-[#23232c]/60">
+                                  <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                    step.status === "completed" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" :
+                                    step.status === "running" ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-spin" :
+                                    step.status === "failed" ? "bg-red-500/20 text-red-400 border border-red-500/30" :
+                                    "bg-gray-500/10 text-gray-500 border border-gray-500/20"
+                                  }`}>
+                                    {step.status === "completed" ? "✓" : step.status === "running" ? "⚙" : index + 1}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-semibold text-gray-200 block text-[11px]">{step.description}</span>
+                                      <span className="text-[10px] font-mono text-gray-400">
+                                        {step.toolId}
                                       </span>
                                     </div>
+                                    {step.output && (
+                                      <details className="mt-2 text-[10px] font-mono text-gray-400 bg-[#0c0c10] rounded p-2 border border-[#1b1b22]/80">
+                                        <summary className="cursor-pointer hover:text-gray-200 select-none text-gray-300 font-bold">
+                                          View Tool Output
+                                        </summary>
+                                        <pre className="mt-2 overflow-x-auto max-h-36 whitespace-pre-wrap leading-relaxed text-gray-300">
+                                          {typeof step.output === "object" ? JSON.stringify(step.output, null, 2) : String(step.output)}
+                                        </pre>
+                                      </details>
+                                    )}
+                                    {step.error && (
+                                      <div className="mt-1.5 text-[10px] font-mono text-red-400 bg-red-500/10 border border-red-500/20 rounded p-1.5">
+                                        Error: {step.error}
+                                      </div>
+                                    )}
                                   </div>
-                                  <a
-                                    href={file.url}
-                                    download={file.name}
-                                    className="p-2  bg-gray-800/30 text-gray-300 hover:bg-gray-200 hover:text-gray-900 transition shadow-sm shrink-0 flex items-center justify-center"
-                                    title={`Download ${file.name}`}
-                                  >
-                                    <Download className="w-3.5 h-3.5" />
-                                  </a>
                                 </div>
                               ))}
                             </div>
                           </div>
-                        );
-                      })()}
+                        )}
 
-                      {(idx === messages.length - 1 && msg.error) && (
-                        <div className="mt-2 flex flex-wrap gap-1 pt-1.5 border-t border-[#212126]/30">
-                          <button
-                            onClick={() => {
-                              onSendMessage(messages[messages.length - 2]?.content || "", routingMode, systemInstruction, aiMode, false, effortLevel, behaviorMode);
-                            }}
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-800/40 border border-zinc-700/50 text-gray-500 text-[8px] hover:bg-zinc-700 transition"
-                          >
-                            <Play className="w-2 h-2" />
-                            <span>Retry</span>
-                          </button>
-                          <button
-                            onClick={() => {
-                              onSendMessage("", routingMode, systemInstruction, aiMode, true, effortLevel, behaviorMode);
-                            }}
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-800/40 border border-zinc-700/50 text-gray-500 text-[8px] hover:bg-zinc-700 transition"
-                          >
-                            <ChevronRight className="w-2 h-2" />
-                            <span>Continue</span>
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                        <RenderFormattedContent
+                          content={msg.content}
+                          reasoning={msg.reasoning}
+                          toolCalls={msg.toolCalls}
+                          isLatestAssistantMessage={idx === messages.length - 1 && msg.role === "assistant"}
+                          aiMode={aiMode}
+                          isStreaming={isSending && idx === messages.length - 1}
+                        />
+
+                        {(() => {
+                          const filesCreatedInThisMessage = (msg.toolCalls || [])
+                            .filter((tc: any) => tc.success && (tc.toolId === "file_write_tool" || tc.toolId === "file_patch_tool" || tc.toolId === "zip_create_tool"))
+                            .map((tc: any) => {
+                              const fileId = tc.output?.fileId || (tc.input?.path ? tc.input.path.split('/').pop() : null);
+                              const cleanName = fileId ? fileId.replace(/^\d+-/, '') : (tc.input?.path ? tc.input.path.split('/').pop() : "file");
+                              return {
+                                id: fileId,
+                                name: cleanName,
+                                url: tc.output?.fileUrl || `/api/files/download/${fileId}`
+                              };
+                            })
+                            .filter((f: any) => f.id);
+
+                          const agentFilesCreated = msg.agentTask?.steps
+                            ? msg.agentTask.steps
+                                .filter((step: any) => step.status === "completed" && (step.toolId === "file_write_tool" || step.toolId === "file_patch_tool" || step.toolId === "zip_create_tool"))
+                                .map((step: any) => {
+                                  const fileId = step.output?.fileId || (step.input?.path ? step.input.path.split('/').pop() : null);
+                                  const cleanName = fileId ? fileId.replace(/^\d+-/, '') : (step.input?.path ? step.input.path.split('/').pop() : "file");
+                                  return {
+                                    id: fileId,
+                                    name: cleanName,
+                                    url: step.output?.fileUrl || `/api/files/download/${fileId}`
+                                  };
+                                })
+                                .filter((f: any) => f.id)
+                            : [];
+
+                          const matchedFiles = generatedFiles.filter(f => {
+                            const isAlreadyDetected = [...filesCreatedInThisMessage, ...agentFilesCreated].some(created => created.id === f.id);
+                            if (isAlreadyDetected) return false;
+                            const lowercaseContent = msg.content.toLowerCase();
+                            const lowercaseName = f.name.toLowerCase();
+                            return lowercaseContent.includes(lowercaseName);
+                          });
+
+                          const allMessageFiles = [
+                            ...filesCreatedInThisMessage,
+                            ...agentFilesCreated,
+                            ...matchedFiles.map(f => ({ id: f.id, name: f.name, url: f.url }))
+                          ];
+
+                          const uniqueMessageFiles = Array.from(new Map(allMessageFiles.map(item => [item.name, item])).values());
+
+                          if (uniqueMessageFiles.length === 0) return null;
+
+                          return (
+                            <div className="mt-4 p-3.5 bg-[#14141d] border border-gray-700/50 space-y-2.5 font-sans">
+                              <div className="flex items-center gap-2 text-xs font-bold text-gray-300 uppercase tracking-wider">
+                                <FileText className="w-4 h-4 text-gray-300" />
+                                <span>Generated Files ({uniqueMessageFiles.length})</span>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                {uniqueMessageFiles.map((file, fIdx) => (
+                                  <div key={fIdx} className="flex items-center justify-between p-3 bg-[#0c0c10] border border-[#23232c]/60 hover:border-blue-500/30 transition group">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <span className="text-xl shrink-0">📄</span>
+                                      <div className="min-w-0">
+                                        <span className="font-semibold text-xs text-gray-200 block truncate" title={file.name}>
+                                          {file.name}
+                                        </span>
+                                        <span className="text-[9px] text-gray-500 block">
+                                          Click to download
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <a
+                                      href={file.url}
+                                      download={file.name}
+                                      className="p-2 bg-gray-800/30 text-gray-300 hover:bg-gray-200 hover:text-gray-900 transition shadow-sm shrink-0 flex items-center justify-center"
+                                      title={`Download ${file.name}`}
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                    </a>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
+                        {(idx === messages.length - 1 && msg.error) && (
+                          <div className="mt-2 flex flex-wrap gap-1 pt-1.5 border-t border-[#212126]/30">
+                            <button
+                              onClick={() => {
+                                onSendMessage(messages[messages.length - 2]?.content || "", routingMode, systemInstruction, aiMode, false, effortLevel, behaviorMode);
+                              }}
+                              className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-800/40 border border-zinc-700/50 text-gray-500 text-[8px] hover:bg-zinc-700 transition"
+                            >
+                              <Play className="w-2 h-2" />
+                              <span>Retry</span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                onSendMessage("", routingMode, systemInstruction, aiMode, true, effortLevel, behaviorMode);
+                              }}
+                              className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-800/40 border border-zinc-700/50 text-gray-500 text-[8px] hover:bg-zinc-700 transition"
+                            >
+                              <ChevronRight className="w-2 h-2" />
+                              <span>Continue</span>
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              });
+            })()}
           </div>
         )}
 
         {/* Streaming indicators during proxy wait */}
-        {isSending && !messages.some(m => m.role === "assistant" && (m.content || m.reasoning || m.toolCalls || m.agentTask)) && (
+        {isSending && routingMode !== "parallel" && !messages.some(m => m.role === "assistant" && (m.content || m.reasoning || m.toolCalls || m.agentTask)) && (
           effortLevel === "low" ? (
             <SimpleSpinner modelId={activeModelIds[0]} />
           ) : (
@@ -1554,6 +1939,67 @@ export default function ChatHub({
       {/* Unified Input and Options Area */}
       <div className="p-4 border-t border-[#111115] bg-[#09090d] shrink-0" id="input-composer">
         <div className="max-w-4xl mx-auto animate-fade-in">
+          {/* Side-by-Side Comparison Pair Bar (Visible when Compare Mode is active) */}
+          {routingMode === "parallel" && (
+            <div className="mb-2.5 p-2.5 bg-[#111116] border border-[#23232c] rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex items-center gap-2 text-gray-300 font-semibold shrink-0">
+                <Columns2 className="w-3.5 h-3.5 text-rose-400" />
+                <span>Side-by-Side Compare</span>
+              </div>
+
+              <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
+                <select
+                  value={compareModelA}
+                  onChange={(e) => {
+                    const nextA = e.target.value;
+                    onSetComparisonModels?.([nextA, compareModelB === nextA ? comparableModelOptions.find(o => o.id !== nextA)?.id || compareModelB : compareModelB]);
+                  }}
+                  aria-label="Comparison Model A"
+                  className="flex-1 min-w-[140px] bg-[#0b0b0f] border border-[#252530] px-2.5 py-1.5 text-xs font-mono text-gray-200 focus:outline-none focus:border-rose-500/50 rounded-lg"
+                >
+                  {comparableModelOptions.map((opt) => (
+                    <option key={`a-${opt.id}`} value={opt.id}>
+                      A: {opt.label}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => onSetComparisonModels?.([compareModelB, compareModelA])}
+                  className="p-1.5 bg-[#16161f] hover:bg-[#1e1e29] border border-[#262632] text-gray-400 hover:text-white rounded-lg transition cursor-pointer"
+                  title="Swap Model A and Model B"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                </button>
+
+                <select
+                  value={compareModelB}
+                  onChange={(e) => {
+                    const nextB = e.target.value;
+                    onSetComparisonModels?.([compareModelA === nextB ? comparableModelOptions.find(o => o.id !== nextB)?.id || compareModelA : compareModelA, nextB]);
+                  }}
+                  aria-label="Comparison Model B"
+                  className="flex-1 min-w-[140px] bg-[#0b0b0f] border border-[#252530] px-2.5 py-1.5 text-xs font-mono text-gray-200 focus:outline-none focus:border-rose-500/50 rounded-lg"
+                >
+                  {comparableModelOptions.map((opt) => (
+                    <option key={`b-${opt.id}`} value={opt.id}>
+                      B: {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleToggleSideBySideCompare}
+                className="px-2.5 py-1 text-[11px] font-mono text-gray-400 hover:text-white border border-[#262632] hover:border-gray-600 rounded-lg transition cursor-pointer shrink-0"
+              >
+                Single Mode
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleSend} className="relative flex flex-col bg-[#111116] border border-[#1f1f26] rounded-2xl p-2.5 focus-within:border-rose-500/30 focus-within:ring-1 focus-within:ring-rose-500/10 transition-all shadow-xl">
             
             {/* Visual Slash Command suggestion popup */}
@@ -1607,7 +2053,7 @@ export default function ChatHub({
             {/* Bottom Actions and Controls Bar */}
             <div className="flex items-center justify-between border-t border-[#1f1f26]/30 pt-2 px-1">
               {/* Plus Actions Menu on the left */}
-              <div className="relative flex items-center">
+              <div className="relative flex items-center flex-wrap gap-1">
                 <button
                   type="button"
                   title="Integrated Cognitive Tools"
@@ -1624,7 +2070,7 @@ export default function ChatHub({
                 <button
                   type="button"
                   onClick={handleVoiceInput}
-                  className={`ml-2 p-2 rounded-xl flex items-center justify-center border transition-all shrink-0 ${
+                  className={`p-2 rounded-xl flex items-center justify-center border transition-all shrink-0 ${
                     isListening
                       ? "bg-rose-500/20 border-rose-500/40 text-rose-400 animate-pulse"
                       : "bg-[#16161f] border-[#1f1f26] text-gray-400 hover:text-gray-100"
@@ -1638,7 +2084,7 @@ export default function ChatHub({
                 <button
                   type="button"
                   onClick={() => setAutoSpeak(!autoSpeak)}
-                  className={`ml-1.5 px-2 py-1.5 rounded-xl flex items-center gap-1 border text-[10px] font-mono transition-all shrink-0 ${
+                  className={`px-2 py-1.5 rounded-xl flex items-center gap-1 border text-[10px] font-mono transition-all shrink-0 ${
                     autoSpeak
                       ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
                       : "bg-[#16161f] border-[#1f1f26] text-gray-500 hover:text-gray-200"
@@ -1651,7 +2097,7 @@ export default function ChatHub({
                 <select
                   value={voiceLang}
                   onChange={(e) => setVoiceLang(e.target.value as "en-US" | "bn-BD" | "tr-TR")}
-                  className="ml-1 bg-[#16161f] border border-[#1f1f26] text-[10px] font-mono text-gray-400 rounded-lg px-1.5 py-1.5 focus:outline-none hidden sm:block"
+                  className="bg-[#16161f] border border-[#1f1f26] text-[10px] font-mono text-gray-400 rounded-lg px-1.5 py-1.5 focus:outline-none hidden sm:block"
                   title="Voice recognition & TTS language"
                 >
                   <option value="en-US">EN</option>
@@ -1659,8 +2105,145 @@ export default function ChatHub({
                   <option value="tr-TR">TR</option>
                 </select>
 
+                {/* Side-by-Side Compare Quick Toggle */}
+                <button
+                  type="button"
+                  onClick={handleToggleSideBySideCompare}
+                  className={`px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border text-[10px] font-mono uppercase tracking-wider transition-all shrink-0 cursor-pointer ${
+                    routingMode === "parallel"
+                      ? "bg-rose-500/15 border-rose-500/40 text-rose-300 font-semibold"
+                      : "bg-[#16161f] border-[#1f1f26] text-gray-400 hover:text-gray-200"
+                  }`}
+                  title="Compare two active models side-by-side"
+                >
+                  <Columns2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{routingMode === "parallel" ? "Comparing 2" : "Compare"}</span>
+                </button>
+
+                {/* Session System Prompt / Persona Quick Switcher */}
+                <div className="relative shrink-0 flex items-center" ref={personaRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsPersonaOpen((v) => !v)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] tracking-wider border transition-all shrink-0 rounded-xl max-w-[140px] sm:max-w-[180px] cursor-pointer ${
+                      isPersonaOpen
+                        ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300"
+                        : "text-zinc-400 bg-zinc-900/30 border-zinc-800/50 hover:bg-zinc-800/40 hover:text-indigo-300"
+                    }`}
+                    title="Switch or save system persona for this chat session"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <span className="truncate font-mono uppercase">
+                      {activePersonaTemplate ? activePersonaTemplate.title : "Custom Prompt"}
+                    </span>
+                  </button>
+
+                  {isPersonaOpen && (
+                    <div className="absolute bottom-11 left-0 w-80 max-h-[68vh] overflow-y-auto bg-[#111115]/95 backdrop-blur-md border border-[#1f1f26] rounded-2xl shadow-2xl p-3.5 z-50 space-y-3 font-sans text-gray-200">
+                      <div className="flex items-center justify-between border-b border-[#1f1f26] pb-2">
+                        <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest font-mono">
+                          Session System Prompt
+                        </span>
+                        {onOpenPromptLibrary && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPersonaOpen(false);
+                              onOpenPromptLibrary();
+                            }}
+                            className="text-[10px] font-mono text-gray-400 hover:text-white underline cursor-pointer"
+                          >
+                            Open Library
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="space-y-1 max-h-44 overflow-y-auto pr-0.5">
+                        {systemPrompts.map((prompt) => {
+                          const isCurrent =
+                            activeSystemPromptId === prompt.id ||
+                            systemInstruction.trim() === prompt.content.trim();
+                          return (
+                            <button
+                              key={prompt.id}
+                              type="button"
+                              onClick={() => {
+                                onApplySystemPrompt?.(prompt);
+                                setIsPersonaOpen(false);
+                              }}
+                              className={`w-full p-2 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-2 ${
+                                isCurrent
+                                  ? "bg-indigo-500/10 border-indigo-500/35 text-indigo-200"
+                                  : "bg-[#16161f] border-[#1f1f26] text-gray-300 hover:bg-[#1c1c26]"
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold truncate">{prompt.title}</div>
+                                <div className="text-[10px] font-mono text-gray-500 truncate">
+                                  {prompt.category} · {prompt.description}
+                                </div>
+                              </div>
+                              {isCurrent && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-1.5 pt-2 border-t border-[#1f1f26]">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono text-gray-400 uppercase">Active Instruction</span>
+                          {onSaveSystemPrompt && (
+                            <button
+                              type="button"
+                              onClick={() => setShowQuickSaveForm((s) => !s)}
+                              className="text-[10px] font-mono text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                            >
+                              {showQuickSaveForm ? "Cancel Save" : "+ Save to Library"}
+                            </button>
+                          )}
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={systemInstruction}
+                          onChange={(e) => onUpdateSystemInstruction(e.target.value)}
+                          className="w-full bg-[#0b0b0f] border border-[#24242f] rounded-lg p-2 text-[11px] font-mono text-gray-200 focus:outline-none focus:border-indigo-500/60 resize-y"
+                        />
+
+                        {showQuickSaveForm && onSaveSystemPrompt && (
+                          <div className="flex gap-1.5 pt-1">
+                            <input
+                              type="text"
+                              value={quickPromptTitle}
+                              onChange={(e) => setQuickPromptTitle(e.target.value)}
+                              placeholder="Name this persona..."
+                              className="flex-1 bg-[#0b0b0f] border border-[#24242f] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!quickPromptTitle.trim() || !systemInstruction.trim()) return;
+                                onSaveSystemPrompt({
+                                  title: quickPromptTitle.trim(),
+                                  description: "Saved from Chat session",
+                                  content: systemInstruction.trim(),
+                                  category: "Custom"
+                                });
+                                setQuickPromptTitle("");
+                                setShowQuickSaveForm(false);
+                              }}
+                              className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition cursor-pointer"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Model select trigger inside chat input toolbar */}
-                <div className="h-4 w-[1px] bg-[#1f1f26] mx-2" />
+                <div className="h-4 w-[1px] bg-[#1f1f26] mx-1" />
                 <div className="relative shrink-0 flex items-center h-full font-mono">
                   <button
                     type="button"
@@ -1674,7 +2257,7 @@ export default function ChatHub({
                         : selectedModelType === "auto"
                           ? "AUTO"
                           : selectedModelType === "hybrid"
-                            ? "AGENT: IDE"
+                            ? "COMPARE (A vs B)"
                             : `${(models?.find(m => m.id === selectedModelType)?.displayName || selectedModelType).split('/').pop()?.toUpperCase()}`}
                     </span>
                     <span className="text-zinc-600 text-[8px] shrink-0">▼</span>
@@ -1722,17 +2305,20 @@ export default function ChatHub({
                             onClick={() => { 
                               setSelectedModelType("hybrid"); 
                               setExpandedProvider(null);
+                              if (activeModelIds.length < 2) {
+                                onSetComparisonModels?.([compareModelA, compareModelB]);
+                              }
                               onChangeRoutingMode("parallel");
                             }}
                             className={`p-2.5 rounded-xl border text-left transition-all ${
-                              selectedModelType === "hybrid"
-                                ? "bg-rose-500/5 border-rose-500/25 text-rose-400 animate-pulse"
+                              selectedModelType === "hybrid" || routingMode === "parallel"
+                                ? "bg-rose-500/10 border-rose-500/35 text-rose-300"
                                 : "bg-[#16161f] border-[#1f1f26] text-gray-500 hover:bg-[#1c1c25] hover:text-gray-200"
                             }`}
                           >
                             <div className="text-[11px] font-bold flex items-center gap-1.5">
-                              <Sparkles className="w-3 h-3" />
-                              Parallel IDE
+                              <Columns2 className="w-3 h-3" />
+                              Side-by-Side
                             </div>
                           </button>
                           <button

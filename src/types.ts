@@ -78,6 +78,7 @@ export interface ChatMessage {
   isStreaming?: boolean;
   error?: string;
   routingReason?: string;
+  comparisonGroupId?: string;
   fallbackTriggered?: boolean;
   warning?: string;
   compactedHistory?: boolean;
@@ -138,6 +139,8 @@ export interface ChatSession {
   fileIds: string[];
   budgetLimit: number; // USD
   currentSpend: number; // USD
+  systemInstruction?: string;
+  systemPromptId?: string;
   createdAt: string;
 }
 
@@ -400,4 +403,322 @@ export interface OpenRoutingConfig {
   preferFreeFirst: boolean; // Prioritize $0 models in smart routing
   useOpenRouterNativeFallback: boolean; // Forward models[] array to OpenRouter for server-side failover
 }
+
+// === ALO Unified API Gateway + Multi-Account + Smart Combos + Quota Ledger ===
+
+export type ServiceKind =
+  | "chat"
+  | "image"
+  | "video"
+  | "vision"
+  | "tts"
+  | "stt"
+  | "embeddings"
+  | "web_search"
+  | "web_fetch";
+
+export type AloKeyScope =
+  | "chat"
+  | "combos"
+  | "image"
+  | "video"
+  | "audio"
+  | "embeddings"
+  | "tools"
+  | "admin";
+
+export type AloStableAlias =
+  | "alo-auto"
+  | "alo-free"
+  | "alo-coding"
+  | "alo-reasoning"
+  | "alo-fast"
+  | "alo-image"
+  | "alo-video"
+  | "alo-audio"
+  | "alo-local";
+
+export interface AloApiKey {
+  id: string;
+  name: string;
+  appLabel: string;
+  projectScope?: string;
+  keyPreview: string; // e.g. alo-live-...a9f2
+  scopes: AloKeyScope[];
+  allowedModels?: string[]; // Optional model/alias allowlist
+  rpmLimit: number;
+  dailyTokenQuota: number;
+  usedTokensToday: number;
+  budgetLimitUsd?: number;
+  spentUsd?: number;
+  requestsCount: number;
+  isActive: boolean;
+  revokedAt?: string;
+  createdAt: string;
+  lastUsedAt?: string;
+}
+
+export type AccountAuthType = "api_key" | "oauth_proxy" | "keyless" | "custom_gpu";
+
+export type AccountRotationStrategy =
+  | "round_robin"
+  | "least_used"
+  | "priority_failover"
+  | "weighted";
+
+export type AccountHealthStatus =
+  | "healthy"
+  | "degraded"
+  | "unhealthy"
+  | "needs_reauth"
+  | "unverified";
+
+export interface ConfirmedProviderQuota {
+  exposure: "provider_reported" | "rate_limit_headers" | "unexposed";
+  remainingCreditsUsd?: number;
+  limitUsd?: number;
+  usedUsd?: number;
+  isFreeTier?: boolean;
+  rpmLimit?: number;
+  rpmRemaining?: number;
+  tpmLimit?: number;
+  tpmRemaining?: number;
+  resetAt?: string;
+  rawNote?: string;
+}
+
+export interface ProviderAccount {
+  id: string;
+  provider: ProviderId;
+  label: string;
+  authType: AccountAuthType;
+  keyPreview: string;
+  baseUrl?: string;
+  priority: number; // Lower number = higher priority
+  weight: number; // Used in weighted strategy
+  proxyPoolId?: string;
+  rpmLimit: number;
+  dailyTokenQuota: number;
+  usedTokensToday: number;
+  requestsToday: number;
+  successCount: number;
+  errorCount: number;
+  consecutiveErrors: number;
+  cooldownUntil?: number;
+  lastError?: string;
+  lastUsedAt?: string;
+  healthStatus?: AccountHealthStatus;
+  lastVerifiedAt?: string;
+  expiresAt?: string;
+  needsReauth?: boolean;
+  disabledReason?: string;
+  discoveredModels?: string[];
+  providerQuota?: ConfirmedProviderQuota;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export type ProviderCapability =
+  | "chat"
+  | "reasoning"
+  | "coding"
+  | "vision"
+  | "embeddings"
+  | "image"
+  | "video"
+  | "tts"
+  | "stt"
+  | "translation"
+  | "web_search"
+  | "web_fetch"
+  | "local";
+
+export type ProviderCategory =
+  | "commercial"
+  | "free_tier"
+  | "coding_router"
+  | "local_gpu"
+  | "media_voice"
+  | "search_translation"
+  | "custom_plugin";
+
+export interface ProviderRegistryEntry {
+  id: string;
+  name: string;
+  category: ProviderCategory;
+  adapterType:
+    | "google_native"
+    | "anthropic_messages"
+    | "openai_compatible"
+    | "ollama"
+    | "custom_plugin";
+  defaultBaseUrl: string;
+  modelsEndpoint?: string;
+  authMethods: AccountAuthType[];
+  capabilities: ProviderCapability[];
+  supportsOAuth: boolean;
+  docsUrl?: string;
+  officialRestrictions: string;
+  freeTierSummary: string;
+  quotaExposure: "provider_reported" | "rate_limit_headers" | "unexposed";
+  isBuiltIn?: boolean;
+  isEnabled: boolean;
+  sampleModels: string[];
+}
+
+export type CompressionMode =
+  | "off"
+  | "rtk"
+  | "caveman_lite"
+  | "caveman_full"
+  | "stacked";
+
+export interface ComboTarget {
+  provider: ProviderId;
+  model: string;
+  tier: "free" | "paid";
+  accountId?: string; // Optional pin to specific account
+  timeoutMs?: number;
+}
+
+export interface SmartCombo {
+  id: string; // e.g. "alo-auto" or "alo/coding-free-cascade"
+  name: string;
+  description: string;
+  serviceKind: ServiceKind;
+  strategy: AccountRotationStrategy;
+  compression: CompressionMode;
+  loopGuard: boolean;
+  allowPaidFallback: boolean;
+  targets: ComboTarget[];
+  isBuiltIn?: boolean;
+  isStableAlias?: boolean;
+  isActive: boolean;
+  requestsCount: number;
+  createdAt: string;
+}
+
+export interface AttemptTrace {
+  provider: string;
+  model: string;
+  accountId?: string;
+  accountLabel: string;
+  status: "ok" | "error";
+  statusCode?: number;
+  detail?: string;
+  latencyMs: number;
+}
+
+export interface QuotaLedgerEntry {
+  id: string;
+  timestamp: string;
+  aloKeyId: string;
+  aloKeyName: string;
+  projectScope?: string;
+  comboId?: string;
+  provider: string;
+  accountId?: string;
+  accountLabel?: string;
+  model: string;
+  protocol: "openai" | "anthropic" | "gemini" | "playground";
+  serviceKind: ServiceKind;
+  status: "success" | "failover" | "error";
+  latencyMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  tokenSource: "provider_reported" | "estimated";
+  tokensSaved: number;
+  estimatedCostUsd: number;
+  savedCostUsd: number;
+  compressionMode: CompressionMode;
+  failoverAttempts: number;
+  attempts?: AttemptTrace[];
+  errorMessage?: string;
+}
+
+export interface QuotaSummary {
+  totalRequests: number;
+  successfulRequests: number;
+  failoverRequests: number;
+  failedRequests: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  providerReportedTokens: number;
+  estimatedTokens: number;
+  totalTokensSaved: number;
+  totalEstimatedCostUsd: number;
+  totalSavedCostUsd: number;
+  avgLatencyMs: number;
+}
+
+export interface VideoJobRecord {
+  id: string;
+  status: "queued" | "processing" | "succeeded" | "failed";
+  model: string;
+  provider: string;
+  prompt: string;
+  createdAt: string;
+  updatedAt: string;
+  videoUrl?: string;
+  mimeType?: string;
+  error?: string;
+  operationName?: string;
+}
+
+export interface AdminAuditLogEntry {
+  id: string;
+  timestamp: string;
+  action: string;
+  actor: string;
+  targetType: "provider" | "account" | "key" | "route" | "security" | "gateway";
+  targetId: string;
+  summary: string;
+  status: "ok" | "error";
+}
+
+export interface ProxyPoolNode {
+  id: string;
+  name: string;
+  url: string; // e.g. http://127.0.0.1:20128/v1 or socks5://...
+  protocol: "http" | "https" | "socks5" | "gateway_sidecar";
+  region: string;
+  latencyMs?: number;
+  healthy: boolean;
+  lastCheckedAt?: string;
+  isActive: boolean;
+}
+
+export interface TunnelBridgeConfig {
+  publicBaseUrl: string;
+  tunnelProvider: "cloudflare" | "ngrok" | "nginx_ssl" | "local";
+  mitmBridgeEnabled: boolean;
+  mitmInterceptDomains: string[];
+  cloudSyncEnabled: boolean;
+  lastSyncedAt?: string;
+  defaultRotationStrategy: AccountRotationStrategy;
+  defaultCompression: CompressionMode;
+  loopGuardEnabled: boolean;
+}
+
+export interface GatewayStateSnapshot {
+  canonicalBaseUrl: string;
+  providers: ProviderRegistryEntry[];
+  keys: AloApiKey[];
+  accounts: ProviderAccount[];
+  combos: SmartCombo[];
+  proxies: ProxyPoolNode[];
+  tunnel: TunnelBridgeConfig;
+  ledger: QuotaLedgerEntry[];
+  auditLogs: AdminAuditLogEntry[];
+  videoJobs: VideoJobRecord[];
+  summary: QuotaSummary;
+  serviceKinds: Array<{
+    kind: ServiceKind;
+    endpoint: string;
+    label: string;
+    status: "online" | "translator";
+  }>;
+}
+
+
 
