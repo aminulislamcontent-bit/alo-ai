@@ -1187,6 +1187,12 @@ export function getCandidateAccountsForProvider(
     }
   );
 
+  // Fallback to server environment variable only when the operator explicitly
+  // opts in. Without this gate, anyone holding a low-privilege ALO key could
+  // relay requests onto the server's own provider credentials (audit finding #6):
+  // they would spend the operator's quota and bill, with no account of their own.
+  const envFallbackAllowed = process.env.ALO_ALLOW_ENV_CREDENTIALS === "true";
+
   // Fallback to server environment variable only if NO explicit pool accounts exist for this provider
   // (or if they don't already cover that env key) AND the provider is enabled.
   const envMap: Record<string, string | undefined> = {
@@ -1206,7 +1212,16 @@ export function getCandidateAccountsForProvider(
   };
 
   const envKey = envMap[normalizedProvider];
-  if (envKey && envKey.trim() && !results.some((r) => r.apiKey === envKey.trim())) {
+  // The env key is the LAST resort: it must never enter the candidate list while
+  // an explicit pool account (Browser Vault or dashboard) can serve the request.
+  const hasExplicitAccount = results.some((r) => r.account?.id && !String(r.account.id).startsWith("env-"));
+  if (
+    envFallbackAllowed &&
+    !hasExplicitAccount &&
+    envKey &&
+    envKey.trim() &&
+    !results.some((r) => r.apiKey === envKey.trim())
+  ) {
     results.push({
       account: {
         id: `env-${normalizedProvider}`,

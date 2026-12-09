@@ -175,7 +175,9 @@ export async function discoverProviderModels(
   const headers: Record<string, string> = {};
   if (provider === "google" && (!baseUrl || !baseUrl.includes("/openai"))) {
     if (!apiKey) return [];
-    modelsUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+    // Key in a header, never the query string (URLs leak into access logs).
+    headers["x-goog-api-key"] = apiKey;
   } else if (provider === "anthropic") {
     if (apiKey) headers["x-api-key"] = apiKey;
     headers["anthropic-version"] = "2023-06-01";
@@ -555,7 +557,9 @@ export async function verifyAccountConnection(accountId: string): Promise<{
       if (!apiKey) {
         throw new Error("401: Missing Google Gemini API key");
       }
-      modelsUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+      modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+      // Key in a header, never the query string (URLs leak into access logs).
+      headers["x-goog-api-key"] = apiKey;
     } else if (provider === "anthropic") {
       if (apiKey) headers["x-api-key"] = apiKey;
       headers["anthropic-version"] = "2023-06-01";

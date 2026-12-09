@@ -1485,8 +1485,10 @@ app.post("/api/validate-key", requireAdminOrSession, handle(async (req, res) => 
     } else if (actualProviderId === "nvidia") {
       url = "https://integrate.api.nvidia.com/v1/models";
     } else if (actualProviderId === "google") {
-      const testUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(customApiKey)}`;
-      const response = await fetch(testUrl);
+      // Key in a header, never the query string (URLs leak into access logs).
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+        headers: { "x-goog-api-key": customApiKey as string }
+      });
       if (!response.ok) {
         const text = await response.text();
         throw new Error(`google validation failed: ${response.status} ${text}`);

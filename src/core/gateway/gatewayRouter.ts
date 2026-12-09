@@ -711,10 +711,10 @@ export function createUnifiedGatewayV1Router() {
       const apiKey = googleCandidates[0]?.apiKey || "";
       if (apiKey) {
         try {
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/${job.operationName}?key=${encodeURIComponent(apiKey)}`,
-            { signal: AbortSignal.timeout(10000) }
-          );
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${job.operationName}`, {
+            headers: { "x-goog-api-key": apiKey },
+            signal: AbortSignal.timeout(10000)
+          });
           if (r.ok) {
             const op = await r.json();
             if (op.done) {
