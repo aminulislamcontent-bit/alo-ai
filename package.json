@@ -21,11 +21,9 @@
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.1.14",
-    "@types/adm-zip": "^0.5.8",
     "@types/multer": "^2.1.0",
     "@vitejs/plugin-react": "^5.0.4",
     "@webcontainer/api": "^1.6.4",
-    "adm-zip": "^0.5.18",
     "archiver": "^8.0.0",
     "cheerio": "^1.2.0",
     "crypto-js": "^4.2.0",
@@ -67,5 +65,8 @@
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
   },
-  "description": "ALO AI \u2014 multi-provider AI orchestrator with a unified OpenAI/Anthropic/Gemini-compatible gateway, model routing and account failover."
+  "description": "ALO AI \u2014 multi-provider AI orchestrator with a unified OpenAI/Anthropic/Gemini-compatible gateway, model routing and account failover.",
+  "overrides": {
+    "dompurify": "^3.5.1"
+  }
 }
