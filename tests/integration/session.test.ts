@@ -64,6 +64,29 @@ describe("browser session authentication", () => {
     assert.equal(res.status, 401);
   });
 
+  it("reports session state without a cookie and after logout", async () => {
+    const anonymous = await fetch(url("/api/session"));
+    assert.equal(anonymous.status, 200);
+    const anonBody = await anonymous.json();
+    assert.equal(anonBody.authenticated, false);
+
+    const exchange = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: server.adminToken })
+    });
+    const cookie = (exchange.headers.get("set-cookie") || "").split(";")[0];
+
+    const withCookie = await fetch(url("/api/session"), { headers: { cookie } });
+    assert.equal((await withCookie.json()).authenticated, true);
+
+    const logout = await fetch(url("/api/session"), { method: "DELETE", headers: { cookie } });
+    assert.equal(logout.status, 200);
+    const clearedCookie = (logout.headers.get("set-cookie") || "").split(";")[0];
+    const afterLogout = await fetch(url("/api/workspace/files"), { headers: { cookie: clearedCookie } });
+    assert.equal(afterLogout.status, 401);
+  });
+
   it("keeps the control plane on the admin token even with a cookie", async () => {
     const exchange = await fetch(url("/api/session"), {
       method: "POST",

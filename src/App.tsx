@@ -23,6 +23,7 @@ import {
 import { ProviderInfo, ModelInfo, ChatMessage, FileMetadata, CrewAgent, ChatSession, CustomProvider, RoutingMode, OpenRoutingConfig, PromptTemplate } from "./types";
 import { DEFAULT_SYSTEM_PROMPTS, DEFAULT_SYSTEM_INSTRUCTION } from "./data/defaultSystemPrompts";
 import Sidebar from "./components/Sidebar";
+import AdminLoginGate from "./components/AdminLoginGate";
 import RightRail from "./components/RightRail";
 import MainContent from "./components/MainContent";
 import CommandBar from "./components/CommandBar";
@@ -82,7 +83,7 @@ const DEFAULT_PROVIDERS: ProviderInfo[] = [
   { id: "openrouter", name: "OpenRouter", logo: "[R]", apiKeyPlaceholder: "sk-or-v1-...", hasKey: false, color: "border-gray-500 bg-gray-500/10 text-gray-400" }
 ];
 
-export default function App() {
+function ConsoleApp() {
   type Panel = "chat" | "code" | "data" | "providers" | "media" | "memory" | "research" | "routing" | "tools" | "free-tier" | "gateway";
   const [activePanel, setActivePanel] = useState<Panel>("chat");
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -2688,5 +2689,17 @@ export default function App() {
         onClose={() => setIsLogsOpen(false)}
       />
     </div>
+  );
+}
+
+/**
+ * Entry point. The console is useless without a session (every /api route is
+ * closed), so the gate runs first and only then mounts the console.
+ */
+export default function App() {
+  return (
+    <AdminLoginGate>
+      <ConsoleApp />
+    </AdminLoginGate>
   );
 }
