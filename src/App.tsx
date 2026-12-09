@@ -23,6 +23,7 @@ import {
 import { ProviderInfo, ModelInfo, ChatMessage, FileMetadata, CrewAgent, ChatSession, CustomProvider, RoutingMode, OpenRoutingConfig, PromptTemplate } from "./types";
 import { DEFAULT_SYSTEM_PROMPTS, DEFAULT_SYSTEM_INSTRUCTION } from "./data/defaultSystemPrompts";
 import Sidebar from "./components/Sidebar";
+import AdminLoginGate from "./components/AdminLoginGate";
 import RightRail from "./components/RightRail";
 import MainContent from "./components/MainContent";
 import CommandBar from "./components/CommandBar";
@@ -37,7 +38,13 @@ import { logger } from "./core/utils/systemLogger";
 import { runSwarmTask } from "./core/swarm/runSwarmTask";
 import { extractMemories } from "./core/memory/memoryExtractor";
 import { routeModel, buildCascadeQueue, CascadeQueueEntry } from "./core/agents/modelRouter";
-import { getApiKeys, setApiKeys } from "./lib/encryption";
+import {
+  getApiKeys,
+  loadApiKeys,
+  purgeLegacyCredentialCache,
+  setApiKey,
+  deleteApiKey
+} from "./lib/encryption";
 import { systemEvents } from "./core/utils/systemEvents";
 
 export function parseThinkingTags(text: string): { content: string; reasoning: string } {
@@ -76,7 +83,7 @@ const DEFAULT_PROVIDERS: ProviderInfo[] = [
   { id: "openrouter", name: "OpenRouter", logo: "[R]", apiKeyPlaceholder: "sk-or-v1-...", hasKey: false, color: "border-gray-500 bg-gray-500/10 text-gray-400" }
 ];
 
-export default function App() {
+function ConsoleApp() {
   type Panel = "chat" | "code" | "data" | "providers" | "media" | "memory" | "research" | "routing" | "tools" | "free-tier" | "gateway";
   const [activePanel, setActivePanel] = useState<Panel>("chat");
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -100,7 +107,7 @@ export default function App() {
         "deepseek-v3",
         "gpt-4o-mini",
         "claude-3-5-haiku",
-        "gemini-4-hydrogen"
+        "gemini-2.5-flash"
       ],
       autoCascadeOnLimit: true,
       allowPaidFallback: true,
@@ -112,8 +119,15 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.paidModelsQueue)) {
+          // Older builds stored invented model ids; normalise them on load.
           parsed.paidModelsQueue = parsed.paidModelsQueue.map((id: string) =>
-            id === "gemini-2.5-flash" ? "gemini-4-hydrogen" : id === "gemini-2.5-pro" ? "gemini-4-neon" : id
+            id === "gemini-4-hydrogen"
+              ? "gemini-2.5-flash"
+              : id === "gemini-4-neon"
+                ? "gemini-2.5-pro"
+                : id === "gemini-3.1-flash-lite"
+                  ? "gemini-2.0-flash-lite"
+                  : id
           );
         }
         return { ...defaultCfg, ...parsed };
@@ -522,10 +536,12 @@ export default function App() {
         for (const [providerId, customApiKey] of Object.entries(keysObj)) {
           if (!customApiKey) continue;
           try {
+            // The key stays server-side: send only the provider id and let the
+            // server resolve the credential from its encrypted vault.
             const res = await fetch("/api/validate-key", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ providerId, customApiKey })
+              body: JSON.stringify({ providerId })
             });
             if (res.ok) {
               const data = await res.json();
@@ -594,38 +610,39 @@ export default function App() {
     };
   }, [hasSeenIntro]);
 
-  // Sync API Keys with localStorage
+  // Provider credentials live in the server-side encrypted vault. Remove any
+  // copy left behind by the old localStorage implementation, then hydrate the
+  // in-memory view (metadata only) from the server.
   useEffect(() => {
-    try {
-      const keysObj = getApiKeys();
-      if (Object.keys(keysObj).length > 0) {
-        setProviders((prev) =>
-          prev.map((p) => (keysObj[p.id] ? { ...p, hasKey: true } : p))
-        );
-      }
-    } catch (e) {
-      console.error("Failed to load credentials cache:", e);
-    }
+    purgeLegacyCredentialCache();
+    loadApiKeys()
+      .then((keysObj) => {
+        const providersWithKeys = Object.keys(keysObj);
+        if (providersWithKeys.length > 0) {
+          setProviders((prev) =>
+            prev.map((p) => (providersWithKeys.includes(p.id) ? { ...p, hasKey: true } : p))
+          );
+        }
+      })
+      .catch((e) => console.error("Failed to load credential vault:", e));
   }, []);
 
   // Update a single provider's API key
-  const handleUpdateApiKey = (providerId: string, key: string) => {
+  const handleUpdateApiKey = async (providerId: string, key: string) => {
     try {
-      const keysObj = getApiKeys();
       if (key.trim()) {
-        keysObj[providerId] = key;
+        const saved = await setApiKey(providerId, key);
         setProviders((prev) =>
-          prev.map((p) => (p.id === providerId ? { ...p, hasKey: true } : p))
+          prev.map((p) => (p.id === providerId ? { ...p, hasKey: saved } : p))
         );
       } else {
-        delete keysObj[providerId];
+        await deleteApiKey(providerId);
         setProviders((prev) =>
           prev.map((p) => (p.id === providerId ? { ...p, hasKey: false } : p))
         );
       }
-      setApiKeys(keysObj);
     } catch (e) {
-      console.error(e);
+      console.error("Failed to update the credential vault:", e);
     }
   };
 
@@ -1554,7 +1571,7 @@ export default function App() {
           const candidatePool = modelsWithKeys.length >= 2
             ? modelsWithKeys
             : models.filter(m =>
-                ["gpt-4o-mini", "claude-3-5-haiku", "deepseek-v3", "gemini-4-hydrogen", "gemini-3.1-flash-lite"].includes(m.id) &&
+                ["gpt-4o-mini", "claude-3-5-haiku", "deepseek-v3", "gemini-2.5-flash", "gemini-2.0-flash-lite"].includes(m.id) &&
                 m.status !== "inactive"
               );
           const fallbackPool = candidatePool.length >= 2 ? candidatePool : models;
@@ -2672,5 +2689,17 @@ export default function App() {
         onClose={() => setIsLogsOpen(false)}
       />
     </div>
+  );
+}
+
+/**
+ * Entry point. The console is useless without a session (every /api route is
+ * closed), so the gate runs first and only then mounts the console.
+ */
+export default function App() {
+  return (
+    <AdminLoginGate>
+      <ConsoleApp />
+    </AdminLoginGate>
   );
 }

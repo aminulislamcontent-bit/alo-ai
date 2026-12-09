@@ -43,6 +43,8 @@ import {
   isSafeUpstreamUrl,
   verifyAccountConnection
 } from "./gatewayEngine";
+import { checkUpstreamUrl } from "../security/ssrf";
+import { requireAdminOrSession } from "../security/auth";
 import {
   formatAnthropicResponse,
   formatGeminiResponse,
@@ -64,8 +66,23 @@ function extractIncomingAloKey(req: express.Request): string {
   }
   const xApiKey = req.headers["x-api-key"] || req.headers["x-goog-api-key"];
   if (typeof xApiKey === "string") return xApiKey.trim();
-  if (typeof req.query.key === "string") return req.query.key.trim();
+  // Deliberately NOT accepting ?key=... : query strings land in proxy access logs
+  // and our own audit log, which would persist live credentials in plaintext.
   return "";
+}
+
+/**
+ * Single authoritative image-generation model id.
+ * "gemini-3.1-flash-image-preview" never existed; Google's current published
+ * image model is imagen-3.0-generate-002 (and gemini-2.0-flash-preview-image-generation
+ * on the Gemini API). Keep one constant so the request and the ledger can never drift.
+ */
+const IMAGE_GEN_MODEL_ID = "imagen-3.0-generate-002";
+
+/** DNS-aware URL gate for control-plane inputs (accounts, proxies, plugins). */
+async function rejectUnsafeUrl(url: string): Promise<string | null> {
+  const result = await checkUpstreamUrl(url, { allowPrivate: true, allowHttp: true });
+  return result.ok ? null : result.reason || "Unsafe or invalid URL";
 }
 
 function authenticateV1(
@@ -88,8 +105,13 @@ function authenticateV1(
     return null;
   }
 
-  // Enforce per-key RPM limit
+  // Enforce per-key RPM limit (prune expired buckets to bound memory)
   const now = Date.now();
+  if (keyRpmBuckets.size > 5000) {
+    for (const [keyId, b] of keyRpmBuckets) {
+      if (now > b.resetAt) keyRpmBuckets.delete(keyId);
+    }
+  }
   const bucket = keyRpmBuckets.get(check.key.id);
   if (!bucket || now > bucket.resetAt) {
     keyRpmBuckets.set(check.key.id, { count: 1, resetAt: now + 60_000 });
@@ -114,7 +136,7 @@ export function createUnifiedGatewayV1Router() {
   const router = express.Router();
 
   // 1. Unified OpenAI-compatible /v1/models (Stable Aliases + Smart Combos + Discovered Models)
-  router.get("/models", (req, res) => {
+  router.get("/models", async (req, res) => {
     const aloKey = authenticateV1(req, res);
     if (!aloKey) return;
 
@@ -405,9 +427,9 @@ export function createUnifiedGatewayV1Router() {
     }
 
     const startTime = Date.now();
-    const openaiCandidates = getCandidateAccountsForProvider("openai", "priority_failover");
-    const openrouterCandidates = getCandidateAccountsForProvider("openrouter", "priority_failover");
-    const geminiCandidates = getCandidateAccountsForProvider("google", "priority_failover");
+    const openaiCandidates = await getCandidateAccountsForProvider("openai", "priority_failover");
+    const openrouterCandidates = await getCandidateAccountsForProvider("openrouter", "priority_failover");
+    const geminiCandidates = await getCandidateAccountsForProvider("google", "priority_failover");
 
     for (const c of [
       ...openaiCandidates.map((x) => ({ ...x, prov: "openai", url: "https://api.openai.com/v1/embeddings" })),
@@ -428,7 +450,7 @@ export function createUnifiedGatewayV1Router() {
           const data = await r.json();
           const hasTokens = typeof data?.usage?.prompt_tokens === "number" || typeof data?.usage?.total_tokens === "number";
           const tokens = data?.usage?.total_tokens || 64;
-          recordQuotaLedgerEntry({
+          await recordQuotaLedgerEntry({
             id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
             timestamp: new Date().toISOString(),
             aloKeyId: aloKey.id,
@@ -476,7 +498,7 @@ export function createUnifiedGatewayV1Router() {
           });
         }
         const estTokens = Math.max(8, Math.ceil(texts.join(" ").length / 4));
-        recordQuotaLedgerEntry({
+        await recordQuotaLedgerEntry({
           id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
           timestamp: new Date().toISOString(),
           aloKeyId: aloKey.id,
@@ -528,7 +550,7 @@ export function createUnifiedGatewayV1Router() {
     }
 
     const startTime = Date.now();
-    const googleCandidates = getCandidateAccountsForProvider("google", "priority_failover");
+    const googleCandidates = await getCandidateAccountsForProvider("google", "priority_failover");
     const apiKey = googleCandidates[0]?.apiKey || "";
     if (!apiKey) {
       return res.status(502).json({
@@ -540,7 +562,7 @@ export function createUnifiedGatewayV1Router() {
       const { GoogleGenAI } = await import("@google/genai");
       const ai = new GoogleGenAI({ apiKey, httpOptions: { headers: { "User-Agent": "aistudio-build" } } });
       const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-image-preview",
+        model: IMAGE_GEN_MODEL_ID,
         contents: prompt
       });
       const imgPart = response?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData);
@@ -552,7 +574,7 @@ export function createUnifiedGatewayV1Router() {
       const outTok = response.usageMetadata?.candidatesTokenCount;
       const tokenSource = typeof inTok === "number" && typeof outTok === "number" ? "provider_reported" : "estimated";
 
-      recordQuotaLedgerEntry({
+      await recordQuotaLedgerEntry({
         id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
         timestamp: new Date().toISOString(),
         aloKeyId: aloKey.id,
@@ -562,7 +584,7 @@ export function createUnifiedGatewayV1Router() {
         provider: "google",
         accountId: googleCandidates[0]?.account?.id,
         accountLabel: googleCandidates[0]?.account?.label || "Google Gemini",
-        model: "gemini-3.1-flash-image-preview",
+        model: IMAGE_GEN_MODEL_ID,
         protocol: "openai",
         serviceKind: "image",
         status: "success",
@@ -601,7 +623,7 @@ export function createUnifiedGatewayV1Router() {
       return res.status(400).json({ error: { message: "prompt string is required" } });
     }
 
-    const googleCandidates = getCandidateAccountsForProvider("google", "priority_failover");
+    const googleCandidates = await getCandidateAccountsForProvider("google", "priority_failover");
     const apiKey = googleCandidates[0]?.apiKey || "";
     if (!apiKey) {
       return res.status(502).json({
@@ -621,7 +643,7 @@ export function createUnifiedGatewayV1Router() {
         prompt
       });
 
-      const job = upsertVideoJob({
+      const job = await upsertVideoJob({
         id: jobId,
         status: operation?.done ? "succeeded" : "processing",
         model: targetModel,
@@ -633,7 +655,7 @@ export function createUnifiedGatewayV1Router() {
         videoUrl: operation?.response?.generatedVideos?.[0]?.video?.uri
       });
 
-      recordQuotaLedgerEntry({
+      await recordQuotaLedgerEntry({
         id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
         timestamp: nowIso,
         aloKeyId: aloKey.id,
@@ -661,7 +683,7 @@ export function createUnifiedGatewayV1Router() {
       return res.status(202).json(job);
     } catch (err: any) {
       const errMsg = redactSecretsInText(err?.message || "Video generation job submission failed");
-      const failedJob = upsertVideoJob({
+      const failedJob = await upsertVideoJob({
         id: jobId,
         status: "failed",
         model,
@@ -685,18 +707,18 @@ export function createUnifiedGatewayV1Router() {
     }
 
     if (job.status === "processing" && job.operationName) {
-      const googleCandidates = getCandidateAccountsForProvider("google", "priority_failover");
+      const googleCandidates = await getCandidateAccountsForProvider("google", "priority_failover");
       const apiKey = googleCandidates[0]?.apiKey || "";
       if (apiKey) {
         try {
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/${job.operationName}?key=${encodeURIComponent(apiKey)}`,
-            { signal: AbortSignal.timeout(10000) }
-          );
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${job.operationName}`, {
+            headers: { "x-goog-api-key": apiKey },
+            signal: AbortSignal.timeout(10000)
+          });
           if (r.ok) {
             const op = await r.json();
             if (op.done) {
-              const updated = upsertVideoJob({
+              const updated = await upsertVideoJob({
                 ...job,
                 status: op.error ? "failed" : "succeeded",
                 updatedAt: new Date().toISOString(),
@@ -724,7 +746,7 @@ export function createUnifiedGatewayV1Router() {
     }
 
     const startTime = Date.now();
-    const openaiAcct = getCandidateAccountsForProvider("openai", "priority_failover")[0];
+    const openaiAcct = await getCandidateAccountsForProvider("openai", "priority_failover")[0];
     if (openaiAcct?.apiKey) {
       try {
         const r = await fetch("https://api.openai.com/v1/audio/speech", {
@@ -735,7 +757,7 @@ export function createUnifiedGatewayV1Router() {
         });
         if (r.ok) {
           const buf = Buffer.from(await r.arrayBuffer());
-          recordQuotaLedgerEntry({
+          await recordQuotaLedgerEntry({
             id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
             timestamp: new Date().toISOString(),
             aloKeyId: aloKey.id,
@@ -780,7 +802,7 @@ export function createUnifiedGatewayV1Router() {
     }
 
     const startTime = Date.now();
-    const googleAcct = getCandidateAccountsForProvider("google", "priority_failover")[0];
+    const googleAcct = await getCandidateAccountsForProvider("google", "priority_failover")[0];
     if (googleAcct?.apiKey) {
       try {
         const { GoogleGenAI } = await import("@google/genai");
@@ -791,7 +813,7 @@ export function createUnifiedGatewayV1Router() {
           : "Transcribe this audio verbatim. Return only the transcript.";
 
         const resp = await ai.models.generateContent({
-          model: "gemini-4-hydrogen",
+          model: "gemini-2.0-flash",
           contents: [
             {
               role: "user",
@@ -807,7 +829,7 @@ export function createUnifiedGatewayV1Router() {
         const inTok = resp.usageMetadata?.promptTokenCount;
         const outTok = resp.usageMetadata?.candidatesTokenCount;
 
-        recordQuotaLedgerEntry({
+        await recordQuotaLedgerEntry({
           id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
           timestamp: new Date().toISOString(),
           aloKeyId: aloKey.id,
@@ -817,7 +839,7 @@ export function createUnifiedGatewayV1Router() {
           provider: "google",
           accountId: googleAcct.account?.id,
           accountLabel: googleAcct.account?.label || "Google Gemini",
-          model: "gemini-4-hydrogen",
+          model: "gemini-2.0-flash",
           protocol: "openai",
           serviceKind: "stt",
           status: "success",
@@ -832,7 +854,7 @@ export function createUnifiedGatewayV1Router() {
           failoverAttempts: 0
         });
 
-        return res.json({ text: transcript, provider: "google", model: "gemini-4-hydrogen" });
+        return res.json({ text: transcript, provider: "google", model: "gemini-2.0-flash" });
       } catch (err: any) {
         return res.status(502).json({ error: { message: redactSecretsInText(err?.message || "Transcription failed") } });
       }
@@ -857,7 +879,7 @@ export function createUnifiedGatewayV1Router() {
       const { getToolRegistry } = await import("../tools/toolRegistry");
       const registry = await getToolRegistry();
       const result = await registry["web_search_tool"].run({ query });
-      recordQuotaLedgerEntry({
+      await recordQuotaLedgerEntry({
         id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
         timestamp: new Date().toISOString(),
         aloKeyId: aloKey.id,
@@ -888,8 +910,13 @@ export function createUnifiedGatewayV1Router() {
     const aloKey = authenticateV1(req, res, "tools");
     if (!aloKey) return;
     const { url } = req.body || {};
-    if (!url || typeof url !== "string" || !isSafeUpstreamUrl(url)) {
-      return res.status(400).json({ error: { message: "Valid public http/https url is required" } });
+    if (!url || typeof url !== "string") {
+      return res.status(400).json({ error: { message: "A valid public http/https url is required" } });
+    }
+    // web-fetch is a server-side fetch: private/loopback targets must be rejected.
+    const unsafeFetch = await checkUpstreamUrl(url, { allowPrivate: false, allowHttp: true });
+    if (!unsafeFetch.ok) {
+      return res.status(400).json({ error: { message: `Refused url: ${unsafeFetch.reason}` } });
     }
 
     const startTime = Date.now();
@@ -897,7 +924,7 @@ export function createUnifiedGatewayV1Router() {
       const { getToolRegistry } = await import("../tools/toolRegistry");
       const registry = await getToolRegistry();
       const result = await registry["browse_url_tool"].run({ url });
-      recordQuotaLedgerEntry({
+      await recordQuotaLedgerEntry({
         id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
         timestamp: new Date().toISOString(),
         aloKeyId: aloKey.id,
@@ -930,25 +957,37 @@ export function createUnifiedGatewayV1Router() {
 export function createGatewayControlRouter() {
   const router = express.Router();
 
-  router.get("/state", (_req, res) => {
+  // Control plane is admin-only. Every route below mutates or exposes provider
+  // credentials, so the guard is applied to the whole router instead of
+  // per-route (a forgotten route would otherwise be an open door).
+  // The control plane accepts the admin token OR an authenticated console
+  // session. Both prove control of ALO_ADMIN_TOKEN: the session cookie is an
+  // HMAC of the admin token with a 12h expiry, so it is not a weaker class of
+  // credential, and it is HttpOnly + SameSite=Strict (not reachable from JS or
+  // cross-site requests). Requiring the raw header instead would only force the
+  // browser to keep the token in the page.
+  router.use(requireAdminOrSession);
+
+  router.get("/state", async (_req, res) => {
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
   // Central Provider Registry & Custom Plugins
-  router.get("/registry", (_req, res) => {
+  router.get("/registry", async (_req, res) => {
     return res.json({ success: true, providers: getProviderRegistry() });
   });
 
-  router.post("/registry", (req, res) => {
+  router.post("/registry", async (req, res) => {
     const { id, name, defaultBaseUrl, modelsEndpoint, capabilities, officialRestrictions, freeTierSummary, sampleModels } =
       req.body || {};
     if (!id || !defaultBaseUrl || typeof id !== "string" || typeof defaultBaseUrl !== "string") {
       return res.status(400).json({ success: false, error: "Provider id and defaultBaseUrl are required." });
     }
-    if (!isSafeUpstreamUrl(defaultBaseUrl)) {
-      return res.status(400).json({ success: false, error: "Unsafe or invalid defaultBaseUrl." });
+    const unsafePlugin = await rejectUnsafeUrl(defaultBaseUrl);
+    if (unsafePlugin) {
+      return res.status(400).json({ success: false, error: `Unsafe defaultBaseUrl: ${unsafePlugin}` });
     }
-    const plugin = registerCustomProviderPlugin({
+    const plugin = await registerCustomProviderPlugin({
       id,
       name: name || id.toUpperCase(),
       defaultBaseUrl,
@@ -958,7 +997,7 @@ export function createGatewayControlRouter() {
       freeTierSummary,
       sampleModels
     });
-    appendAuditLog({
+    await appendAuditLog({
       action: "provider.register",
       actor: "admin",
       targetType: "provider",
@@ -969,13 +1008,13 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, provider: plugin, state: getPublicGatewaySnapshot() });
   });
 
-  router.patch("/registry/:id/toggle", (req, res) => {
+  router.patch("/registry/:id/toggle", async (req, res) => {
     const { enabled } = req.body || {};
     const current = getProviderRegistry().find((p) => p.id.toLowerCase() === req.params.id.toLowerCase());
     if (!current) return res.status(404).json({ success: false, error: "Provider not found in registry." });
     const nextEnabled = typeof enabled === "boolean" ? enabled : !current.isEnabled;
-    setProviderEnabled(current.id, nextEnabled);
-    appendAuditLog({
+    await setProviderEnabled(current.id, nextEnabled);
+    await appendAuditLog({
       action: nextEnabled ? "provider.enable" : "provider.disable",
       actor: "admin",
       targetType: "provider",
@@ -986,10 +1025,10 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
-  router.delete("/registry/:id", (req, res) => {
-    const ok = deleteCustomProviderPlugin(req.params.id);
+  router.delete("/registry/:id", async (req, res) => {
+    const ok = await deleteCustomProviderPlugin(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Custom provider plugin not found." });
-    appendAuditLog({
+    await appendAuditLog({
       action: "provider.delete",
       actor: "admin",
       targetType: "provider",
@@ -1001,13 +1040,13 @@ export function createGatewayControlRouter() {
   });
 
   // ALO API Keys Management
-  router.post("/keys", (req, res) => {
+  router.post("/keys", async (req, res) => {
     const { name, appLabel, projectScope, scopes, allowedModels, rpmLimit, dailyTokenQuota, budgetLimitUsd } =
       req.body || {};
     if (!name || typeof name !== "string") {
       return res.status(400).json({ success: false, error: "Key name is required." });
     }
-    const created = createAloApiKey({
+    const created = await createAloApiKey({
       name,
       appLabel,
       projectScope,
@@ -1020,26 +1059,26 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, ...created, state: getPublicGatewaySnapshot() });
   });
 
-  router.patch("/keys/:id/toggle", (req, res) => {
-    const ok = toggleAloApiKey(req.params.id);
+  router.patch("/keys/:id/toggle", async (req, res) => {
+    const ok = await toggleAloApiKey(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Key not found or already revoked." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
-  router.post("/keys/:id/revoke", (req, res) => {
-    const ok = revokeAloApiKey(req.params.id);
+  router.post("/keys/:id/revoke", async (req, res) => {
+    const ok = await revokeAloApiKey(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Key not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
-  router.delete("/keys/:id", (req, res) => {
-    const ok = deleteAloApiKey(req.params.id);
+  router.delete("/keys/:id", async (req, res) => {
+    const ok = await deleteAloApiKey(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Key not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
   // Multi-Account Provider Pool Management
-  router.post("/accounts", (req, res) => {
+  router.post("/accounts", async (req, res) => {
     const {
       id,
       provider,
@@ -1059,11 +1098,12 @@ export function createGatewayControlRouter() {
     if (!provider || typeof provider !== "string") {
       return res.status(400).json({ success: false, error: "provider is required." });
     }
-    if (baseUrl && typeof baseUrl === "string" && baseUrl.trim() && !isSafeUpstreamUrl(baseUrl.trim())) {
-      return res.status(400).json({ success: false, error: "Unsafe or invalid baseUrl." });
+    if (baseUrl && typeof baseUrl === "string" && baseUrl.trim()) {
+      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim());
+      if (unsafeBase) return res.status(400).json({ success: false, error: `Unsafe baseUrl: ${unsafeBase}` });
     }
 
-    const account = upsertProviderAccount({
+    const account = await upsertProviderAccount({
       id,
       provider,
       label: label || `${provider} Account`,
@@ -1082,16 +1122,17 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, account, state: getPublicGatewaySnapshot() });
   });
 
-  router.patch("/accounts/:id", (req, res) => {
+  router.patch("/accounts/:id", async (req, res) => {
     const store = loadGatewayStore();
     const existing = store.accounts.find((a) => a.id === req.params.id);
     if (!existing) return res.status(404).json({ success: false, error: "Account not found." });
     const { label, secretKey, baseUrl, priority, weight, rpmLimit, dailyTokenQuota, expiresAt, disabledReason, isActive } =
       req.body || {};
-    if (baseUrl && typeof baseUrl === "string" && baseUrl.trim() && !isSafeUpstreamUrl(baseUrl.trim())) {
-      return res.status(400).json({ success: false, error: "Unsafe or invalid baseUrl." });
+    if (baseUrl && typeof baseUrl === "string" && baseUrl.trim()) {
+      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim());
+      if (unsafeBase) return res.status(400).json({ success: false, error: `Unsafe baseUrl: ${unsafeBase}` });
     }
-    const updated = upsertProviderAccount({
+    const updated = await upsertProviderAccount({
       id: existing.id,
       provider: existing.provider,
       label: label || existing.label,
@@ -1130,7 +1171,7 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, results, state: getPublicGatewaySnapshot() });
   });
 
-  router.post("/accounts/sync-browser", (req, res) => {
+  router.post("/accounts/sync-browser", async (req, res) => {
     const { keys = {}, customProviders = [] } = req.body || {};
     const snapBefore = getPublicGatewaySnapshot();
     let importedCount = 0;
@@ -1143,7 +1184,7 @@ export function createGatewayControlRouter() {
         (a) => a.provider.toLowerCase() === provider.toLowerCase() && a.label.startsWith("Browser Vault")
       );
       if (!existing) {
-        upsertProviderAccount({
+        await upsertProviderAccount({
           provider,
           label: `Browser Vault (${provider.toUpperCase()})`,
           authType: isUrlProvider ? "custom_gpu" : "api_key",
@@ -1158,11 +1199,12 @@ export function createGatewayControlRouter() {
 
     if (Array.isArray(customProviders)) {
       for (const cp of customProviders) {
-        if (!cp?.baseUrl || !isSafeUpstreamUrl(cp.baseUrl)) continue;
+        if (!cp?.baseUrl) continue;
+        if (await rejectUnsafeUrl(String(cp.baseUrl))) continue;
         const label = `GPU: ${cp.name || cp.modelId || "Custom"}`;
         const existing = snapBefore.accounts.find((a) => a.label === label);
         if (!existing) {
-          upsertProviderAccount({
+          await upsertProviderAccount({
             provider: "custom",
             label,
             authType: "custom_gpu",
@@ -1179,20 +1221,20 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, importedCount, state: getPublicGatewaySnapshot() });
   });
 
-  router.post("/accounts/:id/reset-cooldown", (req, res) => {
-    const ok = resetAccountCooldown(req.params.id);
+  router.post("/accounts/:id/reset-cooldown", async (req, res) => {
+    const ok = await resetAccountCooldown(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Account not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
-  router.delete("/accounts/:id", (req, res) => {
-    const ok = deleteProviderAccount(req.params.id);
+  router.delete("/accounts/:id", async (req, res) => {
+    const ok = await deleteProviderAccount(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Account not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
   // Smart Combos & Stable Routing Aliases CRUD
-  router.post("/combos", (req, res) => {
+  router.post("/combos", async (req, res) => {
     const combo = req.body as SmartCombo;
     if (!combo?.id || !combo?.name || !Array.isArray(combo.targets) || combo.targets.length === 0) {
       return res.status(400).json({
@@ -1200,7 +1242,7 @@ export function createGatewayControlRouter() {
         error: "Combo id, name, and at least one target are required."
       });
     }
-    const saved = upsertSmartCombo({
+    const saved = await upsertSmartCombo({
       id: combo.id,
       name: combo.name,
       description: combo.description || "Custom ALO Routing Alias",
@@ -1217,20 +1259,24 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, combo: saved, state: getPublicGatewaySnapshot() });
   });
 
-  router.delete("/combos/:id", (req, res) => {
+  router.delete("/combos/:id", async (req, res) => {
     const decodedId = decodeURIComponent(req.params.id);
-    const ok = deleteSmartCombo(decodedId);
+    const ok = await deleteSmartCombo(decodedId);
     if (!ok) return res.status(404).json({ success: false, error: "Combo not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
   // Proxy Pools & Sidecar Health Probes
-  router.post("/proxies", (req, res) => {
+  router.post("/proxies", async (req, res) => {
     const body = req.body as ProxyPoolNode;
-    if (!body?.name || !body?.url || !isSafeUpstreamUrl(body.url)) {
-      return res.status(400).json({ success: false, error: "Valid proxy name and http/https URL are required." });
+    if (!body?.name || !body?.url || typeof body.url !== "string") {
+      return res.status(400).json({ success: false, error: "Valid proxy name and URL are required." });
     }
-    const saved = upsertProxyNode({
+    const unsafeProxy = await checkUpstreamUrl(body.url, { allowPrivate: true, allowHttp: true });
+    if (!unsafeProxy.ok) {
+      return res.status(400).json({ success: false, error: `Unsafe proxy URL: ${unsafeProxy.reason}` });
+    }
+    const saved = await upsertProxyNode({
       id: body.id || `proxy-${crypto.randomBytes(4).toString("hex")}`,
       name: body.name.trim(),
       url: body.url.trim().replace(/\/+$/, ""),
@@ -1263,7 +1309,7 @@ export function createGatewayControlRouter() {
       proxy.healthy = r.ok;
       proxy.latencyMs = Date.now() - start;
       proxy.lastCheckedAt = new Date().toISOString();
-      upsertProxyNode(proxy);
+      await upsertProxyNode(proxy);
       return res.json({
         success: true,
         healthy: proxy.healthy,
@@ -1274,26 +1320,26 @@ export function createGatewayControlRouter() {
       proxy.healthy = false;
       proxy.latencyMs = Date.now() - start;
       proxy.lastCheckedAt = new Date().toISOString();
-      upsertProxyNode(proxy);
+      await upsertProxyNode(proxy);
       return res.json({ success: true, healthy: false, error: err?.message, state: getPublicGatewaySnapshot() });
     }
   });
 
-  router.delete("/proxies/:id", (req, res) => {
-    const ok = deleteProxyNode(req.params.id);
+  router.delete("/proxies/:id", async (req, res) => {
+    const ok = await deleteProxyNode(req.params.id);
     if (!ok) return res.status(404).json({ success: false, error: "Proxy node not found." });
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
   // Tunnel, MITM Bridge & Cloud Sync Config
-  router.put("/tunnel", (req, res) => {
-    const tunnel = updateTunnelConfig(req.body || {});
+  router.put("/tunnel", async (req, res) => {
+    const tunnel = await updateTunnelConfig(req.body || {});
     return res.json({ success: true, tunnel, state: getPublicGatewaySnapshot() });
   });
 
-  router.get("/export-bundle", (_req, res) => {
+  router.get("/export-bundle", async (_req, res) => {
     const snapshot = getPublicGatewaySnapshot();
-    updateTunnelConfig({ lastSyncedAt: new Date().toISOString() });
+    await updateTunnelConfig({ lastSyncedAt: new Date().toISOString() });
     return res.json({
       exportedAt: new Date().toISOString(),
       schema: "alo-unified-gateway-v2",
@@ -1314,7 +1360,7 @@ export function createGatewayControlRouter() {
     });
   });
 
-  router.get("/sdk", (_req, res) => {
+  router.get("/sdk", async (_req, res) => {
     const sdkPath = path.join(process.cwd(), "sdk", "alo-sdk.ts");
     if (!fs.existsSync(sdkPath)) {
       return res.status(404).json({ success: false, error: "SDK file not found." });
@@ -1323,7 +1369,7 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, filename: "alo-sdk.ts", code });
   });
 
-  router.get("/audit-logs", (_req, res) => {
+  router.get("/audit-logs", async (_req, res) => {
     const snap = getPublicGatewaySnapshot();
     return res.json({ success: true, auditLogs: snap.auditLogs });
   });
@@ -1361,8 +1407,8 @@ export function createGatewayControlRouter() {
     });
   });
 
-  router.delete("/ledger", (_req, res) => {
-    clearQuotaLedger();
+  router.delete("/ledger", async (_req, res) => {
+    await clearQuotaLedger();
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
