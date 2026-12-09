@@ -1,4 +1,4 @@
-name: PR Build & Type Check
+name: PR Build & Test
 
 on:
   pull_request:
@@ -11,11 +11,14 @@ concurrency:
 
 jobs:
   validate:
-    name: Typecheck & Production Build
+    name: Install · Lint · Test · Build
     runs-on: ubuntu-latest
+    env:
+      # Test-only credentials. No real provider keys are needed: the suite stubs
+      # upstream calls and boots the server against a throwaway data directory.
+      ALO_ADMIN_TOKEN: ci-test-admin-token-0123456789abcdef
     steps:
-      - name: Checkout PR code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -23,11 +26,36 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - name: Install dependencies
+      - name: Clean install (verifies the lockfile)
         run: npm ci
 
-      - name: Run TypeScript check
+      - name: Typecheck
         run: npm run lint
 
-      - name: Verify production build
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Production build
         run: npm run build
+
+      - name: Integration and security regression tests
+        run: npm run test:integration
+
+      - name: Smoke test the built server
+        run: |
+          set -euo pipefail
+          export PORT=3999 NODE_ENV=production TRUST_PROXY=true
+          export ALO_GATEWAY_DATA_DIR="$(mktemp -d)"
+          node dist/server.cjs &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            curl -fsS http://127.0.0.1:$PORT/healthz >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+          echo "healthz: $(curl -s http://127.0.0.1:$PORT/healthz)"
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$PORT/api/gateway/state)
+          test "$code" = "401" || { echo "expected 401 from unauthenticated control plane, got $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "x-alo-admin-token: $ALO_ADMIN_TOKEN" http://127.0.0.1:$PORT/api/gateway/state)
+          test "$code" = "200" || { echo "expected 200 with admin token, got $code"; exit 1; }
+          echo "smoke test passed"

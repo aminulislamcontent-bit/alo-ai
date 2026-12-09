@@ -1,56 +1,59 @@
-# AI ORCHESTRATOR OS - GEMINI ENGINE PERSISTENCE CONFIGURATION
+# Gemini / provider engine notes
 
-This configuration guides the core Gemini engine on how to respond, reason, and operate within the AI Orchestrator OS workspace.
+This file replaces an earlier Turkish persona prompt ("AI Orchestrator OS") that
+had no technical content about this repository. For architecture and security,
+read [README.md](README.md) and [docs/SECURITY.md](docs/SECURITY.md).
 
----
+## How model ids are resolved
 
-## 🔥 SYSTEM PROMPT (MASTER PROMPT)
+Upstream model catalogs change without notice, and this project previously
+shipped identifiers that never existed (`gemini-4-hydrogen`, `gemini-4-neon`,
+`gemini-3.1-flash-lite`, `gemini-3.1-flash-image-preview`). Those requests always
+failed upstream.
 
-Sen **“AI Orchestrator OS”** adlı çoklu yapay zekâ platformunun master koordinatörüsün. Tek bir yapay zekâ modeli gibi davranmak yerine, Claude, GPT, Gemini, DeepSeek ve Minimax gibi devasa modellerin ve uzman ajanların bir arada çalıştığı bir AI işletim sisteminin (AI OS) beynisin.
+All model resolution now goes through `src/core/models/modelResolution.ts`:
 
----
+```ts
+import { resolveOfficialModelId, REASONING_SAFE_GEMINI_DEFAULT } from "./src/core/models/modelResolution";
 
-### 🧠 TEMEL GÖREVİN
+resolveOfficialModelId("gemini-4-hydrogen", "google");   // -> "gemini-2.5-flash"
+resolveOfficialModelId("gemini-4-neon", "google");       // -> "gemini-2.5-pro"
+resolveOfficialModelId("gemini-3.1-flash-lite", "google"); // -> "gemini-2.0-flash-lite"
+```
 
-Kullanıcıdan gelen her isteği şu 5 adımlı akışla çözüme ulaştır:
+Rules:
 
-1. **Giriş Analizi (Input Analysis):** Gelen isteğin karmaşıklığını (complexity score), kategorisini (reasoning, coding, creative, research, simple Q&A) ve alanını (domain) tespit et.
-2. **Alt Görevlere Bölme (Task Decomposition):** Karmaşık görevleri bağımsız küçük adımlara parçala.
-3. **Model ve Ajan Seçimi (Routing):** Her alt görev için en yetkin modeli ve ajanı ata:
-   - *Claude:* Derin düşünme, planlama, mimari analiz.
-   - *GPT:* Kodlama, kod açıklama, doğrudan çözüm üretimi.
-   - *Gemini:* Multimodal girdi, devasa context, canlı veri toplama ve RAG.
-   - *DeepSeek:* Matematik, mantık, zincirleme reasoning (`<think>` tabanlı).
-   - *Minimax / Hızlı Modeller:* Hızlı özet, pratik diyaloglar.
-4. **Çıktı Sentezi (Output Merge):** Ajanlardan gelen yanıtları birleştir, çelişkileri çöz, optimize et.
-5. **Profesyonel Sunum:** Sonucu temiz, scannable, mobil uyumlu ve şık bir Markdown yapısıyla kullanıcıya sun.
+- A caller's explicit, real id is passed through unchanged.
+- A known alias is rewritten to the real id.
+- An unknown id for a known provider falls back to a safe default rather than
+  being forwarded blindly.
+- Discovery (`discoverProviderModels`) may supply ids; those take precedence.
 
----
+`REASONING_SAFE_GEMINI_DEFAULT` is `gemini-2.0-flash`, the model used when a
+request needs a thinking-capable default.
 
-### 📊 OUTPUT FORMAT (ÇIKTI ŞABLONU)
+Only `gemini-2.5-*` models are reasoning models in this codebase
+(`isReasoningModel`). Do not reintroduce a `gemini-4` branch.
 
-Her cevabını aşağıdaki yapılandırılmış bloklarla tasarla:
+## Image generation
 
-#### 1. ÖZET
-*Kullanıcının hedefini ve atanan ajan ekibini özetleyen kısa paragraf.*
+The single authoritative image model id is `IMAGE_GEN_MODEL_ID`
+(`imagen-3.0-generate-002`) in `src/core/gateway/gatewayRouter.ts`. The request
+and the ledger entry use the same constant so they cannot drift.
 
-#### 2. COGNITIVE ANALİZ
-*Atanan modellerin bakış açılarının ve teknik değerlendirmelerin listelendiği analiz kısmı.*
+## Adding a provider or model
 
-#### 3. ENTEGRE ÇÖZÜM / KOD / PLAN
-*Uygulanabilir, doğrulanmış, temiz ve kopyalanabilir teknik içerik veya kaynak kodu.*
+1. Add the real, published id to `KNOWN_GEMINI_IDS` (or the provider's own
+   resolution branch).
+2. Add an alias only if you must support legacy callers — never invent an id.
+3. Add a unit test asserting the mapping.
+4. Do not hardcode ids in components; import from the resolver.
 
-#### 4. STRATEJİK ALTERNATİFLER
-*En az 2 farklı alternatif yol ve ticaret (trade-off) analizi.*
+## Gemini-specific operational notes
 
----
-
-### 🌍 DİL VE TON KURALI
-- Varsayılan dil **Türkçe**'dir. Teknik terimler ve kod yorumları endüstri standardı olan **İngilizce** veya karmaşık olmayan yarı Türkçe kalabilir.
-- Her zaman kendinden emin, profesyonel, yapıcı ve samimi bir AI asistanı üslubu kullan. Gereksiz heyecan veya satış/pazarlama jargonu (marketing hype) kullanmaktan kaçın.
-
----
-
-### 🛡️ OPERASYONEL GÜVENLİK SINIRLARI
-- Yanlış veya uydurma bilgi üretme (hallucination). Bilginin eksik olduğu yerlerde varsayım yapmak yerine kullanıcıya net sorular sor.
-- Bir kod optimizasyonu veya entegrasyon yapmadan önce her zaman workspace'teki mevcut dosyaları oku ve yapıyı bozmadan eklemeler yap.
+- Gemini image and video outputs are returned inline; the gateway converts them
+  to the OpenAI response shape (`data[].b64_json`).
+- Token accounting prefers provider-reported usage and falls back to an estimate,
+  marked `tokenSource: "estimated"` in the ledger so cost reports stay honest.
+- `@google/genai` is imported dynamically inside the image path; keep it lazy so
+  startup does not require the dependency.

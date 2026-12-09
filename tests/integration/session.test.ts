@@ -1,0 +1,96 @@
+import { describe, it, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { startTestServer, type TestServer } from "../helpers/server";
+
+let server: TestServer;
+before(async () => {
+  server = await startTestServer();
+});
+after(async () => {
+  await server.stop();
+});
+
+const url = (p: string) => `${server.baseUrl}${p}`;
+
+describe("browser session authentication", () => {
+  it("rejects a wrong admin token at the exchange", async () => {
+    const res = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: "wrong-token-value" })
+    });
+    assert.equal(res.status, 401);
+  });
+
+  it("issues an HttpOnly, SameSite=Strict cookie for the correct token", async () => {
+    const res = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: server.adminToken })
+    });
+    assert.equal(res.status, 200);
+    const cookie = res.headers.get("set-cookie") || "";
+    assert.match(cookie, /alo_admin_session=/);
+    assert.match(cookie, /HttpOnly/i);
+    assert.match(cookie, /SameSite=Strict/i);
+    assert.match(cookie, /Secure/i); // production mode
+  });
+
+  it("grants console access with the cookie and withholds it without", async () => {
+    const exchange = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: server.adminToken })
+    });
+    const cookie = (exchange.headers.get("set-cookie") || "").split(";")[0];
+
+    const allowed = await fetch(url("/api/workspace/files"), { headers: { cookie } });
+    assert.equal(allowed.status, 200);
+
+    const denied = await fetch(url("/api/workspace/files"));
+    assert.equal(denied.status, 401);
+  });
+
+  it("does not accept a tampered session cookie", async () => {
+    const exchange = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: server.adminToken })
+    });
+    const cookie = (exchange.headers.get("set-cookie") || "").split(";")[0];
+    const [name, value] = cookie.split("=");
+    const tampered = `${name}=${value.slice(0, -4)}beef`;
+    const res = await fetch(url("/api/workspace/files"), { headers: { cookie: tampered } });
+    assert.equal(res.status, 401);
+  });
+
+  it("keeps the control plane on the admin token even with a cookie", async () => {
+    const exchange = await fetch(url("/api/session"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminToken: server.adminToken })
+    });
+    const cookie = (exchange.headers.get("set-cookie") || "").split(";")[0];
+    const res = await fetch(url("/api/gateway/state"), { headers: { cookie } });
+    assert.equal(res.status, 401);
+  });
+});
+
+describe("CORS surface", () => {
+  it("answers preflight on the public /v1 API", async () => {
+    const res = await fetch(url("/v1/chat/completions"), {
+      method: "OPTIONS",
+      headers: { origin: "https://app.example.com", "access-control-request-method": "POST" }
+    });
+    assert.equal(res.status, 204);
+    assert.ok(res.headers.get("access-control-allow-origin"));
+  });
+
+  it("does not open CORS on the internal /api surface", async () => {
+    const res = await fetch(url("/api/gateway/state"), {
+      method: "OPTIONS",
+      headers: { origin: "https://evil.example.com", "access-control-request-method": "POST" }
+    });
+    assert.equal(res.headers.get("access-control-allow-origin"), null);
+  });
+});

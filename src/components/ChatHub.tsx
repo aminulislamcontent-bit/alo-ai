@@ -1002,9 +1002,9 @@ export default function ChatHub({
     if (lowerId.includes("llama-3.1-8b")) return "Llama 3.1 8B Instruct";
     if (lowerId.includes("deepseek-v3")) return "DeepSeek V3";
     if (lowerId.includes("deepseek-r1")) return "DeepSeek R1 (Reasoning)";
-    if (lowerId.includes("gemini-4-hydrogen")) return "Gemini 4 Hydrogen";
-    if (lowerId.includes("gemini-4-neon")) return "Gemini 4 Neon";
-    if (lowerId.includes("gemini-3.1-flash-lite")) return "Gemini 3.1 Flash Lite";
+    if (lowerId.includes("gemini-2.5-flash")) return "Gemini 2.5 Flash";
+    if (lowerId.includes("gemini-2.5-pro")) return "Gemini 2.5 Pro";
+    if (lowerId.includes("gemini-2.0-flash-lite")) return "Gemini 2.0 Flash Lite";
     if (lowerId.includes("dracarys")) return "Dracarys Llama 3.1 70B";
     
     // Fallback cleaning

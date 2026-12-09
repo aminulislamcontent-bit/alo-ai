@@ -1,14 +1,20 @@
 {
-  "name": "react-example",
+  "name": "alo-ai",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.strict.json",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" server.ts",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:integration": "npm run build && tsx --test tests/integration/*.test.ts",
+    "verify:gateway": "tsx scripts/verify-gateway.ts",
+    "lint:strict": "tsc --noEmit -p tsconfig.strict.json"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -55,9 +61,11 @@
     "@types/pdfkit": "^0.17.6",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
-  }
+  },
+  "description": "ALO AI \u2014 multi-provider AI orchestrator with a unified OpenAI/Anthropic/Gemini-compatible gateway, model routing and account failover."
 }

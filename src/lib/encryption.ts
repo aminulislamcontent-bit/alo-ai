@@ -1,70 +1,103 @@
-import CryptoJS from 'crypto-js';
+/**
+ * Provider credential handling for the browser console.
+ *
+ * SECURITY NOTE
+ * -------------
+ * The previous implementation encrypted provider API keys with AES where the
+ * passphrase was derived from a device id stored in localStorage next to the
+ * ciphertext, with a hardcoded legacy fallback key. Anyone with read access to
+ * localStorage (any XSS, any shared browser profile, any extension) could
+ * decrypt every provider key. That is not encryption, it is obfuscation.
+ *
+ * Provider keys now live in the server-side encrypted store only. The browser
+ * never keeps them. `getApiKeys()` / `setApiKeys()` are kept as a thin, explicit
+ * shim so callers that need a key for a single request can pull it from the
+ * server-side vault; nothing is written back to localStorage.
+ */
+export const LEGACY_STORAGE_KEYS = ["ai_nexus_keys_secure", "ai_nexus_keys", "ai_nexus_device_id"] as const;
 
-const getSecretKey = (): string => {
-  if (typeof window === "undefined") {
-    return "ai_orch_server_fallback";
-  }
-  let deviceId = localStorage.getItem("ai_nexus_device_id");
-  if (!deviceId) {
-    deviceId = Math.random().toString(36).substring(2) + Date.now().toString(36);
-    localStorage.setItem("ai_nexus_device_id", deviceId);
-  }
-  const part1 = "ai_orch_secure_";
-  const part2 = deviceId.substring(0, 12);
-  const part3 = window.location.hostname || "localhost";
-  return part1 + part2 + "_" + part3;
-};
-
-export const encryptData = (data: string): string => {
-  return CryptoJS.AES.encrypt(data, getSecretKey()).toString();
-};
-
-export const decryptData = (ciphertext: string): string => {
-  try {
-    const bytes = CryptoJS.AES.decrypt(ciphertext, getSecretKey());
-    const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-    if (decrypted) return decrypted;
-    throw new Error("Mismatch");
-  } catch (e) {
-    // Soft migration from legacy hardcoded key to prevent breaking existing user sessions
+/**
+ * Deletes any provider credentials left in localStorage by older versions.
+ * Safe to call repeatedly and on every boot.
+ */
+export const purgeLegacyCredentialCache = (): void => {
+  if (typeof window === "undefined") return;
+  for (const key of LEGACY_STORAGE_KEYS) {
     try {
-      const legacyKey = 'ai_orchestrator_secure_key_123!';
-      const bytesLegacy = CryptoJS.AES.decrypt(ciphertext, legacyKey);
-      const legacyDecrypted = bytesLegacy.toString(CryptoJS.enc.Utf8);
-      if (legacyDecrypted) {
-        return legacyDecrypted;
-      }
-    } catch (e2) {}
-    return "";
-  }
-};
-
-export const getApiKeys = (): Record<string, string> => {
-  const enc = localStorage.getItem("ai_nexus_keys_secure");
-  if (enc) {
-    const dec = decryptData(enc);
-    if (dec) {
-      try {
-        return JSON.parse(dec);
-      } catch (e) {
-        return {};
-      }
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      /* storage may be unavailable (private mode) */
     }
   }
-  // Fallback to old keys for migration
-  const old = localStorage.getItem("ai_nexus_keys");
-  if (old) {
-    try {
-      const parsed = JSON.parse(old);
-      setApiKeys(parsed);
-      localStorage.removeItem("ai_nexus_keys");
-      return parsed;
-    } catch(e) {}
-  }
-  return {};
-}
+};
 
-export const setApiKeys = (keys: Record<string, string>) => {
-  const enc = encryptData(JSON.stringify(keys));
-  localStorage.setItem("ai_nexus_keys_secure", enc);
-}
+/** True when the browser still holds credentials from the legacy implementation. */
+export const hasLegacyCredentialCache = (): boolean => {
+  if (typeof window === "undefined") return false;
+  return LEGACY_STORAGE_KEYS.some((key) => {
+    try {
+      return window.localStorage.getItem(key) !== null;
+    } catch {
+      return false;
+    }
+  });
+};
+
+let cachedVaultKeys: Record<string, string> | null = null;
+
+/** Hydrates the in-memory cache from the server-side encrypted vault. */
+export const loadApiKeys = async (): Promise<Record<string, string>> => {
+  try {
+    const res = await fetch("/api/credentials", { headers: { accept: "application/json" } });
+    if (!res.ok) return cachedVaultKeys || {};
+    const body = await res.json();
+    cachedVaultKeys = (body?.keys as Record<string, string>) || {};
+    return cachedVaultKeys;
+  } catch {
+    return cachedVaultKeys || {};
+  }
+};
+
+/**
+ * Synchronous in-memory view. Never touches localStorage. Call `loadApiKeys()`
+ * once at boot; afterwards this reflects the server-side vault.
+ */
+export const getApiKeys = (): Record<string, string> => cachedVaultKeys || {};
+
+/**
+ * Stores provider credentials in the server-side encrypted store.
+ * They are never written to the browser.
+ */
+export const setApiKey = async (providerId: string, key: string): Promise<boolean> => {
+  try {
+    const res = await fetch("/api/credentials", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ providerId, key })
+    });
+    if (!res.ok) return false;
+    const body = await res.json();
+    if (body?.keys) cachedVaultKeys = body.keys;
+    return body?.success !== false;
+  } catch {
+    return false;
+  }
+};
+
+/** Removes a provider credential from the server-side store. */
+export const setApiKeys = async (keys: Record<string, string>): Promise<boolean> => {
+  let ok = true;
+  for (const [providerId, key] of Object.entries(keys)) {
+    if (!(await setApiKey(providerId, key))) ok = false;
+  }
+  return ok;
+};
+
+export const deleteApiKey = async (providerId: string): Promise<boolean> => {
+  try {
+    const res = await fetch(`/api/credentials/${encodeURIComponent(providerId)}`, { method: "DELETE" });
+    return res.ok;
+  } catch {
+    return false;
+  }
+};

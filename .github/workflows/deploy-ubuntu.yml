@@ -30,8 +30,14 @@ jobs:
       - name: TypeScript Lint
         run: npm run lint
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Production Build
         run: npm run build
+
+      - name: Integration tests
+        run: npm run test:integration
 
   deploy:
     name: Deploy Live to Ubuntu VPS
@@ -54,12 +60,21 @@ jobs:
           UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
           UBUNTU_SSH_KEY: ${{ secrets.UBUNTU_SSH_KEY }}
           UBUNTU_PORT: ${{ secrets.UBUNTU_PORT || '22' }}
+          UBUNTU_KNOWN_HOSTS: ${{ secrets.UBUNTU_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$UBUNTU_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "$UBUNTU_PORT" -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          # Prefer an operator-provided pinned host key. Falling back to a live
+          # keyscan with StrictHostKeyChecking=accept-new would trust whatever
+          # host answers first (MITM risk on the deploy path).
+          if [ -n "${UBUNTU_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$UBUNTU_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          else
+            echo "::warning::UBUNTU_KNOWN_HOSTS is not set; pinning the host key is recommended."
+            ssh-keyscan -p "$UBUNTU_PORT" -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          fi
 
       - name: Pull Latest main & Reload PM2 on Ubuntu
         env:
@@ -69,5 +84,12 @@ jobs:
           UBUNTU_APP_DIR: ${{ secrets.UBUNTU_APP_DIR || '/var/www/alo-ai' }}
           TARGET_BRANCH: main
         run: |
+          case "$UBUNTU_APP_DIR" in
+            /*) ;;
+            *) echo "::error::UBUNTU_APP_DIR must be an absolute path"; exit 1 ;;
+          esac
+          case "$UBUNTU_APP_DIR" in
+            *['\"\;\&\|\`\$\ ]*) echo "::error::UBUNTU_APP_DIR contains unsafe characters"; exit 1 ;;
+          esac
           ssh -i ~/.ssh/deploy_key -p "$UBUNTU_PORT" -o StrictHostKeyChecking=accept-new "$UBUNTU_USER@$UBUNTU_HOST" \
             "APP_DIR='$UBUNTU_APP_DIR' BRANCH='$TARGET_BRANCH' bash -lc 'cd \"\$APP_DIR\" && git fetch origin \"\$BRANCH\" && git reset --hard \"origin/\$BRANCH\" && bash deploy/update.sh'"

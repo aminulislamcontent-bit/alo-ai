@@ -27,7 +27,7 @@ export const BUILTIN_PROVIDER_REGISTRY: ProviderRegistryEntry[] = [
     quotaExposure: "rate_limit_headers",
     isBuiltIn: true,
     isEnabled: true,
-    sampleModels: ["gemini-4-hydrogen", "gemini-3.1-flash-lite", "gemini-4-neon", "gemini-3.1-flash-image-preview"]
+    sampleModels: ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.5-pro", "imagen-3.0-generate-002"]
   },
   {
     id: "gemini-openai",
@@ -45,7 +45,7 @@ export const BUILTIN_PROVIDER_REGISTRY: ProviderRegistryEntry[] = [
     quotaExposure: "rate_limit_headers",
     isBuiltIn: true,
     isEnabled: true,
-    sampleModels: ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+    sampleModels: ["gemini-2.0-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
   },
   {
     id: "openai",
