@@ -44,7 +44,7 @@ import {
   verifyAccountConnection
 } from "./gatewayEngine";
 import { checkUpstreamUrl } from "../security/ssrf";
-import { requireAdmin } from "../security/auth";
+import { requireAdminOrSession } from "../security/auth";
 import {
   formatAnthropicResponse,
   formatGeminiResponse,
@@ -960,8 +960,13 @@ export function createGatewayControlRouter() {
   // Control plane is admin-only. Every route below mutates or exposes provider
   // credentials, so the guard is applied to the whole router instead of
   // per-route (a forgotten route would otherwise be an open door).
-  router.use(requireAdmin);
-
+  // The control plane accepts the admin token OR an authenticated console
+  // session. Both prove control of ALO_ADMIN_TOKEN: the session cookie is an
+  // HMAC of the admin token with a 12h expiry, so it is not a weaker class of
+  // credential, and it is HttpOnly + SameSite=Strict (not reachable from JS or
+  // cross-site requests). Requiring the raw header instead would only force the
+  // browser to keep the token in the page.
+  router.use(requireAdminOrSession);
 
   router.get("/state", async (_req, res) => {
     return res.json({ success: true, state: getPublicGatewaySnapshot() });

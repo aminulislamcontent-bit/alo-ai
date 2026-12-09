@@ -87,7 +87,7 @@ describe("browser session authentication", () => {
     assert.equal(afterLogout.status, 401);
   });
 
-  it("keeps the control plane on the admin token even with a cookie", async () => {
+  it("lets an authenticated session reach the gateway control plane", async () => {
     const exchange = await fetch(url("/api/session"), {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -95,7 +95,17 @@ describe("browser session authentication", () => {
     });
     const cookie = (exchange.headers.get("set-cookie") || "").split(";")[0];
     const res = await fetch(url("/api/gateway/state"), { headers: { cookie } });
-    assert.equal(res.status, 401);
+    assert.equal(res.status, 200);
+
+    // An ALO API key still must not reach the control plane.
+    const create = await fetch(url("/api/gateway/keys"), {
+      method: "POST",
+      headers: { "x-alo-admin-token": server.adminToken, "content-type": "application/json" },
+      body: JSON.stringify({ name: "cp-key", scopes: ["admin"] })
+    });
+    const key = (await create.json()).plaintextKey as string;
+    const withKey = await fetch(url("/api/gateway/state"), { headers: { authorization: `Bearer ${key}` } });
+    assert.equal(withKey.status, 401);
   });
 });
 

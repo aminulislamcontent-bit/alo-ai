@@ -122,9 +122,8 @@ docs/                         security, deployment, operations
 
 ## Status of known limitations
 
-- The gateway control router (`/api/gateway/*`) requires the admin token header;
-  it is not reachable from the cookie session. The console uses the token prompt
-  for these calls.
+- The gateway control plane (`/api/gateway/*`) accepts the admin token header or
+  an authenticated console session. An ALO API key never reaches it.
 - Model availability depends on the provider account you connect; the built-in
   catalogue only advertises ids that exist upstream, and unknown ids are resolved
   through `resolveOfficialModelId()` rather than being forwarded blindly.

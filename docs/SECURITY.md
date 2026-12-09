@@ -44,9 +44,11 @@ logs, proxy logs, `Referer` headers and browser history.
 If `ALO_ADMIN_TOKEN` is unset in production, admin routes return **503** — a
 misconfigured server fails closed rather than running open.
 
-The gateway control plane (`/api/gateway/*`) intentionally accepts **only** the
-admin token header, not the session cookie, so a browser session cannot silently
-reconfigure providers or mint keys.
+The gateway control plane (`/api/gateway/*`) accepts the admin token header or an
+authenticated console session. A session is not a weaker credential: it is an
+HMAC of the admin token with a 12h expiry, delivered as an HttpOnly,
+SameSite=Strict cookie that JavaScript cannot read and cross-site requests cannot
+send. ALO API keys — including `admin`-scoped ones — never reach this surface.
 
 ## Credential storage
 
