@@ -48,10 +48,8 @@ export function routeModel(
   const category = classifyTask(content);
   const activeModels = models.filter(m => m.status !== "inactive" && m.status !== "deprecated");
   // Filter models based on criteria
-  const availableModels = activeModels.filter(m => {
-    const id = m.id.toLowerCase();
-    return true;
-  });
+  // No filtering applies here yet; keep the list as-is for the caller.
+  const availableModels = activeModels.filter(() => true);
 
   // Filter by keys and free-only mode
   let candidates = availableModels.filter(m => {

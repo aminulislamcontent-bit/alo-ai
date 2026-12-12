@@ -1,4 +1,4 @@
-import { AgentRole, SwarmMemory, SwarmFinalOutput } from "./types";
+import { SwarmMemory, SwarmFinalOutput } from "./types";
 import { runTool } from "../tools/runTool";
 import { AgentProfileManager, AgentProfile } from "./agentProfileManager";
 import { FileLockManager } from "./lockManager";
@@ -276,7 +276,7 @@ Is it valid and high quality? Output JSON: { "isValid": boolean, "feedback": "de
     const cp = await import('child_process');
     const util = await import('util');
     const exec = util.promisify(cp.exec);
-    const { stdout, stderr } = await exec('npm run lint --if-present', { timeout: 15000 });
+    await exec('npm run lint --if-present', { timeout: 15000 });
     validationResult.issues.push("Linter passed or no linter configured.");
   } catch(e: any) {
     validationResult.valid = false;

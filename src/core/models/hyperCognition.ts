@@ -52,7 +52,7 @@ export class HyperCognitionEngine {
 
   /**
    * Parses code blocks from a text response and validates their syntax.
-   * If a syntax error is detected, and we have a Google API Key, we use gemini-4-hydrogen
+   * If a syntax error is detected, and we have a Google API Key, we use gemini-2.0-flash
    * as a "Cognitive Corrector" to instantly fix the code.
    */
   static async healModelOutput(
@@ -62,7 +62,6 @@ export class HyperCognitionEngine {
   ): Promise<string> {
     const codeBlockRegex = /```(typescript|javascript|tsx|jsx|json|html|css)?\n([\s\S]*?)```/g;
     let match;
-    let modifiedText = text;
     const codeBlocks: { full: string, lang: string, code: string }[] = [];
 
     while ((match = codeBlockRegex.exec(text)) !== null) {
@@ -115,7 +114,7 @@ export class HyperCognitionEngine {
       }
     }
 
-    // If healing is needed and we have an API key, we run a fast correction request using gemini-4-hydrogen
+    // If healing is needed and we have an API key, we run a fast correction request using gemini-2.0-flash
     if (needsHeal && googleApiKey) {
       console.log(`[HyperCognition] Auto-Correction triggered. Reason: ${healReason}`);
       try {
@@ -139,7 +138,7 @@ Return ONLY the repaired response with no extra preamble.
 `;
 
         const response = await ai.models.generateContent({
-          model: "gemini-4-hydrogen",
+          model: "gemini-2.0-flash",
           contents: healPrompt
         });
 

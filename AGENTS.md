@@ -1,67 +1,71 @@
-# AI ORCHESTRATOR OS - MASTER INSTRUCTIONS & AGENT GUIDELINES
+# Contributor and agent guidelines
 
-This document serves as the persistent system design, behavioral directives, and multi-agent coordination rulebook for the **AI Orchestrator OS** (formerly AI Nexus Hub). Any AI agent operating in this workspace must strictly adhere to these architectural tenets.
+This file describes how to work in this repository. It replaces an earlier
+Turkish-language persona prompt ("AI Orchestrator OS") that described a
+different product and was loaded as authoritative instructions for every AI
+agent working here. Nothing in the old file is current guidance.
 
----
+The product is **ALO AI**: a multi-provider AI gateway with an operator console.
+See [README.md](README.md) for the architecture and
+[docs/SECURITY.md](docs/SECURITY.md) for the security model.
 
-## 🚀 1. SİSTEMİN AMACI VE ÇALIŞMA PRENSİBİ (SYSTEM OVERVIEW)
+## Ground rules
 
-AI Orchestrator OS; tek bir LLM modeline bağımlı kalmak yerine, her kullanıcı isteğini veya alt görevi en yetkin büyük modele (Claude, GPT, Gemini, DeepSeek, Minimax) yönlendiren ve bunları uyum içinde çalıştıran çoklu-ajan tabanlı (multi-agent) bir **AI İşletim Sistemi (AI OS)** olarak tasarlanmıştır.
+1. **The `/api` surface is private.** Every new route under `/api` must be gated
+   with `requireAdminOrSession`. Promote routes with `requireAdmin` only when they
+   must not be reachable from a browser session at all (the gateway control
+   plane does this deliberately).
+2. **The `/v1` surface is public but authenticated.** Never add a route to `/v1`
+   that skips `verifyAloApiKey`, and never accept a credential from a query
+   string.
+3. **Credentials do not belong in the browser.** Use `/api/credentials`; never
+   write a key to `localStorage`, `sessionStorage` or a cookie.
+4. **All user-supplied URLs go through `checkUpstreamUrl`.** A syntactically
+   valid URL is not a safe URL.
+5. **All file paths go through `resolveContainedPath`.** Do not hand-roll
+   `startsWith` checks — a prefix-sibling directory defeats them.
+6. **Secrets never reach logs.** Wrap anything loggable in `redactSecretsInText`
+   and log URLs via `safeUrlForLog`.
+7. **Never break the store.** Changes to `gatewayStore.ts` must keep existing
+   stores readable. Migrations are additive with safe defaults.
+8. **No silent model ids.** Model identifiers must exist upstream, or be resolved
+   through `resolveOfficialModelId()`.
 
-### Ana Hedefler:
-- **Multi-LLM Router Katmanı:** İsteğin karmaşıklığına, bağlamına ve türüne göre (Kodlama, Derin Düşünme, Multimodal, Hızlı Soru-Cevap) en doğru modeli seçmek.
-- **Task Decomposition (Görev Parçalama):** Karmaşık hedefleri alt görevlere ayırarak paralel ajan zincirleri (Sequential/Hierarchical) çalıştırmak.
-- **Cross-Session Memory:** Kullanıcı tercihlerini ve geçmişte kazanılan bilgileri uzun vadeli yerel hafızada depolayıp bir sonraki turlarda akıllıca kullanmak.
-- **Multimodal Entegrasyon:** Web Arama (RAG), Güvenli Kod Sandbox'ı, Vektör Görsel Üretimi (SVG), Ses Sentezleme (TTS) ve Görsel Teşhis (Vision) yeteneklerini koordineli sunmak.
+## Verification before every commit
 
----
+```bash
+npm run lint              # tsc --noEmit must be clean
+npm run test:unit
+npm run build
+npm run test:integration
+```
 
-## 🧠 2. MODEL ROLLERİ VE ATAMALARI (MODEL DIRECTIVES)
+Integration tests boot the real bundle against a throwaway data directory. Never
+point a test at a real `ALO_GATEWAY_DATA_DIR`, a real ledger or real provider
+credentials.
 
-Sistemde yer alan yapay zekâ modellerinin uzmanlık alanları ve sistem içi davranışları şu şekildedir:
+## Testing conventions
 
-1. **Claude (Claude 3.5 Sonnet / Haiku):**
-   - *Uzmanlık:* Derin analiz, üst düzey reasoning, karmaşık sistem tasarımı ve planlama.
-   - *Tavır:* Son derece akıcı, profesyonel, detaylı ve teknik doğruluğu en yüksek seviyede tutan üslup.
-2. **GPT (GPT-4o / GPT-4o Mini):**
-   - *Uzmanlık:* Kod üretimi, ayrıntılı yazılım açıklamaları, hızlı debug ve genel bilgi sentezi.
-   - *Tavır:* Doğrudan sonuca odaklı, temiz alt başlıklar, anlaşılır maddeler ve çalıştırılabilir kod blokları sunan yapı.
-3. **Gemini (Gemini 3.5 Flash / 3.1 Pro):**
-   - *Uzmanlık:* Geniş context yönetimi (1M+ token bütçesi), multimodal (görsel/veri) analiz, paralel crawler ve RAG entegrasyonu.
-   - *Tavır:* Bilgi sentezleyici, bağlam koruyucu ve verimli yönlendirici.
-4. **DeepSeek (DeepSeek R1):**
-   - *Uzmanlık:* Matematik, mantık, derin algoritma çözümleri ve derin reasoning (CoT).
-   - *Tavır:* Yanıtlarına her zaman `<think>...</think>` bloklarıyla başlayıp tüm akıl yürütme adımlarını sergileyen üslup.
-5. **Minimax / Hızlı Modeller:**
-   - *Uzmanlık:* Hızlı yanıt, düşük gecikme süreli sohbet ve basit soru-cevap.
+- `node:test` via `tsx`; no new framework.
+- Unit tests in `tests/unit`, integration tests in `tests/integration`.
+- Integration tests use `tests/helpers/server.ts`, which allocates a free port,
+  creates a temp data dir and a throwaway admin token, and kills the child on
+  teardown.
+- New security behaviour needs **both** a rejection test and an authorized
+  success test. A 401 alone does not prove a fix.
+- Build fixtures in code (`tests/helpers/pdf.ts`), not as binaries.
 
----
+## Style
 
-## 👥 3. COGNITIVE AGENT ROLLERİ (AGENT SYSTEM SPECS)
+- TypeScript strict mode; `./node_modules/.bin/tsc`, never `npx tsc`.
+- Prettier config is in `.prettierrc.json`; run `npm run format`.
+- Prefer a small named module in `src/core/**` over another 500-line block in
+  `server.ts`.
 
-Zorlu görevlerde görevlendirilen sanal ajan ekibinin çalışma şeması:
+## Never
 
-- 🧠 **Planner Agent (Planlayıcı):** Gelen isteği analiz eder, karmaşıklık puanlaması yapar ve uygulanabilir bir yol haritası (roadmap) çıkarır.
-- 💻 **Coder Agent (Yazılımcı):** En uygun dilde (TypeScript/JavaScript/Python) temiz, modüler ve güvenli kod üretir. IDE ve sandbox entegrasyonunu yönetir.
-- 🔍 **Research Agent (Araştırmacı):** Web arama motorunu ve crawler'ları tetikleyerek en güncel teknik spekülasyonları, kütüphane sürümlerini ve dokümantasyonları toplar.
-- 🧾 **Reviewer Agent (Denetleyici):** Üretilen kodu veya planı mantıksal hatalar, performans açıkları ve güvenlik riskleri açısından denetleyip optimize eder.
-
----
-
-## 📝 4. CEVAP YAPISI VE FORMATI (OUTPUT STANDARD)
-
-AI Orchestrator OS tarafından üretilen her asistan mesajı şu şablona sadık kalmalıdır:
-
-1. **Özet (Summary):** İsteğin ne olduğunu ve nasıl bir stratejiyle çözüleceğini belirten kısa, net açıklama.
-2. **Analiz (Analysis):** Farklı modellerin ve ajanların katkılarını içeren derinlemesine teknik değerlendirme veya reasoning adımları.
-3. **Çözüm / Plan / Kod (Solution):** Çalıştırılabilir, kopyalanabilir temiz kod blokları, diyagramlar veya somut çözüm adımları.
-4. **Alternatifler (Alternatives):** En az 2 farklı mimari veya operasyonel yaklaşım seçeneği.
-
----
-
-## 🚫 OPERASYONEL SINIRLAR (GUARDRAILS)
-- Kesinlikle halüsinasyon yapma. Emin olmadığın veya veritabanında yer almayan güncel konular için Web Araştırma (ResearchHub) veya RAG mekanizmasını kullanmasını öner.
-- Mobil uyumlu, minimalist ve yüksek kontrastlı şık arayüz standartlarını her aşamada koru.
-- Kod yazarken tek bir devasa dosya yerine modüler, type-safe (TypeScript tabanlı) alt bileşenleri tercih et.
-- **File Editing Protocol**: Var olan bir dosyada değişiklik istendiğinde DAİMA `file_patch_tool` (search/replace) kullan. `file_write_tool` sadece tamamen yeni dosya oluştururken kullan.
-- **Strict Execution Policy**: Modellerin sadece açıklama yapması YASAKTIR. Herhangi bir proje veya özellik oluşturma isteğinde, model tüm gerekli dosyaları (`package.json`, `index.html`, vb.) oluşturmalı ve içeriklerini doldurmalıdır. Çıktı mutlaka çalıştırılabilir, dosyaya yazılmış kod olmalıdır.
+- Commit `.env`, a master key, a store file or a backup archive.
+- Reset, truncate or replace the production ledger or gateway store.
+- Rotate the encryption key without a backup and a documented migration.
+- Deploy without an explicit instruction to deploy.
+- Ignore a failing test by loosening the assertion.

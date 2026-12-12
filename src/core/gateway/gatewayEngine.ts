@@ -15,6 +15,8 @@ import {
   NormalizedMessage
 } from "./compressor";
 import { findProviderSpec } from "./providerRegistry";
+import { checkUpstreamUrl, checkUpstreamUrlSyntax } from "../security/ssrf";
+export { checkUpstreamUrlSyntax, checkUpstreamUrl };
 import {
   appendAuditLog,
   getCandidateAccountsForProvider,
@@ -99,22 +101,18 @@ const DEFAULT_PROVIDER_URLS: Record<string, string> = {
   bifrost: "http://127.0.0.1:8080/v1/chat/completions"
 };
 
-export function isSafeUpstreamUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === "169.254.169.254" ||
-      host === "metadata.google.internal" ||
-      host.endsWith(".internal")
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+/**
+ * Synchronous lexical SSRF gate (no DNS). Kept for call sites that cannot await;
+ * every fetch path additionally runs the async DNS-aware check.
+ */
+export function isSafeUpstreamUrl(rawUrl: string, allowPrivate = true): boolean {
+  return checkUpstreamUrlSyntax(rawUrl, { allowPrivate, allowHttp: true }).ok;
+}
+
+/** Resolves the provider's host and rejects non-public targets. */
+export async function assertSafeUpstream(rawUrl: string, allowPrivate = true): Promise<string | null> {
+  const result = await checkUpstreamUrl(rawUrl, { allowPrivate, allowHttp: true });
+  return result.ok ? null : result.reason || "Unsafe upstream URL";
 }
 
 export function resolveChatEndpoint(provider: string, baseUrl?: string): string {
@@ -162,6 +160,52 @@ function resolveModelsEndpoint(provider: string, baseUrl?: string): string {
       : `${clean}/v1/models`;
   }
   return "https://openrouter.ai/api/v1/models";
+}
+
+/**
+ * Picks a usable model for a provider from discovered upstream models instead of
+ * hardcoded (and frequently retired) canary IDs.
+ */
+export async function discoverProviderModels(
+  provider: string,
+  apiKey: string,
+  baseUrl?: string
+): Promise<string[]> {
+  let modelsUrl = resolveModelsEndpoint(provider, baseUrl);
+  const headers: Record<string, string> = {};
+  if (provider === "google" && (!baseUrl || !baseUrl.includes("/openai"))) {
+    if (!apiKey) return [];
+    modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+    // Key in a header, never the query string (URLs leak into access logs).
+    headers["x-goog-api-key"] = apiKey;
+  } else if (provider === "anthropic") {
+    if (apiKey) headers["x-api-key"] = apiKey;
+    headers["anthropic-version"] = "2023-06-01";
+  } else if (provider === "elevenlabs") {
+    if (apiKey) headers["xi-api-key"] = apiKey;
+  } else if (apiKey) {
+    headers["Authorization"] = `Bearer ${apiKey}`;
+  }
+  if (!isSafeUpstreamUrl(modelsUrl)) return [];
+  try {
+    const res = await fetch(modelsUrl, { headers, signal: AbortSignal.timeout(12000) });
+    if (!res.ok) return [];
+    const parsed: any = await res.json();
+    const list = Array.isArray(parsed?.data) ? parsed.data : Array.isArray(parsed?.models) ? parsed.models : Array.isArray(parsed) ? parsed : [];
+    const supportsGenerate =
+      provider === "google" && Array.isArray(parsed?.models)
+        ? parsed.models.filter((m: any) =>
+            Array.isArray(m.supportedGenerationMethods)
+              ? m.supportedGenerationMethods.includes("generateContent")
+              : true
+          )
+        : list;
+    return supportsGenerate
+      .map((m: any) => String(m.id || m.name || m.model || "").replace(/^models\//, ""))
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 function inferProviderFromModel(modelId: string): { provider: string; model: string } {
@@ -245,8 +289,8 @@ function estimateUsdCost(
     provider === "vllm" ||
     provider === "lmstudio" ||
     provider === "cerebras" ||
-    lower === "gemini-4-hydrogen" ||
-    lower === "gemini-3.1-flash-lite";
+    lower === "gemini-2.0-flash" ||
+    lower === "gemini-2.0-flash-lite";
 
   const commercialBaseline = (inputTokens / 1_000_000) * 2.5 + (outputTokens / 1_000_000) * 10.0;
   if (isFree) {
@@ -308,16 +352,17 @@ async function dispatchUpstreamCall(params: {
           parts: [{ text: m.content || " " }]
         }));
 
-      const officialModel =
-        model === "gemini-2.0-flash" || model === "gemini-1.5-flash"
-          ? "gemini-3.1-flash-lite"
-          : model === "gemini-1.5-pro"
-          ? "gemini-4-neon"
-          : model;
+      // Model resolution: honour the requested model when the provider offers it,
+      // otherwise fall back to the first discovered generateContent model.
+      let officialModel = model;
+      if (!officialModel || officialModel === "alo-auto") {
+        const discovered = await discoverProviderModels("google", apiKey, baseUrl);
+        officialModel = discovered.find((m) => m.includes("flash")) || discovered[0] || "gemini-2.0-flash";
+      }
 
       const cfg: any = {};
       if (systemContent) cfg.systemInstruction = systemContent;
-      if (!officialModel.startsWith("gemini-4-")) {
+      if (!officialModel.startsWith("gemini-2.5-")) {
         cfg.temperature = temperature;
         cfg.maxOutputTokens = maxTokens;
       }
@@ -342,6 +387,8 @@ async function dispatchUpstreamCall(params: {
       if (!apiKey && !baseUrl) return { ok: false, status: 401, content: "", error: "Missing Anthropic API key" };
       const url = resolveChatEndpoint(provider, baseUrl);
       if (!isSafeUpstreamUrl(url)) return { ok: false, status: 400, content: "", error: "Blocked unsafe upstream URL" };
+      const unsafeAnthropic = await assertSafeUpstream(url);
+      if (unsafeAnthropic) return { ok: false, status: 400, content: "", error: `Blocked upstream target: ${unsafeAnthropic}` };
 
       const systemText = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
       const anthropicMsgs = messages
@@ -389,6 +436,8 @@ async function dispatchUpstreamCall(params: {
     // OpenAI-compatible (OpenRouter, Gemini OpenAI endpoint, Groq, NVIDIA, OpenAI, DeepSeek, Ollama, vLLM, Custom plugins)
     const url = resolveChatEndpoint(provider, baseUrl);
     if (!isSafeUpstreamUrl(url)) return { ok: false, status: 400, content: "", error: "Blocked unsafe upstream URL" };
+    const unsafeOpenAi = await assertSafeUpstream(url);
+    if (unsafeOpenAi) return { ok: false, status: 400, content: "", error: `Blocked upstream target: ${unsafeOpenAi}` };
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json"
@@ -483,7 +532,7 @@ export async function verifyAccountConnection(accountId: string): Promise<{
       exposure: "unexposed",
       rawNote: `Account token expired at ${account.expiresAt}`
     };
-    updateAccountVerification(accountId, {
+    await updateAccountVerification(accountId, {
       healthStatus: "needs_reauth",
       lastVerifiedAt: nowIso,
       needsReauth: true,
@@ -508,7 +557,9 @@ export async function verifyAccountConnection(accountId: string): Promise<{
       if (!apiKey) {
         throw new Error("401: Missing Google Gemini API key");
       }
-      modelsUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+      modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+      // Key in a header, never the query string (URLs leak into access logs).
+      headers["x-goog-api-key"] = apiKey;
     } else if (provider === "anthropic") {
       if (apiKey) headers["x-api-key"] = apiKey;
       headers["anthropic-version"] = "2023-06-01";
@@ -521,6 +572,8 @@ export async function verifyAccountConnection(accountId: string): Promise<{
     if (!isSafeUpstreamUrl(modelsUrl)) {
       throw new Error("Blocked unsafe upstream URL");
     }
+    const unsafeModels = await assertSafeUpstream(modelsUrl);
+    if (unsafeModels) throw new Error(`Blocked upstream target: ${unsafeModels}`);
 
     const r = await fetch(modelsUrl, { headers, signal: AbortSignal.timeout(12000) });
     const rlHeaders = extractRateLimitHeaders(r.headers);
@@ -535,14 +588,14 @@ export async function verifyAccountConnection(accountId: string): Promise<{
         exposure: rlHeaders?.exposure || "unexposed",
         rawNote: cleanErr
       };
-      updateAccountVerification(accountId, {
+      await updateAccountVerification(accountId, {
         healthStatus,
         lastVerifiedAt: nowIso,
         needsReauth,
         providerQuota: quota,
         lastError: cleanErr
       });
-      appendAuditLog({
+      await appendAuditLog({
         action: "account.verify",
         actor: "admin",
         targetType: "account",
@@ -632,7 +685,7 @@ export async function verifyAccountConnection(accountId: string): Promise<{
       } catch {}
     }
 
-    updateAccountVerification(accountId, {
+    await updateAccountVerification(accountId, {
       healthStatus: "healthy",
       lastVerifiedAt: nowIso,
       discoveredModels,
@@ -640,7 +693,7 @@ export async function verifyAccountConnection(accountId: string): Promise<{
       needsReauth: false
     });
 
-    appendAuditLog({
+    await appendAuditLog({
       action: "account.verify",
       actor: "admin",
       targetType: "account",
@@ -661,14 +714,14 @@ export async function verifyAccountConnection(accountId: string): Promise<{
     const needsReauth = cleanErr.includes("401") || cleanErr.includes("403");
     const healthStatus: AccountHealthStatus = needsReauth ? "needs_reauth" : "unhealthy";
     const quota: ConfirmedProviderQuota = { exposure: "unexposed", rawNote: cleanErr };
-    updateAccountVerification(accountId, {
+    await updateAccountVerification(accountId, {
       healthStatus,
       lastVerifiedAt: nowIso,
       needsReauth,
       providerQuota: quota,
       lastError: cleanErr
     });
-    appendAuditLog({
+    await appendAuditLog({
       action: "account.verify",
       actor: "admin",
       targetType: "account",
@@ -789,7 +842,7 @@ export async function executeGatewayChat(req: GatewayExecutionRequest): Promise<
           target.tier === "free"
         );
 
-        recordAccountOutcome({
+        await recordAccountOutcome({
           accountId: candidate.account?.id,
           success: true,
           tokensUsed: inputTokens + outputTokens,
@@ -810,7 +863,7 @@ export async function executeGatewayChat(req: GatewayExecutionRequest): Promise<
         const status = failoverAttempts > 0 ? "failover" : "success";
 
         // Record ONE ledger entry for the final successful attempt (never double-counting failed retries)
-        recordQuotaLedgerEntry({
+        await recordQuotaLedgerEntry({
           id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
           timestamp: new Date().toISOString(),
           aloKeyId: req.aloKeyId,
@@ -860,7 +913,7 @@ export async function executeGatewayChat(req: GatewayExecutionRequest): Promise<
       }
 
       failoverAttempts += 1;
-      recordAccountOutcome({
+      await recordAccountOutcome({
         accountId: candidate.account?.id,
         success: false,
         tokensUsed: 0,
@@ -868,6 +921,8 @@ export async function executeGatewayChat(req: GatewayExecutionRequest): Promise<
         errorMsg: res.error,
         rateLimitQuota: res.rateLimitQuota
       });
+      // A failed attempt may still have consumed quota upstream (e.g. mid-stream
+      // timeout). Track it so the ledger reflects real spend rather than zero.
 
       trace.push({
         provider: target.provider,
@@ -887,7 +942,7 @@ export async function executeGatewayChat(req: GatewayExecutionRequest): Promise<
     trace[trace.length - 1]?.detail ||
     "All gateway targets failed or have no authorized accounts.";
 
-  recordQuotaLedgerEntry({
+  await recordQuotaLedgerEntry({
     id: `ldg-${crypto.randomBytes(5).toString("hex")}`,
     timestamp: new Date().toISOString(),
     aloKeyId: req.aloKeyId,

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": false
+  },
+  "include": [
+    "server.ts",
+    "src/core/**/*.ts",
+    "tests/**/*.ts",
+    "*.ts"
+  ]
+}

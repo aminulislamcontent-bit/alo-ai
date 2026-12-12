@@ -199,7 +199,7 @@ export default function UnifiedGatewayHub({
   const [comboAllowPaid, setComboAllowPaid] = useState(true);
   const [comboTargets, setComboTargets] = useState<ComboTarget[]>([]);
   const [draftTargetProvider, setDraftTargetProvider] = useState("google");
-  const [draftTargetModel, setDraftTargetModel] = useState("gemini-4-hydrogen");
+  const [draftTargetModel, setDraftTargetModel] = useState("gemini-2.5-flash");
   const [draftTargetTier, setDraftTargetTier] = useState<"free" | "paid">("free");
 
   // Playground
@@ -1953,7 +1953,7 @@ export default function UnifiedGatewayHub({
                     {(state?.combos || []).map((c) => (
                       <option key={c.id} value={c.id}>{c.id}</option>
                     ))}
-                    <option value="google:gemini-4-hydrogen">google:gemini-4-hydrogen</option>
+                    <option value="google:gemini-2.5-flash">google:gemini-2.5-flash</option>
                     <option value="gemini-openai:gemini-2.5-flash">gemini-openai:gemini-2.5-flash</option>
                   </select>
                 </div>

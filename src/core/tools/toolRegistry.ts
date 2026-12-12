@@ -119,13 +119,13 @@ export async function getToolRegistry(): Promise<Record<string, Tool>> {
             let response;
             try {
               response = await ai.models.generateContent({
-                model: "gemini-4-hydrogen",
+                model: "gemini-2.0-flash",
                 contents: prompt
               });
             } catch (primaryErr: any) {
-              console.warn("[ai_think_tool] Primary gemini-4-hydrogen failed, trying gemini-3.1-flash-lite:", primaryErr?.message || primaryErr);
+              console.warn("[ai_think_tool] Primary gemini-2.0-flash failed, trying gemini-2.0-flash-lite:", primaryErr?.message || primaryErr);
               response = await ai.models.generateContent({
-                model: "gemini-3.1-flash-lite",
+                model: "gemini-2.0-flash-lite",
                 contents: prompt
               });
             }

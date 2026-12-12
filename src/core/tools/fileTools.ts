@@ -1,4 +1,7 @@
 
+import { resolveContainedPath } from "../security/paths";
+
+const ROOT = () => process.cwd();
 
 export const file_read_tool = {
   id: "file_read_tool",
@@ -6,10 +9,9 @@ export const file_read_tool = {
   run: async (input: { path: string }) => {
     if (!input?.path) return { success: false, error: "Path is required" };
     const fs = await import('fs/promises');
-    const path = await import('path');
     try {
-      const fullPath = path.resolve(process.cwd(), input.path);
-      if (!fullPath.startsWith(process.cwd())) {
+      const fullPath = resolveContainedPath(ROOT(), input.path, { mustExist: true });
+      if (!fullPath) {
         return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
       }
       const content = await fs.readFile(fullPath, 'utf-8');
@@ -27,8 +29,8 @@ export const file_write_tool = {
     if (!input?.path) return { success: false, error: "Path is required" };
     const fs = await import('fs/promises');
     const path = await import('path');
-    const fullPath = path.resolve(process.cwd(), input.path);
-    if (!fullPath.startsWith(process.cwd())) {
+    const fullPath = resolveContainedPath(ROOT(), input.path, { mustExist: false });
+    if (!fullPath) {
       return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
     }
     try {
@@ -47,9 +49,8 @@ export const file_delete_tool = {
   run: async (input: { path: string }) => {
     if (!input?.path) return { success: false, error: "Path is required" };
     const fs = await import('fs/promises');
-    const path = await import('path');
-    const fullPath = path.resolve(process.cwd(), input.path);
-    if (!fullPath.startsWith(process.cwd())) {
+    const fullPath = resolveContainedPath(ROOT(), input.path, { mustExist: true });
+    if (!fullPath) {
       return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
     }
     try {
@@ -71,18 +72,16 @@ export const file_query_tool = {
       const path = await import('path');
       
       const ext = path.extname(input.path).toLowerCase();
-      const fullPath = path.resolve(process.cwd(), input.path);
-      if (!fullPath.startsWith(process.cwd())) {
+      const fullPath = resolveContainedPath(ROOT(), input.path, { mustExist: true });
+      if (!fullPath) {
         return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
       }
       const buffer = await fs.readFile(fullPath);
 
       let text = "";
       if (ext === '.pdf') {
-        const pdfParseModule = (await import('pdf-parse')) as any;
-        const pdfParse = pdfParseModule.default || pdfParseModule;
-        const data = await pdfParse(buffer);
-        text = data.text;
+        const { extractPdfText } = await import('../pdf/pdfText');
+        text = await extractPdfText(buffer);
       } else if (ext === '.docx') {
         const { extractRawText } = await import('mammoth');
         const docxData = await extractRawText({ buffer });
@@ -114,22 +113,34 @@ export const file_query_tool = {
   }
 };
 
+/** Per-entry ceiling for extraction, so one archive cannot exhaust memory. */
+const MAX_ZIP_ENTRY_BYTES = 64 * 1024 * 1024;
+
 export const zip_create_tool = {
   id: "zip_create_tool",
   description: "Creates a ZIP archive from a folder.",
   run: async (input: { folderPath: string, outputZip: string }) => {
     if (!input?.folderPath || !input?.outputZip) return { success: false, error: "folderPath and outputZip are required" };
     try {
-      const path = await import('path');
-      const AdmZip = (await import('adm-zip')).default;
-      const folderFullPath = path.resolve(process.cwd(), input.folderPath);
-      const outputFullPath = path.resolve(process.cwd(), input.outputZip);
-      if (!folderFullPath.startsWith(process.cwd()) || !outputFullPath.startsWith(process.cwd())) {
+      // JSZip replaces adm-zip, which carries eight unfixed high-severity
+      // advisories (symlink overwrite, decompression bombs, 4GB allocation).
+      const JSZip = (await import('jszip')).default;
+      const fsp = await import('fs/promises');
+      const folderFullPath = resolveContainedPath(ROOT(), input.folderPath, { mustExist: true });
+      const outputFullPath = resolveContainedPath(ROOT(), input.outputZip, { mustExist: false });
+      if (!folderFullPath || !outputFullPath) {
         return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
       }
-      const zip = new AdmZip();
-      zip.addLocalFolder(folderFullPath);
-      zip.writeZip(outputFullPath);
+      const zip = new JSZip();
+      const entries = await fsp.readdir(folderFullPath, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isFile()) continue;
+        const child = resolveContainedPath(folderFullPath, entry.name, { mustExist: true });
+        if (!child) continue;
+        zip.file(entry.name, await fsp.readFile(child));
+      }
+      const payload = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+      await fsp.writeFile(outputFullPath, payload);
       return { success: true, path: input.outputZip };
     } catch (e: any) {
       return { success: false, error: e.message };
@@ -143,16 +154,33 @@ export const zip_extract_tool = {
   run: async (input: { zipPath: string, outputFolder: string }) => {
     if (!input?.zipPath || !input?.outputFolder) return { success: false, error: "zipPath and outputFolder are required" };
     try {
-      const path = await import('path');
-      const AdmZip = (await import('adm-zip')).default;
-      const zipFullPath = path.resolve(process.cwd(), input.zipPath);
-      const outputFullPath = path.resolve(process.cwd(), input.outputFolder);
-      if (!zipFullPath.startsWith(process.cwd()) || !outputFullPath.startsWith(process.cwd())) {
+      const JSZip = (await import('jszip')).default;
+      const fsp = await import('fs/promises');
+      const zipFullPath = resolveContainedPath(ROOT(), input.zipPath, { mustExist: true });
+      const outputFullPath = resolveContainedPath(ROOT(), input.outputFolder, { mustExist: false });
+      if (!zipFullPath || !outputFullPath) {
         return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
       }
-      const zip = new AdmZip(zipFullPath);
-      zip.extractAllTo(outputFullPath, true);
-      return { success: true, path: input.outputFolder };
+      const zip = await JSZip.loadAsync(await fsp.readFile(zipFullPath));
+      await fsp.mkdir(outputFullPath, { recursive: true });
+      let extracted = 0;
+      for (const [name, entry] of Object.entries(zip.files)) {
+        if (entry.dir) continue;
+        // ZIP entry names are attacker-controlled: resolve each destination
+        // through the containment helper instead of trusting the archive.
+        const target = resolveContainedPath(outputFullPath, name, { mustExist: false });
+        if (!target) {
+          return { success: false, error: `Refused unsafe path in archive: ${name}` };
+        }
+        const data = await entry.async("nodebuffer");
+        if (data.length > MAX_ZIP_ENTRY_BYTES) {
+          return { success: false, error: `Refused oversized entry in archive: ${name}` };
+        }
+        await fsp.mkdir(target.replace(/[\\/][^\\/]+$/, ""), { recursive: true });
+        await fsp.writeFile(target, data);
+        extracted += 1;
+      }
+      return { success: true, path: input.outputFolder, extracted };
     } catch (e: any) {
       return { success: false, error: e.message };
     }
@@ -167,9 +195,8 @@ export const file_patch_tool = {
       return { success: false, error: "Path and patches array are required" };
     }
     const fs = await import('fs/promises');
-    const path = await import('path');
-    const fullPath = path.resolve(process.cwd(), input.path);
-    if (!fullPath.startsWith(process.cwd())) {
+    const fullPath = resolveContainedPath(ROOT(), input.path, { mustExist: true });
+    if (!fullPath) {
       return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
     }
     try {
@@ -203,15 +230,20 @@ export const zip_analyze_tool = {
   run: async (input: { zipPath: string }) => {
     if (!input?.zipPath) return { success: false, error: "zipPath is required" };
     try {
-      const path = await import('path');
-      const AdmZip = (await import('adm-zip')).default;
-      const zipFullPath = path.resolve(process.cwd(), input.zipPath);
-      if (!zipFullPath.startsWith(process.cwd())) {
+      const JSZip = (await import('jszip')).default;
+      const fsp = await import('fs/promises');
+      const zipFullPath = resolveContainedPath(ROOT(), input.zipPath, { mustExist: true });
+      if (!zipFullPath) {
         return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
       }
-      const zip = new AdmZip(zipFullPath);
-      const zipEntries = zip.getEntries();
-      const files = zipEntries.map(e => ({ name: e.entryName, size: e.header.size, isDirectory: e.isDirectory }));
+      // Only read the central directory: decompressing untrusted entries here
+      // would hand a decompression bomb straight to the server.
+      const zip = await JSZip.loadAsync(await fsp.readFile(zipFullPath), { checkCRC32: false });
+      const files = Object.entries(zip.files).map(([name, e]) => ({
+        name,
+        size: (e as any)._data?.uncompressedSize ?? null,
+        isDirectory: e.dir
+      }));
       return { success: true, path: input.zipPath, files };
     } catch (e: any) {
       return { success: false, error: e.message };
@@ -225,8 +257,8 @@ export const project_scan_tool = {
   run: async (input: { path?: string }) => {
     const fs = await import('fs/promises');
     const path = await import('path');
-    const targetPath = path.resolve(process.cwd(), input.path || ".");
-    if (!targetPath.startsWith(process.cwd())) {
+    const targetPath = resolveContainedPath(ROOT(), input.path || ".", { mustExist: true });
+    if (!targetPath) {
       return { success: false, error: "Access denied: Cannot access files outside the workspace directory." };
     }
     const files: string[] = [];
@@ -272,8 +304,8 @@ export const file_generator_tool = {
     const results = [];
     for (const file of input.files) {
       try {
-        const fullPath = path.resolve(process.cwd(), file.path);
-        if (!fullPath.startsWith(process.cwd())) {
+        const fullPath = resolveContainedPath(ROOT(), file.path, { mustExist: false });
+        if (!fullPath) {
           results.push({ path: file.path, success: false, error: "Access denied: Cannot access files outside the workspace directory." });
           continue;
         }

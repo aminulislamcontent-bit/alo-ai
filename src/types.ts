@@ -449,6 +449,8 @@ export interface AloApiKey {
   rpmLimit: number;
   dailyTokenQuota: number;
   usedTokensToday: number;
+  /** UTC day ("YYYY-MM-DD") the usedTokensToday counter belongs to; stale values reset. */
+  usageDayKey?: string;
   budgetLimitUsd?: number;
   spentUsd?: number;
   requestsCount: number;
@@ -500,6 +502,8 @@ export interface ProviderAccount {
   rpmLimit: number;
   dailyTokenQuota: number;
   usedTokensToday: number;
+  /** UTC day ("YYYY-MM-DD") the usedTokensToday counter belongs to; stale values reset. */
+  usageDayKey?: string;
   requestsToday: number;
   successCount: number;
   errorCount: number;

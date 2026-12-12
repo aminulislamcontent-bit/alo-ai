@@ -8,7 +8,6 @@ import {
   AdminAuditLogEntry,
   AloApiKey,
   AloKeyScope,
-  CompressionMode,
   ConfirmedProviderQuota,
   GatewayStateSnapshot,
   ProviderAccount,
@@ -43,46 +42,70 @@ interface GatewayStoreFile {
   videoJobs: VideoJobRecord[];
 }
 
-const TMP_DIR = path.join(process.cwd(), "tmp");
-const STORE_PATH = path.join(TMP_DIR, "alo_gateway_store.json");
-const MASTER_KEY_PATH = path.join(TMP_DIR, ".alo_gateway_master.key");
+const STORE_PATH = (): string => path.join(getGatewayDataDir(), "alo_gateway_store.json");
+const MASTER_KEY_PATH = (): string => path.join(getGatewayDataDir(), ".alo_gateway_master.key");
 
 const roundRobinCursor = new Map<string, number>();
 
+/** Memoized master key: decided once per process so it cannot change mid-run. */
+let encryptionKeyCache: Buffer | null = null;
+
+/**
+ * Resolves the gateway data directory.
+ * `ALO_GATEWAY_DATA_DIR` lets deployments place the encrypted store and master
+ * key outside the repo (recommended), and lets tests run fully isolated.
+ */
+export function getGatewayDataDir(): string {
+  const configured = process.env.ALO_GATEWAY_DATA_DIR?.trim();
+  return configured ? path.resolve(configured) : path.join(process.cwd(), "tmp");
+}
+
 function ensureTmpDir() {
-  if (!fs.existsSync(TMP_DIR)) {
-    fs.mkdirSync(TMP_DIR, { recursive: true });
+  const dir = getGatewayDataDir();
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   }
 }
 
-export function redactSecretsInText(input: string): string {
-  if (!input) return "";
-  return input
-    .replace(/Bearer\s+[A-Za-z0-9._\-]{8,}/gi, "Bearer [REDACTED]")
-    .replace(/\b(alo-live-[A-Za-z0-9]{6,}|sk-or-[A-Za-z0-9\-_]{6,}|sk-[A-Za-z0-9\-_]{10,}|gsk_[A-Za-z0-9]{8,}|AIza[A-Za-z0-9\-_]{10,}|nvapi-[A-Za-z0-9\-_]{8,}|hf_[A-Za-z0-9]{8,})\b/g, "[REDACTED_KEY]");
-}
+export { redactSecretsInText } from "../security/redact";
+import { redactSecretsInText } from "../security/redact";
 
 function getMasterKeyBuffer(): Buffer {
   ensureTmpDir();
   const envSecret = process.env.ALO_GATEWAY_SECRET;
+  const keyFileExists = fs.existsSync(MASTER_KEY_PATH());
   if (envSecret && envSecret.trim().length >= 16) {
-    return crypto.createHash("sha256").update(envSecret.trim()).digest();
+    const derived = crypto.createHash("sha256").update(envSecret.trim()).digest();
+    if (keyFileExists && !encryptionKeyCache) {
+      // Migration safety: the store previously used the key FILE. If
+      // ALO_GATEWAY_SECRET is introduced later, switching keys would make every
+      // stored provider credential undecryptable. Prefer the existing key file
+      // so the running deployment keeps working, and warn loudly so an operator
+      // performs a deliberate re-encryption instead of a silent outage.
+      console.warn(
+        "[gatewayStore] ALO_GATEWAY_SECRET is set but a master key file already exists. " +
+          "Continuing to use the file key to keep stored credentials readable. " +
+          "To migrate, rotate credentials explicitly (see docs/OPERATIONS.md)."
+      );
+    } else {
+      return (encryptionKeyCache = derived);
+    }
   }
-  if (fs.existsSync(MASTER_KEY_PATH)) {
+  if (keyFileExists) {
     try {
-      const hex = fs.readFileSync(MASTER_KEY_PATH, "utf-8").trim();
+      const hex = fs.readFileSync(MASTER_KEY_PATH(), "utf-8").trim();
       if (hex.length === 64) {
-        return Buffer.from(hex, "hex");
+        return (encryptionKeyCache = Buffer.from(hex, "hex"));
       }
     } catch {}
   }
   const fresh = crypto.randomBytes(32);
   try {
-    fs.writeFileSync(MASTER_KEY_PATH, fresh.toString("hex"), { mode: 0o600 });
+    fs.writeFileSync(MASTER_KEY_PATH(), fresh.toString("hex"), { mode: 0o600 });
   } catch (err) {
     console.warn("[gatewayStore] Could not write master key file:", err);
   }
-  return fresh;
+  return (encryptionKeyCache = fresh);
 }
 
 export function encryptSecret(plaintext: string): string {
@@ -130,7 +153,8 @@ function getDefaultCombos(): SmartCombo[] {
     {
       id: "alo-auto",
       name: "ALO Auto Intelligent Router",
-      description: "Primary stable alias routing general workloads across authorized free & commercial providers with automatic health-aware failover.",
+      description:
+        "Primary stable alias routing general workloads across authorized free & commercial providers with automatic health-aware failover.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "rtk",
@@ -142,8 +166,8 @@ function getDefaultCombos(): SmartCombo[] {
       requestsCount: 0,
       createdAt: now,
       targets: [
-        { provider: "google", model: "gemini-3.5-flash-lite", tier: "free" },
-        { provider: "google", model: "gemini-4-hydrogen", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash-lite", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash", tier: "free" },
         { provider: "groq", model: "llama-3.3-70b-versatile", tier: "free" },
         { provider: "openrouter", model: "openrouter/free", tier: "free" },
         { provider: "openai", model: "gpt-4o-mini", tier: "paid" }
@@ -152,7 +176,8 @@ function getDefaultCombos(): SmartCombo[] {
     {
       id: "alo-free",
       name: "ALO Free-Only Cascade",
-      description: "Strict $0-cost alias that never triggers paid providers; cascades across authorized free tiers.",
+      description:
+        "Strict $0-cost alias that never triggers paid providers; cascades across authorized free tiers.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "stacked",
@@ -166,7 +191,7 @@ function getDefaultCombos(): SmartCombo[] {
       targets: [
         { provider: "groq", model: "llama-3.3-70b-versatile", tier: "free" },
         { provider: "openrouter", model: "openrouter/free", tier: "free" },
-        { provider: "google", model: "gemini-3.1-flash-lite", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash-lite", tier: "free" },
         { provider: "nvidia", model: "meta/llama-3.1-405b-instruct", tier: "free" }
       ]
     },
@@ -187,14 +212,15 @@ function getDefaultCombos(): SmartCombo[] {
       targets: [
         { provider: "openrouter", model: "qwen/qwen-2.5-coder-32b-instruct:free", tier: "free" },
         { provider: "groq", model: "llama-3.3-70b-versatile", tier: "free" },
-        { provider: "google", model: "gemini-4-hydrogen", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash", tier: "free" },
         { provider: "anthropic", model: "claude-3-7-sonnet-20250219", tier: "paid" }
       ]
     },
     {
       id: "alo-reasoning",
       name: "ALO Deep Reasoning Alias",
-      description: "Routes analytical, math, and architecture workloads to DeepSeek R1, Gemini Neon, or Claude Sonnet.",
+      description:
+        "Routes analytical, math, and architecture workloads to DeepSeek R1, Gemini Neon, or Claude Sonnet.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "off",
@@ -208,7 +234,7 @@ function getDefaultCombos(): SmartCombo[] {
       targets: [
         { provider: "openrouter", model: "deepseek/deepseek-r1:free", tier: "free" },
         { provider: "nvidia", model: "deepseek-ai/deepseek-r1", tier: "free" },
-        { provider: "google", model: "gemini-4-neon", tier: "paid" },
+        { provider: "google", model: "gemini-2.5-pro", tier: "paid" },
         { provider: "deepseek", model: "deepseek-reasoner", tier: "paid" }
       ]
     },
@@ -228,7 +254,7 @@ function getDefaultCombos(): SmartCombo[] {
       createdAt: now,
       targets: [
         { provider: "groq", model: "llama-3.1-8b-instant", tier: "free" },
-        { provider: "google", model: "gemini-3.1-flash-lite", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash-lite", tier: "free" },
         { provider: "cerebras", model: "llama-3.3-70b", tier: "free" }
       ]
     },
@@ -247,14 +273,15 @@ function getDefaultCombos(): SmartCombo[] {
       requestsCount: 0,
       createdAt: now,
       targets: [
-        { provider: "google", model: "gemini-3.1-flash-image-preview", tier: "free" },
+        { provider: "google", model: "imagen-3.0-generate-002", tier: "free" },
         { provider: "openai", model: "gpt-image-1", tier: "paid" }
       ]
     },
     {
       id: "alo-video",
       name: "ALO Video Generation Alias",
-      description: "Routes /v1/videos/generations async jobs to authorized Gemini Veo or compatible video provider.",
+      description:
+        "Routes /v1/videos/generations async jobs to authorized Gemini Veo or compatible video provider.",
       serviceKind: "video",
       strategy: "priority_failover",
       compression: "off",
@@ -265,14 +292,13 @@ function getDefaultCombos(): SmartCombo[] {
       isActive: true,
       requestsCount: 0,
       createdAt: now,
-      targets: [
-        { provider: "google", model: "veo-2.0-generate-001", tier: "paid" }
-      ]
+      targets: [{ provider: "google", model: "veo-2.0-generate-001", tier: "paid" }]
     },
     {
       id: "alo-audio",
       name: "ALO Audio TTS / STT Alias",
-      description: "Routes /v1/audio/speech and /v1/audio/transcriptions across OpenAI, Groq Whisper, and ElevenLabs.",
+      description:
+        "Routes /v1/audio/speech and /v1/audio/transcriptions across OpenAI, Groq Whisper, and ElevenLabs.",
       serviceKind: "tts",
       strategy: "priority_failover",
       compression: "off",
@@ -292,7 +318,8 @@ function getDefaultCombos(): SmartCombo[] {
     {
       id: "alo-local",
       name: "ALO Local GPU / Self-Hosted Alias",
-      description: "Routes strictly to self-hosted Ollama, vLLM, or LM Studio endpoints with zero external cloud calls.",
+      description:
+        "Routes strictly to self-hosted Ollama, vLLM, or LM Studio endpoints with zero external cloud calls.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "off",
@@ -314,7 +341,8 @@ function getDefaultCombos(): SmartCombo[] {
     {
       id: "alo/coding-free-cascade",
       name: "Coding Free Cascade",
-      description: "4-tier free coding pipeline across OpenRouter Free, Groq Llama 3.3, Qwen Coder & optional DeepSeek/Claude fallback.",
+      description:
+        "4-tier free coding pipeline across OpenRouter Free, Groq Llama 3.3, Qwen Coder & optional DeepSeek/Claude fallback.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "rtk",
@@ -328,14 +356,15 @@ function getDefaultCombos(): SmartCombo[] {
         { provider: "groq", model: "llama-3.3-70b-versatile", tier: "free" },
         { provider: "openrouter", model: "qwen/qwen-2.5-coder-32b-instruct:free", tier: "free" },
         { provider: "openrouter", model: "openrouter/free", tier: "free" },
-        { provider: "google", model: "gemini-4-hydrogen", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash", tier: "free" },
         { provider: "deepseek", model: "deepseek-chat", tier: "paid" }
       ]
     },
     {
       id: "alo/reasoning-pro",
       name: "Deep Reasoning & Math",
-      description: "Routes reasoning prompts through DeepSeek R1 Free, NVIDIA NIM, Gemini Neon & Claude Sonnet.",
+      description:
+        "Routes reasoning prompts through DeepSeek R1 Free, NVIDIA NIM, Gemini Neon & Claude Sonnet.",
       serviceKind: "chat",
       strategy: "priority_failover",
       compression: "off",
@@ -348,14 +377,15 @@ function getDefaultCombos(): SmartCombo[] {
       targets: [
         { provider: "openrouter", model: "deepseek/deepseek-r1:free", tier: "free" },
         { provider: "nvidia", model: "deepseek-ai/deepseek-r1", tier: "free" },
-        { provider: "google", model: "gemini-4-neon", tier: "paid" },
+        { provider: "google", model: "gemini-2.5-pro", tier: "paid" },
         { provider: "anthropic", model: "claude-3-7-sonnet-20250219", tier: "paid" }
       ]
     },
     {
       id: "alo/ultra-fast",
       name: "Ultra-Fast Caveman Router",
-      description: "Low-latency Caveman-compressed routing for CLI agents, summaries, and high-frequency automations.",
+      description:
+        "Low-latency Caveman-compressed routing for CLI agents, summaries, and high-frequency automations.",
       serviceKind: "chat",
       strategy: "round_robin",
       compression: "stacked",
@@ -367,7 +397,7 @@ function getDefaultCombos(): SmartCombo[] {
       createdAt: now,
       targets: [
         { provider: "groq", model: "llama-3.1-8b-instant", tier: "free" },
-        { provider: "google", model: "gemini-3.1-flash-lite", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash-lite", tier: "free" },
         { provider: "openrouter", model: "meta-llama/llama-3.3-70b-instruct:free", tier: "free" }
       ]
     },
@@ -385,7 +415,7 @@ function getDefaultCombos(): SmartCombo[] {
       requestsCount: 0,
       createdAt: now,
       targets: [
-        { provider: "google", model: "gemini-4-hydrogen", tier: "free" },
+        { provider: "google", model: "gemini-2.0-flash", tier: "free" },
         { provider: "openai", model: "gpt-4o-mini", tier: "paid" },
         { provider: "anthropic", model: "claude-3-5-sonnet-20241022", tier: "paid" }
       ]
@@ -423,11 +453,7 @@ function getDefaultState(): GatewayStoreFile {
       publicBaseUrl: process.env.APP_URL || CANONICAL_ALO_BASE_URL.replace(/\/v1$/, ""),
       tunnelProvider: "local",
       mitmBridgeEnabled: false,
-      mitmInterceptDomains: [
-        "api.openai.com",
-        "api.anthropic.com",
-        "generativelanguage.googleapis.com"
-      ],
+      mitmInterceptDomains: ["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com"],
       cloudSyncEnabled: false,
       defaultRotationStrategy: "round_robin",
       defaultCompression: "rtk",
@@ -440,14 +466,16 @@ function getDefaultState(): GatewayStoreFile {
 }
 
 export function loadGatewayStore(): GatewayStoreFile {
+  if (activeTx) return activeTx.store;
   ensureTmpDir();
-  if (!fs.existsSync(STORE_PATH)) {
+  const storePath = STORE_PATH();
+  if (!fs.existsSync(storePath)) {
     const initial = getDefaultState();
     saveGatewayStore(initial);
     return initial;
   }
   try {
-    const parsed = JSON.parse(fs.readFileSync(STORE_PATH, "utf-8"));
+    const parsed = JSON.parse(fs.readFileSync(storePath, "utf-8"));
     const defaults = getDefaultState();
     const existingCombos: SmartCombo[] =
       Array.isArray(parsed.combos) && parsed.combos.length > 0 ? parsed.combos : [];
@@ -477,27 +505,95 @@ export function loadGatewayStore(): GatewayStoreFile {
   }
 }
 
-export function saveGatewayStore(data: GatewayStoreFile) {
-  ensureTmpDir();
-  const tmpFile = `${STORE_PATH}.${process.pid}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), { encoding: "utf-8", mode: 0o600 });
-  fs.renameSync(tmpFile, STORE_PATH);
+interface ActiveTransaction {
+  store: GatewayStoreFile;
+  dirty: boolean;
 }
 
-export function appendAuditLog(entry: Omit<AdminAuditLogEntry, "id" | "timestamp">) {
-  const store = loadGatewayStore();
-  const fullEntry: AdminAuditLogEntry = {
-    id: `aud-${crypto.randomBytes(5).toString("hex")}`,
-    timestamp: new Date().toISOString(),
-    ...entry,
-    summary: redactSecretsInText(entry.summary)
-  };
-  store.auditLogs.unshift(fullEntry);
-  if (store.auditLogs.length > 500) {
-    store.auditLogs = store.auditLogs.slice(0, 500);
+let activeTx: ActiveTransaction | null = null;
+let writeChain: Promise<unknown> = Promise.resolve();
+
+/**
+ * Crash-safe single write (tmp file + rename, 0600).
+ * Inside a transaction this merely flags the transaction dirty; the single real
+ * write happens when the outermost transaction commits.
+ */
+export function saveGatewayStore(data: GatewayStoreFile) {
+  if (activeTx) {
+    activeTx.store = data;
+    activeTx.dirty = true;
+    return;
   }
-  saveGatewayStore(store);
-  return fullEntry;
+  ensureTmpDir();
+  const target = STORE_PATH();
+  const tmpFile = `${target}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), { encoding: "utf-8", mode: 0o600 });
+  fs.renameSync(tmpFile, target);
+}
+
+/**
+ * Serialized read-modify-write transaction.
+ *
+ * Direct `load() -> mutate -> save()` sequencing loses updates when two requests
+ * interleave (request B re-reads the pre-A snapshot and overwrites A's ledger
+ * row / counter increment). All mutators run through here, which:
+ *   1. queues transactions so only one runs at a time,
+ *   2. makes loadGatewayStore() inside the transaction return the live object,
+ *   3. persists exactly once at commit, and
+ *   4. discards in-memory changes if the mutator throws.
+ * Nested calls join the outer transaction instead of queuing behind it.
+ */
+export function mutateGatewayStore<T>(mutator: (store: GatewayStoreFile) => T | Promise<T>): Promise<T> {
+  if (activeTx) {
+    return Promise.resolve(mutator(activeTx.store)).then((result) => {
+      // Nested mutators share the outer store object; they still have to flag it.
+      activeTx!.dirty = true;
+      return result;
+    });
+  }
+  const run = writeChain.then(async () => {
+    const tx: ActiveTransaction = { store: loadGatewayStore(), dirty: false };
+    activeTx = tx;
+    try {
+      const result = await mutator(tx.store);
+      // Mutators mutate the store object in place; the call itself is the intent
+      // to persist, whether or not they also called saveGatewayStore().
+      tx.dirty = true;
+      if (tx.dirty) {
+        ensureTmpDir();
+        const target = STORE_PATH();
+        const tmpFile = `${target}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+        fs.writeFileSync(tmpFile, JSON.stringify(tx.store, null, 2), {
+          encoding: "utf-8",
+          mode: 0o600
+        });
+        fs.renameSync(tmpFile, target);
+      }
+      return result;
+    } finally {
+      activeTx = null;
+    }
+  });
+  writeChain = run.catch(() => undefined);
+  return run;
+}
+
+export async function appendAuditLog(
+  entry: Omit<AdminAuditLogEntry, "id" | "timestamp">
+): Promise<AdminAuditLogEntry> {
+  return mutateGatewayStore(async (store) => {
+    const fullEntry: AdminAuditLogEntry = {
+      id: `aud-${crypto.randomBytes(5).toString("hex")}`,
+      timestamp: new Date().toISOString(),
+      ...entry,
+      summary: redactSecretsInText(entry.summary)
+    };
+    store.auditLogs.unshift(fullEntry);
+    if (store.auditLogs.length > 500) {
+      store.auditLogs = store.auditLogs.slice(0, 500);
+    }
+    return fullEntry;
+  });
 }
 
 export function computeQuotaSummary(ledger: QuotaLedgerEntry[]): QuotaSummary {
@@ -567,10 +663,20 @@ export function getPublicGatewaySnapshot(): GatewayStateSnapshot {
   const serviceKinds: GatewayStateSnapshot["serviceKinds"] = [
     { kind: "chat", endpoint: "/v1/chat/completions", label: "Unified Chat & Reasoning", status: "online" },
     { kind: "vision", endpoint: "/v1/messages", label: "Anthropic Claude Translator", status: "translator" },
-    { kind: "video", endpoint: "/v1/videos/generations", label: "Async Video Generation Jobs", status: "online" },
+    {
+      kind: "video",
+      endpoint: "/v1/videos/generations",
+      label: "Async Video Generation Jobs",
+      status: "online"
+    },
     { kind: "image", endpoint: "/v1/images/generations", label: "Image Synthesis Gateway", status: "online" },
     { kind: "tts", endpoint: "/v1/audio/speech", label: "Neural Speech TTS", status: "online" },
-    { kind: "stt", endpoint: "/v1/audio/transcriptions", label: "Speech-to-Text STT Bridge", status: "online" },
+    {
+      kind: "stt",
+      endpoint: "/v1/audio/transcriptions",
+      label: "Speech-to-Text STT Bridge",
+      status: "online"
+    },
     { kind: "embeddings", endpoint: "/v1/embeddings", label: "Vector Embeddings API", status: "online" },
     { kind: "web_search", endpoint: "/v1/tools/web-search", label: "RAG Web Search Tool", status: "online" },
     { kind: "web_fetch", endpoint: "/v1/tools/web-fetch", label: "Clean Page Scraper Tool", status: "online" }
@@ -592,6 +698,45 @@ export function getPublicGatewaySnapshot(): GatewayStateSnapshot {
   };
 }
 
+/** "admin" is a superset of every capability scope. */
+export function hasAloScope(key: { scopes?: string[] }, required: string): boolean {
+  const scopes = Array.isArray(key.scopes) ? key.scopes : [];
+  if (required === "admin") return scopes.includes("admin");
+  return scopes.includes("admin") || scopes.includes(required);
+}
+
+/** UTC calendar day key, e.g. "2026-12-09". */
+export function currentUtcDayKey(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * Lazily rolls a "used tokens today" counter over at the UTC day boundary.
+ * Without this, a key or account that exhausts its daily quota is bricked
+ * permanently instead of for one day. Applied on read (verify/candidate
+ * selection) and before incrementing, so counters are always current even for
+ * a process that sits idle across midnight.
+ */
+export function rollDailyUsageWindow<T extends { usedTokensToday: number; usageDayKey?: string }>(
+  record: T,
+  now = new Date()
+): T {
+  const today = currentUtcDayKey(now);
+  if (record.usageDayKey === today) return record;
+  // Graceful upgrade path: an existing store written before day-tracking exists
+  // has no usageDayKey. Treating that as "stale" would zero live counters or, if
+  // it had been recorded as today, wrongly exhaust quotas on first read. Adopt the
+  // current day without discarding the counter, so behaviour is unchanged for the
+  // day the migration lands.
+  if (!record.usageDayKey) {
+    record.usageDayKey = today;
+    return record;
+  }
+  record.usedTokensToday = 0;
+  record.usageDayKey = today;
+  return record;
+}
+
 export function createAloApiKey(input: {
   name: string;
   appLabel?: string;
@@ -601,51 +746,58 @@ export function createAloApiKey(input: {
   rpmLimit?: number;
   dailyTokenQuota?: number;
   budgetLimitUsd?: number;
-}): { key: AloApiKey; plaintextKey: string } {
-  const store = loadGatewayStore();
-  const randomPart = crypto.randomBytes(20).toString("hex");
-  const plaintextKey = `alo-live-${randomPart}`;
-  const cleanAllowed = Array.isArray(input.allowedModels)
-    ? input.allowedModels.map((m) => String(m).trim()).filter(Boolean)
-    : undefined;
+}): Promise<{ key: AloApiKey; plaintextKey: string }> {
+  return mutateGatewayStore(async (store) => {
+    const randomPart = crypto.randomBytes(20).toString("hex");
+    const plaintextKey = `alo-live-${randomPart}`;
+    const cleanAllowed = Array.isArray(input.allowedModels)
+      ? input.allowedModels.map((m) => String(m).trim()).filter(Boolean)
+      : undefined;
 
-  const record: StoredKeyRecord = {
-    id: `key-${crypto.randomBytes(6).toString("hex")}`,
-    name: input.name.trim() || "ALO App Key",
-    appLabel: input.appLabel?.trim() || "General App",
-    projectScope: input.projectScope?.trim() || "default",
-    keyPreview: `alo-live-...${plaintextKey.slice(-4)}`,
-    keyHash: hashAloKey(plaintextKey),
-    scopes: input.scopes?.length
-      ? input.scopes
-      : ["chat", "combos", "image", "video", "audio", "embeddings", "tools"],
-    allowedModels: cleanAllowed && cleanAllowed.length > 0 ? cleanAllowed : undefined,
-    rpmLimit: Math.max(1, Number(input.rpmLimit) || 120),
-    dailyTokenQuota: Math.max(1000, Number(input.dailyTokenQuota) || 2000000),
-    usedTokensToday: 0,
-    budgetLimitUsd:
-      input.budgetLimitUsd !== undefined && Number(input.budgetLimitUsd) > 0
-        ? Number(input.budgetLimitUsd)
-        : undefined,
-    spentUsd: 0,
-    requestsCount: 0,
-    isActive: true,
-    createdAt: new Date().toISOString()
-  };
-  store.keys.unshift(record);
-  saveGatewayStore(store);
+    const record: StoredKeyRecord = {
+      id: `key-${crypto.randomBytes(6).toString("hex")}`,
+      name: input.name.trim() || "ALO App Key",
+      appLabel: input.appLabel?.trim() || "General App",
+      projectScope: input.projectScope?.trim() || "default",
+      keyPreview: `alo-live-...${plaintextKey.slice(-4)}`,
+      keyHash: hashAloKey(plaintextKey),
+      scopes: input.scopes?.length
+        ? input.scopes
+        : ["chat", "combos", "image", "video", "audio", "embeddings", "tools"],
+      allowedModels: cleanAllowed && cleanAllowed.length > 0 ? cleanAllowed : undefined,
+      rpmLimit: Math.max(1, Number(input.rpmLimit) || 120),
+      // Operator-set quotas are honoured exactly; only an absent/invalid value
+      // falls back to the default. The previous Math.max(1000, ...) silently
+      // raised any smaller quota the operator configured.
+      dailyTokenQuota:
+        Number.isFinite(Number(input.dailyTokenQuota)) && Number(input.dailyTokenQuota) > 0
+          ? Math.floor(Number(input.dailyTokenQuota))
+          : 2000000,
+      usedTokensToday: 0,
+      usageDayKey: currentUtcDayKey(),
+      budgetLimitUsd:
+        input.budgetLimitUsd !== undefined && Number(input.budgetLimitUsd) > 0
+          ? Number(input.budgetLimitUsd)
+          : undefined,
+      spentUsd: 0,
+      requestsCount: 0,
+      isActive: true,
+      createdAt: new Date().toISOString()
+    };
+    store.keys.unshift(record);
 
-  appendAuditLog({
-    action: "key.create",
-    actor: "admin",
-    targetType: "key",
-    targetId: record.id,
-    summary: `Issued ALO key "${record.name}" (${record.keyPreview}) for project "${record.projectScope}" with scopes [${record.scopes.join(", ")}]`,
-    status: "ok"
+    await appendAuditLog({
+      action: "key.create",
+      actor: "admin",
+      targetType: "key",
+      targetId: record.id,
+      summary: `Issued ALO key "${record.name}" (${record.keyPreview}) for project "${record.projectScope}" with scopes [${record.scopes.join(", ")}]`,
+      status: "ok"
+    });
+
+    const { keyHash: _h, ...publicKey } = record;
+    return { key: publicKey, plaintextKey };
   });
-
-  const { keyHash: _h, ...publicKey } = record;
-  return { key: publicKey, plaintextKey };
 }
 
 export function verifyAloApiKey(
@@ -663,22 +815,47 @@ export function verifyAloApiKey(
   const hashed = hashAloKey(rawKey);
   const store = loadGatewayStore();
   const found = store.keys.find((k) => k.keyHash === hashed);
+  if (found) {
+    // Roll the UTC daily window on read and persist it when a roll happened, so
+    // an idle process does not serve yesterday's exhausted counter at midnight.
+    const before = found.usageDayKey;
+    rollDailyUsageWindow(found);
+    if (before && found.usageDayKey !== before) {
+      mutateGatewayStore((s2) => {
+        const target = s2.keys.find((k) => k.id === found.id);
+        if (target) rollDailyUsageWindow(target);
+      }).catch(() => undefined);
+    }
+  }
   if (!found) {
     return { valid: false, statusCode: 401, error: "Invalid ALO API Key." };
   }
   if (found.revokedAt) {
-    return { valid: false, statusCode: 401, error: `ALO API Key "${found.name}" was revoked at ${found.revokedAt}.` };
+    return {
+      valid: false,
+      statusCode: 401,
+      error: `ALO API Key "${found.name}" was revoked at ${found.revokedAt}.`
+    };
   }
   if (!found.isActive) {
     return { valid: false, statusCode: 403, error: `ALO API Key "${found.name}" is disabled.` };
   }
+  rollDailyUsageWindow(found);
   if (found.usedTokensToday >= found.dailyTokenQuota) {
     return { valid: false, statusCode: 429, error: `Daily token quota reached for ALO key "${found.name}".` };
   }
-  if (found.budgetLimitUsd !== undefined && found.budgetLimitUsd > 0 && (found.spentUsd || 0) >= found.budgetLimitUsd) {
-    return { valid: false, statusCode: 403, error: `USD budget limit ($${found.budgetLimitUsd}) exceeded for ALO key "${found.name}".` };
+  if (
+    found.budgetLimitUsd !== undefined &&
+    found.budgetLimitUsd > 0 &&
+    (found.spentUsd || 0) >= found.budgetLimitUsd
+  ) {
+    return {
+      valid: false,
+      statusCode: 403,
+      error: `USD budget limit ($${found.budgetLimitUsd}) exceeded for ALO key "${found.name}".`
+    };
   }
-  if (requiredScope && !found.scopes.includes("admin") && !found.scopes.includes(requiredScope)) {
+  if (requiredScope && !hasAloScope(found, requiredScope)) {
     return {
       valid: false,
       statusCode: 403,
@@ -689,7 +866,7 @@ export function verifyAloApiKey(
     requestedModel &&
     found.allowedModels &&
     found.allowedModels.length > 0 &&
-    !found.scopes.includes("admin") &&
+    !hasAloScope(found, "admin") &&
     !found.allowedModels.includes(requestedModel)
   ) {
     return {
@@ -702,66 +879,66 @@ export function verifyAloApiKey(
   return { valid: true, key: pub };
 }
 
-export function toggleAloApiKey(id: string): boolean {
-  const store = loadGatewayStore();
-  const idx = store.keys.findIndex((k) => k.id === id);
-  if (idx < 0) return false;
-  if (store.keys[idx].revokedAt) return false;
-  store.keys[idx].isActive = !store.keys[idx].isActive;
-  const stateLabel = store.keys[idx].isActive ? "enabled" : "disabled";
-  const keyPreview = store.keys[idx].keyPreview;
-  saveGatewayStore(store);
+export async function toggleAloApiKey(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.keys.findIndex((k) => k.id === id);
+    if (idx < 0) return false;
+    if (store.keys[idx].revokedAt) return false;
+    store.keys[idx].isActive = !store.keys[idx].isActive;
+    const stateLabel = store.keys[idx].isActive ? "enabled" : "disabled";
+    const keyPreview = store.keys[idx].keyPreview;
 
-  appendAuditLog({
-    action: `key.${stateLabel}`,
-    actor: "admin",
-    targetType: "key",
-    targetId: id,
-    summary: `ALO key ${keyPreview} ${stateLabel}.`,
-    status: "ok"
+    await appendAuditLog({
+      action: `key.${stateLabel}`,
+      actor: "admin",
+      targetType: "key",
+      targetId: id,
+      summary: `ALO key ${keyPreview} ${stateLabel}.`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
-export function revokeAloApiKey(id: string): boolean {
-  const store = loadGatewayStore();
-  const idx = store.keys.findIndex((k) => k.id === id);
-  if (idx < 0) return false;
-  store.keys[idx].isActive = false;
-  store.keys[idx].revokedAt = new Date().toISOString();
-  const preview = store.keys[idx].keyPreview;
-  saveGatewayStore(store);
+export async function revokeAloApiKey(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.keys.findIndex((k) => k.id === id);
+    if (idx < 0) return false;
+    store.keys[idx].isActive = false;
+    store.keys[idx].revokedAt = new Date().toISOString();
+    const preview = store.keys[idx].keyPreview;
 
-  appendAuditLog({
-    action: "key.revoke",
-    actor: "admin",
-    targetType: "key",
-    targetId: id,
-    summary: `Revoked ALO key ${preview}. All further API requests using this key will fail with 401.`,
-    status: "ok"
+    await appendAuditLog({
+      action: "key.revoke",
+      actor: "admin",
+      targetType: "key",
+      targetId: id,
+      summary: `Revoked ALO key ${preview}. All further API requests using this key will fail with 401.`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
-export function deleteAloApiKey(id: string): boolean {
-  const store = loadGatewayStore();
-  const target = store.keys.find((k) => k.id === id);
-  if (!target) return false;
-  store.keys = store.keys.filter((k) => k.id !== id);
-  saveGatewayStore(store);
+export async function deleteAloApiKey(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const target = store.keys.find((k) => k.id === id);
+    if (!target) return false;
+    store.keys = store.keys.filter((k) => k.id !== id);
 
-  appendAuditLog({
-    action: "key.delete",
-    actor: "admin",
-    targetType: "key",
-    targetId: id,
-    summary: `Deleted ALO key "${target.name}" (${target.keyPreview}).`,
-    status: "ok"
+    await appendAuditLog({
+      action: "key.delete",
+      actor: "admin",
+      targetType: "key",
+      targetId: id,
+      summary: `Deleted ALO key "${target.name}" (${target.keyPreview}).`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
-export function upsertProviderAccount(input: {
+export async function upsertProviderAccount(input: {
   id?: string;
   provider: string;
   label: string;
@@ -776,93 +953,96 @@ export function upsertProviderAccount(input: {
   expiresAt?: string;
   disabledReason?: string;
   isActive?: boolean;
-}): ProviderAccount {
-  const store = loadGatewayStore();
-  const now = new Date().toISOString();
-  const existingIdx = input.id ? store.accounts.findIndex((a) => a.id === input.id) : -1;
+}): Promise<ProviderAccount> {
+  return mutateGatewayStore(async (store) => {
+    const now = new Date().toISOString();
+    const existingIdx = input.id ? store.accounts.findIndex((a) => a.id === input.id) : -1;
 
-  if (existingIdx >= 0) {
-    const existing = store.accounts[existingIdx];
-    const hasNewSecret = Boolean(input.secretKey && input.secretKey.trim());
-    const nextSecret = hasNewSecret ? encryptSecret(input.secretKey!.trim()) : existing.encryptedSecret;
-    const nextPreview = hasNewSecret ? maskKey(input.secretKey!.trim()) : existing.keyPreview;
+    if (existingIdx >= 0) {
+      const existing = store.accounts[existingIdx];
+      const hasNewSecret = Boolean(input.secretKey && input.secretKey.trim());
+      const nextSecret = hasNewSecret ? encryptSecret(input.secretKey!.trim()) : existing.encryptedSecret;
+      const nextPreview = hasNewSecret ? maskKey(input.secretKey!.trim()) : existing.keyPreview;
 
-    const updated: StoredAccountRecord = {
-      ...existing,
-      provider: input.provider ? input.provider.trim().toLowerCase() : existing.provider,
-      label: input.label?.trim() || existing.label,
-      authType: input.authType || existing.authType,
-      baseUrl: input.baseUrl !== undefined ? input.baseUrl.trim() || undefined : existing.baseUrl,
-      priority: input.priority ?? existing.priority,
-      weight: input.weight ?? existing.weight,
-      proxyPoolId: input.proxyPoolId !== undefined ? input.proxyPoolId : existing.proxyPoolId,
-      rpmLimit: input.rpmLimit ?? existing.rpmLimit,
-      dailyTokenQuota: input.dailyTokenQuota ?? existing.dailyTokenQuota,
-      expiresAt: input.expiresAt !== undefined ? input.expiresAt || undefined : existing.expiresAt,
-      disabledReason: input.disabledReason !== undefined ? input.disabledReason : existing.disabledReason,
-      isActive: input.isActive !== undefined ? input.isActive : existing.isActive,
-      needsReauth: hasNewSecret ? false : existing.needsReauth,
-      healthStatus: hasNewSecret ? "unverified" : existing.healthStatus,
-      encryptedSecret: nextSecret,
-      keyPreview: nextPreview
+      const updated: StoredAccountRecord = {
+        ...existing,
+        provider: input.provider ? input.provider.trim().toLowerCase() : existing.provider,
+        label: input.label?.trim() || existing.label,
+        authType: input.authType || existing.authType,
+        baseUrl: input.baseUrl !== undefined ? input.baseUrl.trim() || undefined : existing.baseUrl,
+        priority: input.priority ?? existing.priority,
+        weight: input.weight ?? existing.weight,
+        proxyPoolId: input.proxyPoolId !== undefined ? input.proxyPoolId : existing.proxyPoolId,
+        rpmLimit: input.rpmLimit ?? existing.rpmLimit,
+        dailyTokenQuota: input.dailyTokenQuota ?? existing.dailyTokenQuota,
+        expiresAt: input.expiresAt !== undefined ? input.expiresAt || undefined : existing.expiresAt,
+        disabledReason: input.disabledReason !== undefined ? input.disabledReason : existing.disabledReason,
+        isActive: input.isActive !== undefined ? input.isActive : existing.isActive,
+        needsReauth: hasNewSecret ? false : existing.needsReauth,
+        healthStatus: hasNewSecret ? "unverified" : existing.healthStatus,
+        encryptedSecret: nextSecret,
+        keyPreview: nextPreview
+      };
+      store.accounts[existingIdx] = updated;
+
+      await appendAuditLog({
+        action: hasNewSecret ? "account.replace_credential" : "account.update",
+        actor: "admin",
+        targetType: "account",
+        targetId: updated.id,
+        summary: `Updated account "${updated.label}" (${updated.provider})${hasNewSecret ? " with rotated credential" : ""}.`,
+        status: "ok"
+      });
+
+      const { encryptedSecret: _s, ...pub } = updated;
+      return pub;
+    }
+
+    const secret = input.secretKey?.trim() || "";
+    const created: StoredAccountRecord = {
+      id: `acct-${crypto.randomBytes(5).toString("hex")}`,
+      provider: input.provider.trim().toLowerCase(),
+      label: input.label.trim() || `${input.provider} Account`,
+      authType: input.authType || (secret ? "api_key" : "keyless"),
+      keyPreview: maskKey(secret),
+      encryptedSecret: secret ? encryptSecret(secret) : "",
+      baseUrl: input.baseUrl?.trim() || undefined,
+      priority: Math.max(1, Number(input.priority) || 1),
+      weight: Math.max(1, Number(input.weight) || 100),
+      proxyPoolId: input.proxyPoolId || undefined,
+      rpmLimit: Math.max(1, Number(input.rpmLimit) || 60),
+      dailyTokenQuota:
+        Number.isFinite(Number(input.dailyTokenQuota)) && Number(input.dailyTokenQuota) > 0
+          ? Math.floor(Number(input.dailyTokenQuota))
+          : 1500000,
+      usedTokensToday: 0,
+      usageDayKey: currentUtcDayKey(),
+      requestsToday: 0,
+      successCount: 0,
+      errorCount: 0,
+      consecutiveErrors: 0,
+      healthStatus: "unverified",
+      expiresAt: input.expiresAt?.trim() || undefined,
+      needsReauth: false,
+      disabledReason: input.disabledReason,
+      isActive: input.isActive !== false,
+      createdAt: now
     };
-    store.accounts[existingIdx] = updated;
-    saveGatewayStore(store);
 
-    appendAuditLog({
-      action: hasNewSecret ? "account.replace_credential" : "account.update",
+    store.accounts.push(created);
+
+    await appendAuditLog({
+      action: "account.create",
       actor: "admin",
       targetType: "account",
-      targetId: updated.id,
-      summary: `Updated account "${updated.label}" (${updated.provider})${hasNewSecret ? " with rotated credential" : ""}.`,
+      targetId: created.id,
+      summary: `Connected ${created.provider} account "${created.label}" (${created.keyPreview}).`,
       status: "ok"
     });
 
-    const { encryptedSecret: _s, ...pub } = updated;
+    const { encryptedSecret: _s, ...pub } = created;
     return pub;
-  }
-
-  const secret = input.secretKey?.trim() || "";
-  const created: StoredAccountRecord = {
-    id: `acct-${crypto.randomBytes(5).toString("hex")}`,
-    provider: input.provider.trim().toLowerCase(),
-    label: input.label.trim() || `${input.provider} Account`,
-    authType: input.authType || (secret ? "api_key" : "keyless"),
-    keyPreview: maskKey(secret),
-    encryptedSecret: secret ? encryptSecret(secret) : "",
-    baseUrl: input.baseUrl?.trim() || undefined,
-    priority: Math.max(1, Number(input.priority) || 1),
-    weight: Math.max(1, Number(input.weight) || 100),
-    proxyPoolId: input.proxyPoolId || undefined,
-    rpmLimit: Math.max(1, Number(input.rpmLimit) || 60),
-    dailyTokenQuota: Math.max(1000, Number(input.dailyTokenQuota) || 1500000),
-    usedTokensToday: 0,
-    requestsToday: 0,
-    successCount: 0,
-    errorCount: 0,
-    consecutiveErrors: 0,
-    healthStatus: "unverified",
-    expiresAt: input.expiresAt?.trim() || undefined,
-    needsReauth: false,
-    disabledReason: input.disabledReason,
-    isActive: input.isActive !== false,
-    createdAt: now
-  };
-
-  store.accounts.push(created);
-  saveGatewayStore(store);
-
-  appendAuditLog({
-    action: "account.create",
-    actor: "admin",
-    targetType: "account",
-    targetId: created.id,
-    summary: `Connected ${created.provider} account "${created.label}" (${created.keyPreview}).`,
-    status: "ok"
   });
-
-  const { encryptedSecret: _s, ...pub } = created;
-  return pub;
 }
 
 export function getStoredAccountSecret(id: string): { account?: ProviderAccount; apiKey: string } {
@@ -873,7 +1053,7 @@ export function getStoredAccountSecret(id: string): { account?: ProviderAccount;
   return { account: pub, apiKey: decryptSecret(encryptedSecret) };
 }
 
-export function updateAccountVerification(
+export async function updateAccountVerification(
   id: string,
   patch: {
     healthStatus: AccountHealthStatus;
@@ -883,68 +1063,68 @@ export function updateAccountVerification(
     needsReauth?: boolean;
     lastError?: string;
   }
-): ProviderAccount | null {
-  const store = loadGatewayStore();
-  const idx = store.accounts.findIndex((a) => a.id === id);
-  if (idx < 0) return null;
-  const acct = store.accounts[idx];
-  acct.healthStatus = patch.healthStatus;
-  acct.lastVerifiedAt = patch.lastVerifiedAt;
-  acct.needsReauth = Boolean(patch.needsReauth);
-  if (patch.discoveredModels) {
-    acct.discoveredModels = patch.discoveredModels.slice(0, 100);
-  }
-  if (patch.providerQuota) {
-    acct.providerQuota = patch.providerQuota;
-  }
-  acct.lastError = patch.lastError ? redactSecretsInText(patch.lastError).slice(0, 220) : undefined;
-  if (patch.healthStatus === "healthy") {
-    acct.cooldownUntil = undefined;
-    acct.consecutiveErrors = 0;
-  }
-  saveGatewayStore(store);
-  const { encryptedSecret: _s, ...pub } = acct;
-  return pub;
+): Promise<ProviderAccount | null> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.accounts.findIndex((a) => a.id === id);
+    if (idx < 0) return null;
+    const acct = store.accounts[idx];
+    acct.healthStatus = patch.healthStatus;
+    acct.lastVerifiedAt = patch.lastVerifiedAt;
+    acct.needsReauth = Boolean(patch.needsReauth);
+    if (patch.discoveredModels) {
+      acct.discoveredModels = patch.discoveredModels.slice(0, 100);
+    }
+    if (patch.providerQuota) {
+      acct.providerQuota = patch.providerQuota;
+    }
+    acct.lastError = patch.lastError ? redactSecretsInText(patch.lastError).slice(0, 220) : undefined;
+    if (patch.healthStatus === "healthy") {
+      acct.cooldownUntil = undefined;
+      acct.consecutiveErrors = 0;
+    }
+    const { encryptedSecret: _s, ...pub } = acct;
+    return pub;
+  });
 }
 
-export function deleteProviderAccount(id: string): boolean {
-  const store = loadGatewayStore();
-  const target = store.accounts.find((a) => a.id === id);
-  if (!target) return false;
-  store.accounts = store.accounts.filter((a) => a.id !== id);
-  saveGatewayStore(store);
+export async function deleteProviderAccount(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const target = store.accounts.find((a) => a.id === id);
+    if (!target) return false;
+    store.accounts = store.accounts.filter((a) => a.id !== id);
 
-  appendAuditLog({
-    action: "account.delete",
-    actor: "admin",
-    targetType: "account",
-    targetId: id,
-    summary: `Removed ${target.provider} account "${target.label}".`,
-    status: "ok"
+    await appendAuditLog({
+      action: "account.delete",
+      actor: "admin",
+      targetType: "account",
+      targetId: id,
+      summary: `Removed ${target.provider} account "${target.label}".`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
-export function resetAccountCooldown(id: string): boolean {
-  const store = loadGatewayStore();
-  const idx = store.accounts.findIndex((a) => a.id === id);
-  if (idx < 0) return false;
-  store.accounts[idx].cooldownUntil = undefined;
-  store.accounts[idx].consecutiveErrors = 0;
-  store.accounts[idx].lastError = undefined;
-  store.accounts[idx].isActive = true;
-  store.accounts[idx].needsReauth = false;
-  saveGatewayStore(store);
+export async function resetAccountCooldown(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.accounts.findIndex((a) => a.id === id);
+    if (idx < 0) return false;
+    store.accounts[idx].cooldownUntil = undefined;
+    store.accounts[idx].consecutiveErrors = 0;
+    store.accounts[idx].lastError = undefined;
+    store.accounts[idx].isActive = true;
+    store.accounts[idx].needsReauth = false;
 
-  appendAuditLog({
-    action: "account.reset_cooldown",
-    actor: "admin",
-    targetType: "account",
-    targetId: id,
-    summary: `Cleared cooldown & re-enabled account "${store.accounts[idx].label}".`,
-    status: "ok"
+    await appendAuditLog({
+      action: "account.reset_cooldown",
+      actor: "admin",
+      targetType: "account",
+      targetId: id,
+      summary: `Cleared cooldown & re-enabled account "${store.accounts[idx].label}".`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
 export function getCandidateAccountsForProvider(
@@ -1007,6 +1187,12 @@ export function getCandidateAccountsForProvider(
     }
   );
 
+  // Fallback to server environment variable only when the operator explicitly
+  // opts in. Without this gate, anyone holding a low-privilege ALO key could
+  // relay requests onto the server's own provider credentials (audit finding #6):
+  // they would spend the operator's quota and bill, with no account of their own.
+  const envFallbackAllowed = process.env.ALO_ALLOW_ENV_CREDENTIALS === "true";
+
   // Fallback to server environment variable only if NO explicit pool accounts exist for this provider
   // (or if they don't already cover that env key) AND the provider is enabled.
   const envMap: Record<string, string | undefined> = {
@@ -1026,7 +1212,16 @@ export function getCandidateAccountsForProvider(
   };
 
   const envKey = envMap[normalizedProvider];
-  if (envKey && envKey.trim() && !results.some((r) => r.apiKey === envKey.trim())) {
+  // The env key is the LAST resort: it must never enter the candidate list while
+  // an explicit pool account (Browser Vault or dashboard) can serve the request.
+  const hasExplicitAccount = results.some((r) => r.account?.id && !String(r.account.id).startsWith("env-"));
+  if (
+    envFallbackAllowed &&
+    !hasExplicitAccount &&
+    envKey &&
+    envKey.trim() &&
+    !results.some((r) => r.apiKey === envKey.trim())
+  ) {
     results.push({
       account: {
         id: `env-${normalizedProvider}`,
@@ -1056,151 +1251,150 @@ export function getCandidateAccountsForProvider(
   return results;
 }
 
-export function recordAccountOutcome(params: {
+export async function recordAccountOutcome(params: {
   accountId?: string;
   success: boolean;
   tokensUsed: number;
   statusCode?: number;
   errorMsg?: string;
   rateLimitQuota?: Partial<ConfirmedProviderQuota>;
-}) {
+}): Promise<void> {
   if (!params.accountId || params.accountId.startsWith("env-") || params.accountId.startsWith("keyless-")) {
     return;
   }
-  const store = loadGatewayStore();
-  const idx = store.accounts.findIndex((a) => a.id === params.accountId);
-  if (idx < 0) return;
+  return mutateGatewayStore(async (store) => {
+    const idx = store.accounts.findIndex((a) => a.id === params.accountId);
+    if (idx < 0) return;
 
-  const acct = store.accounts[idx];
-  acct.requestsToday += 1;
-  acct.lastUsedAt = new Date().toISOString();
+    const acct = store.accounts[idx];
+    acct.requestsToday += 1;
+    acct.lastUsedAt = new Date().toISOString();
 
-  if (params.rateLimitQuota) {
-    acct.providerQuota = {
-      ...(acct.providerQuota || { exposure: "rate_limit_headers" }),
-      ...params.rateLimitQuota
-    };
-  }
+    if (params.rateLimitQuota) {
+      acct.providerQuota = {
+        ...(acct.providerQuota || { exposure: "rate_limit_headers" }),
+        ...params.rateLimitQuota
+      };
+    }
 
-  if (params.success) {
-    acct.successCount += 1;
-    acct.consecutiveErrors = 0;
-    acct.cooldownUntil = undefined;
-    acct.lastError = undefined;
-    acct.healthStatus = "healthy";
-    acct.usedTokensToday += Math.max(0, params.tokensUsed);
-  } else {
-    acct.errorCount += 1;
-    acct.consecutiveErrors += 1;
-    acct.lastError = redactSecretsInText(params.errorMsg || "Request failed").slice(0, 180);
-    if (params.statusCode === 401 || params.statusCode === 403) {
-      acct.healthStatus = "needs_reauth";
-      acct.needsReauth = true;
-    } else if (params.statusCode === 429 || params.statusCode === 402 || acct.consecutiveErrors >= 2) {
-      acct.healthStatus = "degraded";
-      const backoffSec = params.statusCode === 429 ? 90 : Math.min(300, 30 * acct.consecutiveErrors);
-      acct.cooldownUntil = Date.now() + backoffSec * 1000;
+    if (params.success) {
+      acct.successCount += 1;
+      acct.consecutiveErrors = 0;
+      acct.cooldownUntil = undefined;
+      acct.lastError = undefined;
+      acct.healthStatus = "healthy";
+      acct.usedTokensToday += Math.max(0, params.tokensUsed);
     } else {
-      acct.healthStatus = "degraded";
+      acct.errorCount += 1;
+      acct.consecutiveErrors += 1;
+      acct.lastError = redactSecretsInText(params.errorMsg || "Request failed").slice(0, 180);
+      if (params.statusCode === 401 || params.statusCode === 403) {
+        acct.healthStatus = "needs_reauth";
+        acct.needsReauth = true;
+      } else if (params.statusCode === 429 || params.statusCode === 402 || acct.consecutiveErrors >= 2) {
+        acct.healthStatus = "degraded";
+        const backoffSec = params.statusCode === 429 ? 90 : Math.min(300, 30 * acct.consecutiveErrors);
+        acct.cooldownUntil = Date.now() + backoffSec * 1000;
+      } else {
+        acct.healthStatus = "degraded";
+      }
     }
-  }
-  saveGatewayStore(store);
+  });
 }
 
-export function recordQuotaLedgerEntry(entry: QuotaLedgerEntry) {
-  const store = loadGatewayStore();
-  const cleanEntry: QuotaLedgerEntry = {
-    ...entry,
-    errorMessage: entry.errorMessage ? redactSecretsInText(entry.errorMessage) : undefined
-  };
-  store.ledger.unshift(cleanEntry);
-  if (store.ledger.length > 500) {
-    store.ledger = store.ledger.slice(0, 500);
-  }
-
-  const keyIdx = store.keys.findIndex((k) => k.id === entry.aloKeyId);
-  if (keyIdx >= 0) {
-    store.keys[keyIdx].requestsCount += 1;
-    store.keys[keyIdx].usedTokensToday += (entry.inputTokens || 0) + (entry.outputTokens || 0);
-    store.keys[keyIdx].spentUsd = Number(
-      ((store.keys[keyIdx].spentUsd || 0) + (entry.estimatedCostUsd || 0)).toFixed(6)
-    );
-    store.keys[keyIdx].lastUsedAt = entry.timestamp;
-    cleanEntry.projectScope = cleanEntry.projectScope || store.keys[keyIdx].projectScope;
-  }
-
-  if (entry.comboId) {
-    const comboIdx = store.combos.findIndex((c) => c.id === entry.comboId);
-    if (comboIdx >= 0) {
-      store.combos[comboIdx].requestsCount += 1;
+export async function recordQuotaLedgerEntry(entry: QuotaLedgerEntry): Promise<void> {
+  return mutateGatewayStore(async (store) => {
+    const cleanEntry: QuotaLedgerEntry = {
+      ...entry,
+      errorMessage: entry.errorMessage ? redactSecretsInText(entry.errorMessage) : undefined
+    };
+    store.ledger.unshift(cleanEntry);
+    if (store.ledger.length > 500) {
+      store.ledger = store.ledger.slice(0, 500);
     }
-  }
 
-  saveGatewayStore(store);
+    const keyIdx = store.keys.findIndex((k) => k.id === entry.aloKeyId);
+    if (keyIdx >= 0) {
+      store.keys[keyIdx].requestsCount += 1;
+      store.keys[keyIdx].usedTokensToday += (entry.inputTokens || 0) + (entry.outputTokens || 0);
+      store.keys[keyIdx].spentUsd = Number(
+        ((store.keys[keyIdx].spentUsd || 0) + (entry.estimatedCostUsd || 0)).toFixed(6)
+      );
+      store.keys[keyIdx].lastUsedAt = entry.timestamp;
+      cleanEntry.projectScope = cleanEntry.projectScope || store.keys[keyIdx].projectScope;
+    }
+
+    if (entry.comboId) {
+      const comboIdx = store.combos.findIndex((c) => c.id === entry.comboId);
+      if (comboIdx >= 0) {
+        store.combos[comboIdx].requestsCount += 1;
+      }
+    }
+  });
 }
 
-export function upsertSmartCombo(
+export async function upsertSmartCombo(
   combo: Omit<SmartCombo, "createdAt" | "requestsCount"> & { createdAt?: string; requestsCount?: number }
-): SmartCombo {
-  const store = loadGatewayStore();
-  const cleanId = combo.id.trim();
-  const idx = store.combos.findIndex((c) => c.id === cleanId);
-  const next: SmartCombo = {
-    ...combo,
-    id: cleanId,
-    isStableAlias: idx >= 0 ? store.combos[idx].isStableAlias : combo.isStableAlias,
-    isBuiltIn: idx >= 0 ? store.combos[idx].isBuiltIn : combo.isBuiltIn,
-    requestsCount: idx >= 0 ? store.combos[idx].requestsCount : combo.requestsCount || 0,
-    createdAt: idx >= 0 ? store.combos[idx].createdAt : combo.createdAt || new Date().toISOString()
-  };
-  if (idx >= 0) {
-    store.combos[idx] = next;
-  } else {
-    store.combos.unshift(next);
-  }
-  saveGatewayStore(store);
+): Promise<SmartCombo> {
+  return mutateGatewayStore(async (store) => {
+    const cleanId = combo.id.trim();
+    const idx = store.combos.findIndex((c) => c.id === cleanId);
+    const next: SmartCombo = {
+      ...combo,
+      id: cleanId,
+      isStableAlias: idx >= 0 ? store.combos[idx].isStableAlias : combo.isStableAlias,
+      isBuiltIn: idx >= 0 ? store.combos[idx].isBuiltIn : combo.isBuiltIn,
+      requestsCount: idx >= 0 ? store.combos[idx].requestsCount : combo.requestsCount || 0,
+      createdAt: idx >= 0 ? store.combos[idx].createdAt : combo.createdAt || new Date().toISOString()
+    };
+    if (idx >= 0) {
+      store.combos[idx] = next;
+    } else {
+      store.combos.unshift(next);
+    }
 
-  appendAuditLog({
-    action: "route.update",
-    actor: "admin",
-    targetType: "route",
-    targetId: cleanId,
-    summary: `Updated route "${cleanId}" -> targets: ${next.targets.map((t) => `${t.provider}:${t.model}`).join(" -> ")}`,
-    status: "ok"
+    await appendAuditLog({
+      action: "route.update",
+      actor: "admin",
+      targetType: "route",
+      targetId: cleanId,
+      summary: `Updated route "${cleanId}" -> targets: ${next.targets.map((t) => `${t.provider}:${t.model}`).join(" -> ")}`,
+      status: "ok"
+    });
+
+    return next;
   });
-
-  return next;
 }
 
-export function deleteSmartCombo(id: string): boolean {
-  const store = loadGatewayStore();
-  const target = store.combos.find((c) => c.id === id);
-  if (!target) return false;
-  store.combos = store.combos.filter((c) => c.id !== id);
-  saveGatewayStore(store);
+export async function deleteSmartCombo(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const target = store.combos.find((c) => c.id === id);
+    if (!target) return false;
+    store.combos = store.combos.filter((c) => c.id !== id);
 
-  appendAuditLog({
-    action: "route.delete",
-    actor: "admin",
-    targetType: "route",
-    targetId: id,
-    summary: `Deleted custom route "${id}".`,
-    status: "ok"
+    await appendAuditLog({
+      action: "route.delete",
+      actor: "admin",
+      targetType: "route",
+      targetId: id,
+      summary: `Deleted custom route "${id}".`,
+      status: "ok"
+    });
+    return true;
   });
-  return true;
 }
 
-export function upsertVideoJob(job: VideoJobRecord): VideoJobRecord {
-  const store = loadGatewayStore();
-  const idx = store.videoJobs.findIndex((j) => j.id === job.id);
-  if (idx >= 0) {
-    store.videoJobs[idx] = job;
-  } else {
-    store.videoJobs.unshift(job);
-    if (store.videoJobs.length > 100) store.videoJobs = store.videoJobs.slice(0, 100);
-  }
-  saveGatewayStore(store);
-  return job;
+export async function upsertVideoJob(job: VideoJobRecord): Promise<VideoJobRecord> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.videoJobs.findIndex((j) => j.id === job.id);
+    if (idx >= 0) {
+      store.videoJobs[idx] = job;
+    } else {
+      store.videoJobs.unshift(job);
+      if (store.videoJobs.length > 100) store.videoJobs = store.videoJobs.slice(0, 100);
+    }
+    return job;
+  });
 }
 
 export function getVideoJob(id: string): VideoJobRecord | undefined {
@@ -1208,57 +1402,57 @@ export function getVideoJob(id: string): VideoJobRecord | undefined {
   return store.videoJobs.find((j) => j.id === id);
 }
 
-export function upsertProxyNode(proxy: ProxyPoolNode): ProxyPoolNode {
-  const store = loadGatewayStore();
-  const idx = store.proxies.findIndex((p) => p.id === proxy.id);
-  if (idx >= 0) {
-    store.proxies[idx] = proxy;
-  } else {
-    store.proxies.push(proxy);
-  }
-  saveGatewayStore(store);
-  return proxy;
-}
-
-export function deleteProxyNode(id: string): boolean {
-  const store = loadGatewayStore();
-  const before = store.proxies.length;
-  store.proxies = store.proxies.filter((p) => p.id !== id);
-  if (store.proxies.length === before) return false;
-  saveGatewayStore(store);
-  return true;
-}
-
-export function updateTunnelConfig(patch: Partial<TunnelBridgeConfig>): TunnelBridgeConfig {
-  const store = loadGatewayStore();
-  store.tunnel = {
-    ...store.tunnel,
-    ...patch
-  };
-  saveGatewayStore(store);
-
-  appendAuditLog({
-    action: "security.tunnel_update",
-    actor: "admin",
-    targetType: "security",
-    targetId: "tunnel",
-    summary: `Updated gateway tunnel/defaults (provider=${store.tunnel.tunnelProvider}, compression=${store.tunnel.defaultCompression}).`,
-    status: "ok"
+export async function upsertProxyNode(proxy: ProxyPoolNode): Promise<ProxyPoolNode> {
+  return mutateGatewayStore(async (store) => {
+    const idx = store.proxies.findIndex((p) => p.id === proxy.id);
+    if (idx >= 0) {
+      store.proxies[idx] = proxy;
+    } else {
+      store.proxies.push(proxy);
+    }
+    return proxy;
   });
-  return store.tunnel;
 }
 
-export function clearQuotaLedger() {
-  const store = loadGatewayStore();
-  store.ledger = [];
-  saveGatewayStore(store);
+export async function deleteProxyNode(id: string): Promise<boolean> {
+  return mutateGatewayStore(async (store) => {
+    const before = store.proxies.length;
+    store.proxies = store.proxies.filter((p) => p.id !== id);
+    if (store.proxies.length === before) return false;
+    return true;
+  });
+}
 
-  appendAuditLog({
-    action: "gateway.clear_ledger",
-    actor: "admin",
-    targetType: "gateway",
-    targetId: "ledger",
-    summary: "Cleared gateway request quota ledger.",
-    status: "ok"
+export async function updateTunnelConfig(patch: Partial<TunnelBridgeConfig>): Promise<TunnelBridgeConfig> {
+  return mutateGatewayStore(async (store) => {
+    store.tunnel = {
+      ...store.tunnel,
+      ...patch
+    };
+
+    await appendAuditLog({
+      action: "security.tunnel_update",
+      actor: "admin",
+      targetType: "security",
+      targetId: "tunnel",
+      summary: `Updated gateway tunnel/defaults (provider=${store.tunnel.tunnelProvider}, compression=${store.tunnel.defaultCompression}).`,
+      status: "ok"
+    });
+    return store.tunnel;
+  });
+}
+
+export async function clearQuotaLedger(): Promise<void> {
+  return mutateGatewayStore(async (store) => {
+    store.ledger = [];
+
+    await appendAuditLog({
+      action: "gateway.clear_ledger",
+      actor: "admin",
+      targetType: "gateway",
+      targetId: "ledger",
+      summary: "Cleared gateway request quota ledger.",
+      status: "ok"
+    });
   });
 }

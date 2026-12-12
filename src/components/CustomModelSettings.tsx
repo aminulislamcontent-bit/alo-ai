@@ -40,7 +40,7 @@ const DEFAULT_FALLBACK_SUGGESTIONS = [
   "meta-llama/llama-3.3-70b-instruct:free",
   "qwen/qwen-2.5-72b-instruct:free",
   "llama-3.3-70b-versatile",
-  "gemini-4-hydrogen"
+  "gemini-2.5-flash"
 ];
 
 export default function CustomModelSettings({
@@ -779,7 +779,7 @@ export default function CustomModelSettings({
                     type="text"
                     value={fallbackInput}
                     onChange={(e) => setFallbackInput(e.target.value)}
-                    placeholder="Comma-separated model IDs, e.g. llama-3.3-70b-versatile, gemini-4-hydrogen"
+                    placeholder="Comma-separated model IDs, e.g. llama-3.3-70b-versatile, gemini-2.5-flash"
                     className="w-full bg-[#0e0e13] border border-[#2b2b36] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
                   />
                   <div className="flex flex-wrap gap-1.5">

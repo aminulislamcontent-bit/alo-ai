@@ -1,9 +1,8 @@
 import fs from "fs";
 import path from "path";
-import { exec, execFile } from "child_process";
+import { execFile } from "child_process";
 import { promisify } from "util";
 
-const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
 
 const RULES_FILE = path.join(process.cwd(), "project-rules.json");
@@ -170,7 +169,7 @@ export function registerUpgradeEndpoints(app: any) {
   // ==========================================
   app.post("/api/fim/complete", async (req: any, res: any) => {
     try {
-      const { prefix, suffix, language, provider, model, customApiKey } = req.body;
+      const { prefix, suffix, provider, model, customApiKey } = req.body;
       
       if (!customApiKey) {
         return res.json({ success: false, error: "API key is missing." });
@@ -449,11 +448,9 @@ Updated code:`;
 
   app.get("/api/git/status", async (req: any, res: any) => {
     try {
-      // Check if git is initialized
-      let isGit = false;
+      // Fail fast when this checkout is not a git repository.
       try {
         await execFileAsync("git", ["rev-parse", "--is-inside-work-tree"]);
-        isGit = true;
       } catch (e) {
         return res.json({
           success: true,
