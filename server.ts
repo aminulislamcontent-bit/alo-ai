@@ -11,6 +11,8 @@ import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import { ZipArchive } from "archiver";
 import { createUnifiedGatewayV1Router, createGatewayControlRouter } from "./src/core/gateway/gatewayRouter";
+import { asyncRoute, wrapAsyncRoutes } from "./src/core/utils/asyncRoute";
+import { createGracefulShutdown, installProcessGuards } from "./src/core/utils/processLifecycle";
 import {
   requireAdminOrSession,
   verifyAdminToken,
@@ -20,13 +22,16 @@ import {
 import { redactSecretsInText, safeUrlForLog } from "./src/core/security/redact";
 import { resolveContainedPath, isPathInside, safeFileName } from "./src/core/security/paths";
 import { checkUpstreamUrl } from "./src/core/security/ssrf";
+import { safeFetch } from "./src/core/security/safeFetch";
+import { buildCsp } from "./src/core/security/csp";
 import { extractPdfText } from "./src/core/pdf/pdfText";
 import {
   describeVaultError,
   isValidProviderId,
+  listVaultCredentials,
   readVaultKey,
-  readVaultKeys,
   removeVaultKey,
+  resolveVaultKey,
   saveVaultKey
 } from "./src/core/security/credentialVault";
 import { resolveOfficialModelId, REASONING_SAFE_GEMINI_DEFAULT } from "./src/core/models/modelResolution";
@@ -236,9 +241,11 @@ app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-XSS-Protection", "1; mode=block");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  // Separate dev vs prod CSP (Phase 4): production drops unsafe-eval and
+  // script unsafe-inline entirely; development keeps Vite/HMR allowances.
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; worker-src 'self' blob: data: https:; img-src 'self' data: https: blob:; connect-src 'self' http: https: ws: wss:; media-src 'self' https: blob: data:;"
+    buildCsp(process.env.NODE_ENV === "production" ? "production" : "development")
   );
   next();
 });
@@ -404,11 +411,9 @@ registerSessionValidator(hasValidSession);
  * Async route wrapper: forwards rejected promises to the terminal error handler
  * instead of leaving an unhandled rejection (which terminates the process on
  * modern Node). Applied to the routes rewritten here; new routes should use it.
+ * Single implementation shared with the gateway routers (see asyncRoute.ts).
  */
-const handle = <T extends (req: express.Request, res: express.Response, next: express.NextFunction) => any>(
-  fn: T
-) => (req: express.Request, res: express.Response, next: express.NextFunction) =>
-  Promise.resolve(fn(req, res, next)).catch(next);
+const handle = asyncRoute;
 
 app.get("/api/files/list", requireAdminOrSession, (req, res) => {
   try {
@@ -940,7 +945,9 @@ app.post("/api/memory/extract", requireAdminOrSession, handle(async (req, res) =
 
   // 2. AI-BASED DEEP FACT EXTRACTION
   try {
-    const key = req.body.apiKey || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+    const key = resolveVaultKey(req.body.apiKey, "google", "openai", "anthropic") ||
+      process.env.GEMINI_API_KEY ||
+      process.env.OPENAI_API_KEY;
     if (key) {
       const conversationHistory = messages.slice(-10).map((m: any) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join("\n");
       const prompt = `Analyze the conversation history below and extract long-term, persistent facts about the user (real name, city, profession, programming languages/technologies used, preferred UI/design styles, personal interests, etc.) in English.
@@ -1052,7 +1059,9 @@ ${conversationHistory}`;
 }));
 
 app.post("/api/tool/run", requireAdminOrSession, handle(async (req, res) => {
-  const { toolId, input, apiKey } = req.body;
+  const { toolId, input, apiKey: clientApiKey } = req.body;
+  // Credential isolation: browser callers send no key material; resolve from vault.
+  const apiKey = resolveVaultKey(clientApiKey, "openai", "openrouter", "anthropic", "google");
 
   if (!toolId || typeof toolId !== "string") {
     return res.status(400).json({
@@ -1350,10 +1359,19 @@ async function fetchWithAdaptiveTokens(
 // This replaces the old client-side "encrypted" localStorage cache, whose
 // passphrase lived in the same localStorage.
 // ---------------------------------------------------------------------------
+// CREDENTIAL RESPONSE CONTRACT (Phase 4 / credential isolation):
+// these routes return masked metadata only — never a decrypted key, never a
+// `keys` map. Resolution happens server-side via resolveVaultKey()/readVaultKey()
+// inside the relay routes; the browser only ever sees provider ids, account ids,
+// a pre-masked preview, status and timestamps.
 app.get("/api/credentials", requireAdminOrSession, (_req, res) => {
   try {
-    const keys = readVaultKeys();
-    return res.json({ success: true, providers: Object.keys(keys), keys });
+    const credentials = listVaultCredentials();
+    return res.json({
+      success: true,
+      providers: credentials.map((c) => c.providerId),
+      credentials
+    });
   } catch (err: any) {
     console.error("[credentials] read failed:", redactSecretsInText(String(err?.message || err)));
     return res.status(500).json({ success: false, error: "Could not read the credential vault." });
@@ -1374,7 +1392,7 @@ app.post("/api/credentials", requireAdminOrSession, handle(async (req, res) => {
   }
   try {
     await saveVaultKey(providerId, rawKey);
-    return res.json({ success: true, providers: Object.keys(readVaultKeys()), keys: readVaultKeys() });
+    return res.json({ success: true, providers: listVaultCredentials().map((c) => c.providerId), credentials: listVaultCredentials() });
   } catch (err: any) {
     console.error("[credentials] write failed:", describeVaultError(err));
     return res.status(500).json({ success: false, error: "Could not store the credential." });
@@ -1385,7 +1403,7 @@ app.delete("/api/credentials/:providerId", requireAdminOrSession, handle(async (
   const providerId = String(req.params.providerId || "").trim().toLowerCase();
   try {
     const removed = await removeVaultKey(providerId);
-    return res.json({ success: true, removed, keys: readVaultKeys() });
+    return res.json({ success: true, removed, providers: listVaultCredentials().map((c) => c.providerId), credentials: listVaultCredentials() });
   } catch (err: any) {
     console.error("[credentials] delete failed:", describeVaultError(err));
     return res.status(500).json({ success: false, error: "Could not remove the credential." });
@@ -1397,10 +1415,10 @@ app.post("/api/validate-key", requireAdminOrSession, handle(async (req, res) => 
   let customApiKey = req.body.customApiKey;
   if (!customApiKey && req.headers.authorization) {
     const parts = req.headers.authorization.split(" ");
-    if (parts.length === 2 && parts[0] === "Bearer") {
-      customApiKey = parts[1];
-    } else {
-      customApiKey = req.headers.authorization;
+    const bearer = parts.length === 2 && parts[0] === "Bearer" ? parts[1] : req.headers.authorization;
+    // Never treat the admin transport credential as a provider key.
+    if (!verifyAdminToken(String(bearer || "").trim())) {
+      customApiKey = bearer;
     }
   }
   const actualProviderId = providerId;
@@ -1531,7 +1549,14 @@ app.post("/api/validate-key", requireAdminOrSession, handle(async (req, res) => 
     }
 
     if (url) {
-      const response = await fetch(url, { headers });
+      const response = await safeFetch(url, {
+        headers,
+        // Local-AI discovery (Ollama/LM Studio on loopback) is only reachable
+        // when the operator explicitly allows private upstreams.
+        allowPrivate: process.env.ALO_ALLOW_PRIVATE_UPSTREAM === "true",
+        allowHttp: true,
+        timeoutMs: 15000
+      });
       if (!response.ok) {
         const text = await response.text();
         throw new Error(`${providerId} validation failed: ${response.status} ${text}`);
@@ -1672,10 +1697,11 @@ app.post("/api/chat", requireAdminOrSession, handle(async (req, res) => {
   let customApiKey = req.body.customApiKey;
   if (!customApiKey && req.headers.authorization) {
     const parts = req.headers.authorization.split(" ");
-    if (parts.length === 2 && parts[0] === "Bearer") {
-      customApiKey = parts[1];
-    } else {
-      customApiKey = req.headers.authorization;
+    const bearer = parts.length === 2 && parts[0] === "Bearer" ? parts[1] : req.headers.authorization;
+    // An admin credential used for transport auth must never be mistaken for an
+    // upstream provider key (it would be sent to the provider as a Bearer token).
+    if (!verifyAdminToken(String(bearer || "").trim())) {
+      customApiKey = bearer;
     }
   }
   const startTime = Date.now();
@@ -1906,6 +1932,11 @@ app.post("/api/chat", requireAdminOrSession, handle(async (req, res) => {
     }
 
     let activeKey = customApiKey;
+    if (!isValidCustomKey(activeKey, actualProviderId)) {
+      // Credential isolation: the browser never sends provider keys. Resolve
+      // from the server-side encrypted vault before falling back to env config.
+      activeKey = resolveVaultKey("", actualProviderId);
+    }
     if (!isValidCustomKey(activeKey, actualProviderId)) {
       if (actualProviderId === "openai") activeKey = process.env.OPENAI_API_KEY || "";
       else if (actualProviderId === "anthropic") activeKey = process.env.ANTHROPIC_API_KEY || "";
@@ -2631,7 +2662,7 @@ app.post("/api/media/generate-image", requireAdminOrSession, handle(async (req, 
   }
 
   try {
-    const key = apiKey || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY;
+    const key = resolveVaultKey(apiKey, "openai", "google") || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY;
     if (!key) {
       throw new Error("No API key available for image generation.");
     }
@@ -2713,7 +2744,7 @@ app.post("/api/media/tts", requireAdminOrSession, handle(async (req, res) => {
   }
 
   try {
-    const key = apiKey || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY;
+    const key = resolveVaultKey(apiKey, "openai", "google") || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY;
     if (!key) {
       throw new Error("No API key available for TTS.");
     }
@@ -3290,8 +3321,8 @@ app.post("/api/code/sandbox", requireAdminOrSession, handle(async (req, res) => 
 
 // SWARM MULTI-AGENT SYSTEM ENDPOINT
 app.post("/api/swarm/run", requireAdminOrSession, handle(async (req, res) => {
-  const { taskDescription, apiKey } = req.body;
-  const result = await runSwarmAgent(taskDescription, apiKey);
+  const { taskDescription, apiKey: clientApiKey } = req.body;
+  const result = await runSwarmAgent(taskDescription, resolveVaultKey(clientApiKey, "openai", "openrouter", "anthropic", "google"));
   return res.json({ success: true, result });
 }));
 
@@ -4197,11 +4228,15 @@ app.post("/api/proxy-test", requireAdminOrSession, handle(async (req, res) => {
   }
 
   try {
-    const r = await fetch(targetUrl, {
+    // safeFetch: validates every resolved address, pins it for the
+    // connection (DNS-rebinding safe) and re-validates each redirect hop.
+    const r = await safeFetch(targetUrl, {
       headers,
-      signal: AbortSignal.timeout(15000)
+      allowPrivate: process.env.ALO_ALLOW_PRIVATE_UPSTREAM === "true",
+      allowHttp: true,
+      timeoutMs: 15000
     });
-    
+
     if (!r.ok) {
       const errorBody = await r.text();
       return res.json({ 
@@ -4239,7 +4274,8 @@ app.post("/api/proxy-test", requireAdminOrSession, handle(async (req, res) => {
 app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
   const {
     baseUrl,
-    apiKey,
+    apiKey: clientApiKey,
+    customProviderId,
     modelId,
     messages,
     apiFormat = "openai-compatible",
@@ -4248,6 +4284,10 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
     enableWebServerTools = false,
     timeoutMs = 45000
   } = req.body;
+  // Credential isolation: the browser references its custom provider by id;
+  // the key is resolved from the server-side encrypted vault. An explicit
+  // client key remains supported for ad-hoc (unsaved) endpoint testing.
+  const apiKey = resolveVaultKey(clientApiKey, String(customProviderId || "").trim());
 
   if (!baseUrl || !modelId || !messages) {
     return res.status(400).json({ success: false, error: "Missing required fields: baseUrl, modelId, or messages" });
@@ -4333,7 +4373,7 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
       };
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      const response = await fetch(targetUrl, {
+      const response = await safeFetch(targetUrl, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -4343,7 +4383,9 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
           max_tokens: 4096,
           tools: enableToolCalling ? anthropicTools : undefined
         }),
-        signal: AbortSignal.timeout(timeoutMs)
+        allowPrivate: allowPrivateUpstream,
+        allowHttp: true,
+        timeoutMs
       });
 
       const text = await response.text();
@@ -4367,7 +4409,7 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
 
-      const response = await fetch(targetUrl, {
+      const response = await safeFetch(targetUrl, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -4376,7 +4418,9 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
           stream: false,
           options: { num_ctx: effectiveLimit }
         }),
-        signal: AbortSignal.timeout(timeoutMs)
+        allowPrivate: allowPrivateUpstream,
+        allowHttp: true,
+        timeoutMs
       });
 
       const text = await response.text();
@@ -4413,11 +4457,13 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
         bodyPayload.tool_choice = "auto";
       }
 
-      let response = await fetch(targetUrl, {
+      let response = await safeFetch(targetUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(bodyPayload),
-        signal: AbortSignal.timeout(timeoutMs)
+        allowPrivate: allowPrivateUpstream,
+        allowHttp: true,
+        timeoutMs
       });
 
       // Fallback cleanly if upstream model does not have --enable-auto-tool-choice configured
@@ -4426,11 +4472,13 @@ app.post("/api/chat/custom", requireAdminOrSession, handle(async (req, res) => {
         if (errSnippet.toLowerCase().includes("tool") || response.status === 400 || response.status === 422) {
           delete bodyPayload.tools;
           delete bodyPayload.tool_choice;
-          response = await fetch(targetUrl, {
+          response = await safeFetch(targetUrl, {
             method: "POST",
             headers,
             body: JSON.stringify(bodyPayload),
-            signal: AbortSignal.timeout(timeoutMs)
+            allowPrivate: allowPrivateUpstream,
+            allowHttp: true,
+            timeoutMs
           });
         } else {
           return res.status(response.status).json({ success: false, error: errSnippet || "Custom endpoint error" });
@@ -4526,7 +4574,21 @@ const terminalErrorHandler = (
     : status >= 500
       ? redactSecretsInText(err?.stack || err?.message || "Internal server error.")
       : redactSecretsInText(err?.message || "Request failed.");
-  console.error(`[error] ${req.method} ${safeUrlForLog(req.originalUrl)} -> ${status}: ${redactSecretsInText(err?.message || "")}`);
+  // Structured, fully redacted server-side diagnostics (Phase 2). Production
+  // omits stacks entirely; everything that is logged passes the redactor.
+  console.error(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      evt: "route_error",
+      method: req.method,
+      path: safeUrlForLog(req.originalUrl),
+      status,
+      message: redactSecretsInText(String(err?.message || "")),
+      ...(process.env.NODE_ENV === "production"
+        ? {}
+        : { stack: redactSecretsInText(String(err?.stack || "")) })
+    })
+  );
   if (res.headersSent) return;
   res.status(status).json({ success: false, error: safeMessage });
 };
@@ -4588,7 +4650,7 @@ app.get(["/healthz", "/api/health"], (_req, res) => {
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
-      server: { 
+      server: {
         middlewareMode: true,
         hmr: false
       },
@@ -4603,9 +4665,23 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  // Phase 2: retro-fit async rejection capture over every route registered on
+  // the app (gateway routers wrap themselves in their factories). Belt and
+  // braces with the per-route `handle()` wrapper — idempotent per handler.
+  wrapAsyncRoutes(app);
+
+  const httpServer = app.listen(PORT, "0.0.0.0", () => {
     console.log(`ALO AI Server running on http://0.0.0.0:${PORT}`);
   });
+
+  // Controlled failure handling: fatal process errors are logged (structured,
+  // redacted) and trigger a graceful drain instead of an abrupt abort or a
+  // silent continuation in a broken state. SIGTERM/SIGINT drain the same way
+  // so orchestrator restarts never kill in-flight requests mid-response.
+  const shutdown = createGracefulShutdown(httpServer);
+  installProcessGuards({ shutdown });
+  process.on("SIGTERM", () => shutdown("SIGTERM", 0));
+  process.on("SIGINT", () => shutdown("SIGINT", 0));
 }
 
 startServer();

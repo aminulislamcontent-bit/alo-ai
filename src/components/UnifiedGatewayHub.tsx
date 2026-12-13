@@ -52,7 +52,6 @@ import {
   EcosystemGatewayItem
 } from "../data/gatewayEcosystem";
 import { copyTextToClipboard } from "../core/utils/clipboard";
-import { getApiKeys } from "../lib/encryption";
 
 interface UnifiedGatewayHubProps {
   customProviders?: CustomProvider[];
@@ -479,11 +478,13 @@ export default function UnifiedGatewayHub({
 
   const handleSyncFromBrowserVault = async () => {
     try {
-      const keys = getApiKeys();
+      // Credential isolation: the browser sends no key material. The endpoint
+      // reads the encrypted vault server-side; only non-secret provider config
+      // is sent from here.
       const res = await fetch("/api/gateway/accounts/sync-browser", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keys, customProviders })
+        body: JSON.stringify({ customProviders })
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || "Sync failed");

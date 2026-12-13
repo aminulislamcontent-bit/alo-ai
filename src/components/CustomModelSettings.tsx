@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { CustomProvider, CustomApiFormat, ModelInfo } from "../types";
 import { logger } from "../core/utils/systemLogger";
+import { setApiKey, deleteApiKey } from "../lib/encryption";
 
 interface CustomModelSettingsProps {
   isOpen: boolean;
@@ -144,6 +145,8 @@ export default function CustomModelSettings({
     setFallbackInput((target.fallbackModels || []).join(", "));
     setForm({
       ...target,
+      // Never rehydrate a key from stored config — the vault holds it server-side.
+      apiKey: "",
       apiFormat: target.apiFormat || "openai-compatible",
       contextWindow: target.contextWindow ?? 32768,
       enableToolCalling: target.enableToolCalling ?? true,
@@ -183,37 +186,22 @@ export default function CustomModelSettings({
     logger.addLog("info", `Starting custom GPU endpoint test: ${form.baseUrl}`, { form }, "CustomSettings");
 
     try {
-      const isLocalhost = form.baseUrl.includes("localhost") || form.baseUrl.includes("127.0.0.1");
       const apiFormat = form.apiFormat || "openai-compatible";
 
-      let data;
-      if (isLocalhost && apiFormat === "openai-compatible") {
-        const cleanBase = form.baseUrl.replace(/\/chat\/completions\/?$/, "").replace(/\/+$/, "");
-        const modelsUrl = cleanBase.endsWith("/models") ? cleanBase : `${cleanBase}/models`;
-        const res = await fetch(modelsUrl, {
-          headers: {
-            ...(form.apiKey ? { Authorization: `Bearer ${form.apiKey}` } : {}),
-            "Content-Type": "application/json"
-          }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        const rawData = await res.json();
-        const models = (rawData.data || rawData.models || rawData)
-          .map((m: any) => m.id || m.name || m)
-          .filter((m: any) => typeof m === "string");
-        data = { success: true, models };
-      } else {
-        const res = await fetch("/api/proxy-test", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            url: form.baseUrl,
-            apiKey: form.apiKey,
-            apiFormat
-          })
-        });
-        data = await res.json();
-      }
+      // Always probe server-side: the browser must not hold or attach provider
+      // keys to arbitrary hosts (Phase 1), and /api/proxy-test is the
+      // SSRF-validated path — including local AI when the operator enabled
+      // ALO_ALLOW_PRIVATE_UPSTREAM on the server.
+      const res = await fetch("/api/proxy-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: form.baseUrl,
+          apiKey: form.apiKey,
+          apiFormat
+        })
+      });
+      const data = await res.json();
 
       if (data.success && data.models?.length > 0) {
         logger.addLog("info", `Endpoint test succeeded: ${data.models.length} models discovered.`, data.models, "CustomSettings");
@@ -238,12 +226,11 @@ export default function CustomModelSettings({
         setTestResult({ success: false, message: `Error: ${data.error}` });
       }
     } catch (e: any) {
-      const isLocalhost = form.baseUrl.includes("localhost") || form.baseUrl.includes("127.0.0.1");
       logger.addLog("error", `Endpoint test error: ${e.message}`, e, "CustomSettings");
 
       let msg = `Connection error: ${e.message}`;
-      if (isLocalhost) {
-        msg = `BROWSER BLOCKED LOCALHOST: Requests from HTTPS to HTTP localhost require mixed-content permission or an HTTPS tunnel (Cloudflare Tunnel / ngrok).\n\nRecommended: Run 'cloudflared tunnel --url http://localhost:11434' and paste the https://... tunnel URL here.`;
+      if (/localhost|127\.0\.0\.1|private|loopback/i.test(String(e.message))) {
+        msg += `\n\nLocal endpoints are probed server-side. If this is your own local AI server, start the backend with ALO_ALLOW_PRIVATE_UPSTREAM=true, or expose it through an HTTPS tunnel (cloudflared / ngrok) and paste the public URL.`;
       }
 
       setTestResult({ success: false, message: msg });
@@ -252,7 +239,7 @@ export default function CustomModelSettings({
     }
   };
 
-  const handleSaveForm = () => {
+  const handleSaveForm = async () => {
     if (!form.name.trim() || !form.baseUrl.trim()) {
       setTestResult({
         success: false,
@@ -277,8 +264,27 @@ export default function CustomModelSettings({
       form.fetchedModels?.[0] ||
       "auto-discovered";
 
+    // Credential isolation: a key typed into this dialog goes straight into the
+    // server-side encrypted vault and is NEVER carried on the provider object
+    // (which is persisted to localStorage without secrets).
+    const providerId = form.id || `custom-${Date.now()}`;
+    if (form.apiKey && form.apiKey.trim()) {
+      const stored = await setApiKey(providerId, form.apiKey.trim());
+      if (!stored) {
+        setTestResult({
+          success: false,
+          message: "Could not store the API key in the server vault. Nothing was saved — check the server logs and retry."
+        });
+        return;
+      }
+      logger.addLog("info", `Stored API key for "${form.name.trim()}" in the server-side vault.`, { providerId }, "CustomSettings");
+    }
+
     const normalizedProvider: CustomProvider = {
       ...form,
+      id: providerId,
+      apiKey: undefined,
+      hasKey: form.apiKey && form.apiKey.trim() ? true : form.hasKey,
       name: form.name.trim(),
       baseUrl: form.baseUrl.trim(),
       modelId: primaryModelId,
@@ -306,9 +312,14 @@ export default function CustomModelSettings({
   };
 
   const handleDelete = (index: number) => {
+    const removed = localProviders[index];
     const newList = localProviders.filter((_, i) => i !== index);
     setLocalProviders(newList);
     onSave(newList);
+    // Best-effort: also revoke the provider's key from the server-side vault.
+    if (removed?.id) {
+      deleteApiKey(removed.id).catch(() => undefined);
+    }
   };
 
   const toggleActive = (index: number) => {
@@ -545,9 +556,9 @@ export default function CustomModelSettings({
                     </label>
                     <input
                       type="password"
-                      value={form.apiKey}
+                      value={form.apiKey || ""}
                       onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
-                      placeholder="sk-... or optional bearer token"
+                      placeholder="Stored in server vault — leave blank to keep current"
                       className="w-full bg-[#1c1c24] border border-[#2d2d38] rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500 transition font-mono"
                     />
                   </div>

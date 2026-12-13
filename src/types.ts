@@ -381,7 +381,15 @@ export interface CustomProvider {
   id: string;
   name: string;
   baseUrl: string;
-  apiKey: string;
+  /**
+   * TRANSIENT ONLY — never persisted. The key is pushed straight into the
+   * server-side vault on save (POST /api/credentials) and stripped by
+   * `serializeCustomProviders()` before any storage write. Chat requests
+   * reference the provider by `id`; the server resolves the secret.
+   */
+  apiKey?: string;
+  /** True when the server-side vault holds a key for this provider. */
+  hasKey?: boolean;
   modelId: string;
   modelIds?: string[]; // One per line custom model IDs; leave empty for auto-discovery
   apiFormat?: CustomApiFormat;
@@ -520,6 +528,8 @@ export interface ProviderAccount {
   providerQuota?: ConfirmedProviderQuota;
   isActive: boolean;
   createdAt: string;
+  /** Last credential/config rotation or edit. Additive field; absent on legacy records. */
+  updatedAt?: string;
 }
 
 export type ProviderCapability =

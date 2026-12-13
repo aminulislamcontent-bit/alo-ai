@@ -27,6 +27,55 @@ export function browserVaultLabel(providerId: string): string {
   return `${BROWSER_VAULT_LABEL_PREFIX} (${providerId.toUpperCase()})`;
 }
 
+/**
+ * Masked metadata for every Browser Vault credential.
+ *
+ * SECURITY CONTRACT: this is the ONLY shape the HTTP layer may return.
+ * It is built exclusively from non-secret record fields (preview, status,
+ * timestamps) — `getStoredAccountSecret` is never called, so no decrypted
+ * key can leak through this path.
+ */
+export interface VaultCredentialMetadata {
+  providerId: string;
+  accountId: string;
+  /** Pre-masked preview stored at write time (e.g. "sk-abc...wxyz"), never derived by decrypting. */
+  keyPreview: string;
+  status: "active" | "disabled";
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export function listVaultCredentials(): VaultCredentialMetadata[] {
+  const out: VaultCredentialMetadata[] = [];
+  for (const account of loadGatewayStore().accounts) {
+    if (!account.label.startsWith(BROWSER_VAULT_LABEL_PREFIX)) continue;
+    if (account.authType !== "api_key") continue;
+    out.push({
+      providerId: account.provider.toLowerCase(),
+      accountId: account.id,
+      keyPreview: account.keyPreview || "••••",
+      status: account.isActive === false ? "disabled" : "active",
+      createdAt: (account as { createdAt?: string }).createdAt,
+      updatedAt: (account as { updatedAt?: string }).updatedAt
+    });
+  }
+  return out;
+}
+
+/**
+ * Server-side credential resolution for relay routes.
+ * Order: explicit caller-supplied key (server-to-server use only) → vault.
+ * The browser never supplies key material for stored providers.
+ */
+export function resolveVaultKey(explicit: unknown, ...providerIds: string[]): string {
+  if (typeof explicit === "string" && explicit.trim()) return explicit.trim();
+  for (const id of providerIds) {
+    const stored = readVaultKey(id);
+    if (stored) return stored;
+  }
+  return "";
+}
+
 /** Reads the operator's credentials straight from the encrypted store. */
 export function readVaultKeys(): Record<string, string> {
   const keys: Record<string, string> = {};

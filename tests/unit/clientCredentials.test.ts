@@ -71,16 +71,24 @@ describe("client credential storage", () => {
   it("never writes a provider key to localStorage", async () => {
     const mod = await import("../../src/lib/encryption");
     const originalFetch = globalThis.fetch;
+    // Phase 4 contract: the credentials API returns masked metadata only —
+    // a `keys` map must never appear in the response at all.
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ success: true, keys: { openai: "sk-vault" } }), {
-        status: 200,
-        headers: { "content-type": "application/json" }
-      })) as typeof fetch;
+      new Response(
+        JSON.stringify({
+          success: true,
+          providers: ["openai"],
+          credentials: [{ providerId: "openai", keyPreview: "sk-tes...abc1", status: "active" }]
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )) as typeof fetch;
 
     await mod.setApiKey("openai", "sk-should-never-be-stored");
-    await mod.loadApiKeys();
+    const providers = await mod.loadVaultProviders();
 
     globalThis.fetch = originalFetch;
+    assert.deepEqual(providers, ["openai"]);
+    assert.equal(mod.getVaultProviders().includes("openai"), true);
     for (const write of writes) {
       assert.equal(
         write.value.includes("sk-should-never-be-stored"),
@@ -89,6 +97,14 @@ describe("client credential storage", () => {
       );
     }
     assert.equal(storage.getItem("ai_nexus_keys_secure"), null);
+  });
+
+  it("exposes no accessor that returns key material", async () => {
+    const mod = await import("../../src/lib/encryption");
+    const exported = Object.keys(mod) as string[];
+    assert.equal(exported.includes("getApiKeys"), false, "getApiKeys must be gone");
+    assert.equal(exported.includes("loadApiKeys"), false, "loadApiKeys must be gone");
+    assert.equal(typeof (mod as any).getApiKeys, "undefined");
   });
 
   it("has no hardcoded fallback passphrase left in the module", async () => {

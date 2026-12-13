@@ -67,6 +67,15 @@
   },
   "description": "ALO AI \u2014 multi-provider AI orchestrator with a unified OpenAI/Anthropic/Gemini-compatible gateway, model routing and account failover.",
   "overrides": {
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1",
+    "postcss-selector-parser": "^6.1.5",
+    "readdir-glob@^3": {
+      "minimatch": "^11.0.8"
+    },
+    "exceljs": {
+      "archiver": "^8.0.0"
+    }
   }
 }

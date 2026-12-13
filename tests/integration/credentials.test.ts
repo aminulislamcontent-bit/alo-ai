@@ -31,19 +31,36 @@ describe("provider credential vault (replaces client-side key storage)", () => {
     assert.equal(del.status, 401);
   });
 
-  it("stores a key server-side and never writes it to the browser store", async () => {
+  it("stores a key server-side and returns masked metadata only (no plaintext)", async () => {
     const res = await fetch(url("/api/credentials"), {
       method: "POST",
       headers: adminHeaders(server),
       body: JSON.stringify({ providerId: "openai", key: SECRET })
     });
     assert.equal(res.status, 200);
-    const body = await res.json();
+    const rawPost = await res.text();
+    assert.equal(rawPost.includes(SECRET), false, "POST response leaked the plaintext key");
+    const body = JSON.parse(rawPost);
     assert.equal(body.success, true);
+    assert.equal(body.keys, undefined, "POST must not return a keys map");
 
     const read = await fetch(url("/api/credentials"), { headers: adminHeaders(server) });
-    const readBody = await read.json();
-    assert.equal(readBody.keys.openai, SECRET);
+    const rawGet = await read.text();
+    assert.equal(rawGet.includes(SECRET), false, "GET response leaked the plaintext key");
+    const readBody = JSON.parse(rawGet);
+    assert.equal(readBody.keys, undefined, "GET must not return a keys map");
+    assert.deepEqual(readBody.providers, ["openai"]);
+    const meta = readBody.credentials.find((c: any) => c.providerId === "openai");
+    assert.ok(meta, "expected credential metadata for openai");
+    assert.ok(meta.accountId, "metadata must include the account id");
+    assert.equal(meta.status, "active");
+    assert.ok(typeof meta.keyPreview === "string" && meta.keyPreview.length > 0);
+    assert.equal(
+      meta.keyPreview.includes(SECRET),
+      false,
+      "keyPreview must be a mask, not the secret"
+    );
+    assert.ok(meta.createdAt, "metadata must include timestamps");
   });
 
   it("encrypts the key at rest in the gateway store", () => {
@@ -57,17 +74,25 @@ describe("provider credential vault (replaces client-side key storage)", () => {
     assert.notEqual(account.encryptedSecret, SECRET);
   });
 
-  it("replaces instead of duplicating on re-entry", async () => {
-    await fetch(url("/api/credentials"), {
+  it("rotates in place (replaces instead of duplicating) with no plaintext in any response", async () => {
+    const ROTATED = "sk-rotated-value-abcdef";
+    const res = await fetch(url("/api/credentials"), {
       method: "POST",
       headers: adminHeaders(server),
-      body: JSON.stringify({ providerId: "openai", key: "sk-rotated-value-abcdef" })
+      body: JSON.stringify({ providerId: "openai", key: ROTATED })
     });
+    const rawPost = await res.text();
+    assert.equal(rawPost.includes(ROTATED), false, "rotation response leaked the new key");
     const read = await fetch(url("/api/credentials"), { headers: adminHeaders(server) });
-    const body = await read.json();
-    assert.equal(body.keys.openai, "sk-rotated-value-abcdef");
+    const rawGet = await read.text();
+    assert.equal(rawGet.includes(ROTATED), false, "GET response leaked the rotated key");
+    assert.equal(rawGet.includes(SECRET), false, "GET response still contains the old key");
     const parsed = JSON.parse(fs.readFileSync(path.join(server.dataDir, "alo_gateway_store.json"), "utf-8"));
     assert.equal(parsed.accounts.filter((a: any) => a.provider === "openai").length, 1);
+    // Preview must reflect the new key's mask while staying masked.
+    const meta = JSON.parse(rawGet).credentials.find((c: any) => c.providerId === "openai");
+    assert.ok(meta.keyPreview.startsWith("sk-rot"), `unexpected preview: ${meta.keyPreview}`);
+    assert.equal(meta.keyPreview.includes(ROTATED), false);
   });
 
   it("deletes a key on request", async () => {
@@ -76,9 +101,12 @@ describe("provider credential vault (replaces client-side key storage)", () => {
       headers: adminHeaders(server)
     });
     assert.equal(res.status, 200);
+    const raw = await res.text();
+    assert.equal(raw.includes("sk-rotated-value-abcdef"), false, "DELETE response leaked the key");
     const read = await fetch(url("/api/credentials"), { headers: adminHeaders(server) });
     const body = await read.json();
-    assert.equal(body.keys.openai, undefined);
+    assert.equal(body.providers.includes("openai"), false);
+    assert.equal(body.credentials.find((c: any) => c.providerId === "openai"), undefined);
   });
 
   it("rejects unsafe provider ids", async () => {

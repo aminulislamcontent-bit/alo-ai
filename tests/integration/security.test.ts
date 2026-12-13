@@ -194,6 +194,104 @@ describe("SSRF protection", () => {
   });
 });
 
+describe("SSRF Phase 4 (encoding + metadata + control-plane)", () => {
+  it("refuses decimal/hex-encoded loopback via /api/proxy-test", async () => {
+    for (const target of ["http://2130706433/", "http://0x7f000001/", "http://0177.0.0.1/"]) {
+      const res = await fetch(url("/api/proxy-test"), {
+        method: "POST",
+        headers: adminHeaders(server),
+        body: JSON.stringify({ url: target })
+      });
+      const body = await res.json();
+      assert.equal(body.success, false, target);
+      assert.match(String(body.error), /Refused/, `${target} -> ${body.error}`);
+    }
+  });
+
+  it("refuses 169.254.170.2 (AWS ECS metadata range) even as a bare address", async () => {
+    const res = await fetch(url("/api/proxy-test"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({ url: "http://169.254.170.2/v2/credentials" })
+    });
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.match(String(body.error), /Refused|metadata|link-local/i);
+  });
+
+  it("refuses IPv4-mapped metadata in /api/chat/custom", async () => {
+    const res = await fetch(url("/api/chat/custom"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({
+        baseUrl: "http://[::ffff:169.254.169.254]/",
+        modelId: "x",
+        messages: [{ role: "user", content: "hi" }]
+      })
+    });
+    const body = await res.text();
+    assert.match(body, /Refused|Unsafe|Blocked/, body.slice(0, 200));
+  });
+
+  it("refuses proxy registration to a private URL without the explicit allowPrivate opt-in", async () => {
+    const res = await fetch(url("/api/gateway/proxies"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({ name: "sneaky", url: "http://192.168.1.10:8080" })
+    });
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.match(String(body.error), /Unsafe proxy URL/);
+
+    // Explicit operator opt-in (local sidecar) is still possible:
+    const res2 = await fetch(url("/api/gateway/proxies"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({ name: "sidecar", url: "http://192.168.1.10:8080", allowPrivate: true })
+    });
+    const body2 = await res2.json();
+    assert.equal(body2.success, true, JSON.stringify(body2));
+  });
+
+  it("refuses a cloud provider baseUrl pointing at loopback (only local-AI providers may)", async () => {
+    const res = await fetch(url("/api/gateway/accounts"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({ id: "acc-ssrf-openai", provider: "openai", baseUrl: "http://127.0.0.1:9999" })
+    });
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.match(String(body.error), /Unsafe baseUrl/);
+
+    // The same loopback baseUrl is legitimate for a local-AI provider:
+    const res2 = await fetch(url("/api/gateway/accounts"), {
+      method: "POST",
+      headers: adminHeaders(server),
+      body: JSON.stringify({ id: "acc-ssrf-ollama", provider: "ollama", baseUrl: "http://127.0.0.1:11434" })
+    });
+    const body2 = await res2.json();
+    assert.equal(body2.success, true, JSON.stringify(body2));
+  });
+});
+
+describe("CSP (Phase 4)", () => {
+  it("serves the strict production policy", async () => {
+    const res = await fetch(url("/api/health"));
+    const csp = res.headers.get("content-security-policy") || "";
+    assert.ok(csp.length > 0, "CSP header must be set");
+    assert.ok(!csp.includes("unsafe-eval"), csp);
+    const script = csp.split(";").map((s) => s.trim()).find((s) => s.startsWith("script-src"));
+    assert.ok(script, csp);
+    assert.ok(!script.includes("unsafe-inline"), script);
+    assert.ok(!script.includes("unsafe-eval"), script);
+    assert.match(csp, /connect-src 'self'/);
+    assert.match(csp, /base-uri 'self'/);
+    assert.match(csp, /frame-src 'none'/);
+    assert.match(csp, /object-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+  });
+});
+
 describe("uploads", () => {
   it("accepts a supported file type", async () => {
     const form = new FormData();

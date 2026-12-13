@@ -981,7 +981,8 @@ export async function upsertProviderAccount(input: {
         needsReauth: hasNewSecret ? false : existing.needsReauth,
         healthStatus: hasNewSecret ? "unverified" : existing.healthStatus,
         encryptedSecret: nextSecret,
-        keyPreview: nextPreview
+        keyPreview: nextPreview,
+        updatedAt: now
       };
       store.accounts[existingIdx] = updated;
 
@@ -1026,7 +1027,8 @@ export async function upsertProviderAccount(input: {
       needsReauth: false,
       disabledReason: input.disabledReason,
       isActive: input.isActive !== false,
-      createdAt: now
+      createdAt: now,
+      updatedAt: now
     };
 
     store.accounts.push(created);

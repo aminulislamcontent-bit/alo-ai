@@ -32,6 +32,9 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
+      - name: Production advisory gate (critical/high)
+        run: node scripts/audit-gate.mjs
+
       - name: Unit tests
         run: npm run test:unit
 

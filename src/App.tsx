@@ -39,12 +39,20 @@ import { runSwarmTask } from "./core/swarm/runSwarmTask";
 import { extractMemories } from "./core/memory/memoryExtractor";
 import { routeModel, buildCascadeQueue, CascadeQueueEntry } from "./core/agents/modelRouter";
 import {
-  getApiKeys,
-  loadApiKeys,
+  loadVaultProviders,
   purgeLegacyCredentialCache,
   setApiKey,
   deleteApiKey
 } from "./lib/encryption";
+import {
+  PROVIDER_STORAGE_KEY,
+  readLegacyProviderSeed,
+  serializeCustomProviders,
+  migrateLegacyProviderKeys,
+  migrateLegacySessions,
+  purgeLegacyProviderStorage,
+  type ParsedCustomProviders
+} from "./lib/storageMigration";
 import { systemEvents } from "./core/utils/systemEvents";
 
 export function parseThinkingTags(text: string): { content: string; reasoning: string } {
@@ -174,17 +182,18 @@ function ConsoleApp() {
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [isCustomSettingsOpen, setIsCustomSettingsOpen] = useState(false);
   const [isLogsOpen, setIsLogsOpen] = useState(false);
-  const [customProviders, setCustomProviders] = useState<CustomProvider[]>(() => {
-    const savedCustom = localStorage.getItem("alo_ai_custom_providers") || localStorage.getItem("muah_ai_custom_providers");
-    if (savedCustom) {
-      try {
-        return JSON.parse(savedCustom);
-      } catch (e) {
-        console.error("Failed to parse custom providers", e);
-      }
-    }
-    return [];
-  });
+  // Captured during first render, before any effect can rewrite storage with a
+  // sanitized copy: holds the provider config plus any legacy browser-held keys
+  // that still need to migrate into the server-side vault.
+  const providerSeedRef = useRef<ParsedCustomProviders | null>(null);
+  if (providerSeedRef.current === null) {
+    providerSeedRef.current = readLegacyProviderSeed();
+  }
+  const [customProviders, setCustomProviders] = useState<CustomProvider[]>(
+    // Credential isolation: providers are parsed through the sanitizer so any
+    // legacy `apiKey` field is out of the in-memory model immediately.
+    () => providerSeedRef.current?.providers ?? []
+  );
 
   // Core Active Session state
   const [session, setSession] = useState<ChatSession>({
@@ -296,7 +305,9 @@ function ConsoleApp() {
   }, [sessions]);
 
   useEffect(() => {
-    localStorage.setItem("alo_ai_custom_providers", JSON.stringify(customProviders));
+    // Defensive: the serializer strips any transient apiKey field, so provider
+    // credentials can never be persisted to localStorage from this path.
+    localStorage.setItem(PROVIDER_STORAGE_KEY, serializeCustomProviders(customProviders));
   }, [customProviders]);
 
   useEffect(() => {
@@ -530,14 +541,14 @@ function ConsoleApp() {
   useEffect(() => {
     async function loadModels() {
       try {
-        const keysObj = getApiKeys();
+        // Credential isolation: only provider ids leave this module — the key
+        // itself never enters the browser, and validate-key resolves it
+        // server-side from the encrypted vault.
+        const providerIds = await loadVaultProviders();
         let allModels: ModelInfo[] = [];
 
-        for (const [providerId, customApiKey] of Object.entries(keysObj)) {
-          if (!customApiKey) continue;
+        for (const providerId of providerIds) {
           try {
-            // The key stays server-side: send only the provider id and let the
-            // server resolve the credential from its encrypted vault.
             const res = await fetch("/api/validate-key", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -610,21 +621,43 @@ function ConsoleApp() {
     };
   }, [hasSeenIntro]);
 
-  // Provider credentials live in the server-side encrypted vault. Remove any
-  // copy left behind by the old localStorage implementation, then hydrate the
-  // in-memory view (metadata only) from the server.
+  // Credential isolation boot sequence:
+  //  1. purge the old localStorage credential cache,
+  //  2. migrate any legacy browser-held provider keys (muah_ai_* / pre-isolation
+  //     entries) into the server-side encrypted vault — legacy entries are purged
+  //     only after EVERY key migrated successfully (idempotent, retried next boot),
+  //  3. hydrate the provider-id metadata (never key material) from the vault.
   useEffect(() => {
     purgeLegacyCredentialCache();
-    loadApiKeys()
-      .then((keysObj) => {
-        const providersWithKeys = Object.keys(keysObj);
+    (async () => {
+      const seed = providerSeedRef.current ?? { providers: [], pendingKeys: [] };
+      const outcome = await migrateLegacyProviderKeys(seed.pendingKeys, (id, key) => setApiKey(id, key));
+      if (outcome.purgeLegacy) {
+        // All legacy keys now live server-side: scrub the browser copy for good.
+        try {
+          localStorage.setItem(PROVIDER_STORAGE_KEY, serializeCustomProviders(seed.providers));
+        } catch {
+          /* storage unavailable */
+        }
+        purgeLegacyProviderStorage();
+      } else {
+        console.warn(
+          `[credential-migration] ${outcome.failedKeys.length} legacy provider key(s) not yet in the vault; ` +
+            `legacy storage kept intact and will be retried on next boot.`
+        );
+      }
+      migrateLegacySessions();
+      try {
+        const providersWithKeys = await loadVaultProviders();
         if (providersWithKeys.length > 0) {
           setProviders((prev) =>
             prev.map((p) => (providersWithKeys.includes(p.id) ? { ...p, hasKey: true } : p))
           );
         }
-      })
-      .catch((e) => console.error("Failed to load credential vault:", e));
+      } catch (e) {
+        console.error("Failed to load credential vault:", e);
+      }
+    })();
   }, []);
 
   // Update a single provider's API key
@@ -658,18 +691,12 @@ function ConsoleApp() {
     }]);
 
     try {
-      const keysObj = getApiKeys();
-      const customApiKey = keysObj[providerId];
-
-      if (!customApiKey) {
-        addSystemMessage(`[ERR] **${providerId.toUpperCase()} API Key Validation Failed:** Key cannot be empty.`);
-        return;
-      }
-
+      // Credential isolation: send only the provider id — the server resolves
+      // the key from its encrypted vault (400 when none is stored).
       const response = await fetch("/api/validate-key", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ providerId, customApiKey })
+        body: JSON.stringify({ providerId })
       });
 
       const text = await response.text();
@@ -899,51 +926,28 @@ function ConsoleApp() {
 
       const customReqStart = Date.now();
       try {
-        const isLocalhost = activeCustom.baseUrl.includes('localhost') || activeCustom.baseUrl.includes('127.0.0.1');
         const apiFormat = activeCustom.apiFormat || "openai-compatible";
-        let response;
-
-        if (isLocalhost && apiFormat === "openai-compatible" && !activeCustom.enableToolCalling && !activeCustom.enableWebServerTools) {
-          const targetUrl = activeCustom.baseUrl.endsWith("/chat/completions")
-            ? activeCustom.baseUrl
-            : activeCustom.baseUrl.replace(/\/+$/, "") + "/chat/completions";
-          response = await fetch(targetUrl, {
-            method: "POST",
-            headers: { 
-              "Content-Type": "application/json",
-              ...(activeCustom.apiKey ? { "Authorization": `Bearer ${activeCustom.apiKey}` } : {})
-            },
-            signal: controller.signal,
-            body: JSON.stringify({
-              model: customModelId,
-              messages: [
-                ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
-                ...apiHistory,
-                { role: "user", content: textToProcess }
-              ],
-              stream: false
-            })
-          });
-        } else {
-          // Proxy through server (CORS bypass + format translation + web server tools + tool-calling loop)
-          response = await fetch("/api/chat/custom", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              baseUrl: activeCustom.baseUrl,
-              apiKey: activeCustom.apiKey,
-              modelId: customModelId,
-              apiFormat,
-              contextWindow: activeCustom.contextWindow || 32768,
-              enableToolCalling: activeCustom.enableToolCalling ?? true,
-              enableWebServerTools: activeCustom.enableWebServerTools ?? false,
-              systemInstruction: customSystemInstruction || systemInstruction,
-              messages: [...apiHistory, { role: "user", content: textToProcess }],
-              stream: false
-            })
-          });
-        }
+        // Credential isolation: always relay through the server. The browser
+        // sends only the provider id — the server resolves the key from its
+        // encrypted vault (this also keeps connect-src 'self'-able and applies
+        // the SSRF gate to every custom upstream, including localhost runners).
+        const response = await fetch("/api/chat/custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            baseUrl: activeCustom.baseUrl,
+            customProviderId: activeCustom.id,
+            modelId: customModelId,
+            apiFormat,
+            contextWindow: activeCustom.contextWindow || 32768,
+            enableToolCalling: activeCustom.enableToolCalling ?? true,
+            enableWebServerTools: activeCustom.enableWebServerTools ?? false,
+            systemInstruction: customSystemInstruction || systemInstruction,
+            messages: [...apiHistory, { role: "user", content: textToProcess }],
+            stream: false
+          })
+        });
 
         const responseText = await response.text();
         
@@ -1009,7 +1013,6 @@ function ConsoleApp() {
 
         // Cloud Fallback chain (e.g., OpenRouter / Groq / Gemini) when free/cloud GPU session times out
         const fallbacks = activeCustom.fallbackModels || [];
-        const keysObj = getApiKeys();
         let fallbackSucceeded = false;
 
         for (const fbId of fallbacks) {
@@ -1017,7 +1020,6 @@ function ConsoleApp() {
           const inferredProvider =
             fbModelInfo?.provider ||
             (fbId.includes("/") ? "openrouter" : fbId.startsWith("gemini") ? "google" : fbId.startsWith("claude") ? "anthropic" : fbId.startsWith("deepseek") ? "deepseek" : fbId.includes("llama") || fbId.includes("mixtral") ? "groq" : "openai");
-          const fbKey = keysObj[inferredProvider] || "";
 
           try {
             logger.warn(`[Fallback] GPU "${activeCustom.name}" failed (${err.message}). Failing over to ${fbId} (${inferredProvider}).`);
@@ -1029,7 +1031,6 @@ function ConsoleApp() {
                 messages: [...apiHistory, { role: "user", content: textToProcess }],
                 modelId: fbId,
                 providerId: inferredProvider,
-                customApiKey: fbKey,
                 routingMode: "manuel",
                 aiMode,
                 effortLevel,
@@ -1317,19 +1318,11 @@ function ConsoleApp() {
         // Use selected model if available, otherwise fallback
         const activeModelId = session.activeModelIds[0] || "gpt-4o";
         const activeModelInfo = models.find((m) => m.id === activeModelId) || models[0];
-        let customApiKey = "";
-        try {
-          const keysObj = getApiKeys();
-          customApiKey = activeModelInfo ? (keysObj[activeModelInfo.provider] || "") : "";
-        } catch (e) {
-          console.error("Error reading credentials cache in agent:", e);
-        }
 
         await runAgentTask(textToProcess, {
           files: filesToSend,
           modelId: activeModelId,
           providerId: activeModelInfo?.provider,
-          customApiKey,
           onProgress: (progressTask) => {
             setSession((prevSession) => {
               const updatedMessages = prevSession.messages.map((msg) => {
@@ -1440,8 +1433,9 @@ function ConsoleApp() {
           : session.activeModelIds[0] || "gpt-4o";
       let routingReason = "";
       
-      const keysObj = getApiKeys();
-      const hasKeys = Object.entries(keysObj).filter(([_, v]) => !!v).map(([k, _]) => k);
+      // Credential isolation: cascade routing only needs to know WHICH
+      // providers have a stored key — never the key itself.
+      const hasKeys = await loadVaultProviders();
 
       let queueEntries: CascadeQueueEntry[] = [];
 
@@ -1617,7 +1611,6 @@ function ConsoleApp() {
 
           const activeModelInfo = models.find((m) => m.id === modelId);
           const providerId = activeModelInfo?.provider || "openai";
-          const customApiKey = keysObj[providerId] || "";
 
           const estimateTokensAndCost = (outText: string) => {
             const inTokens = Math.max(1, Math.ceil((userPayloadText.length + (finalSystemInstruction?.length || 0)) / 4));
@@ -1640,7 +1633,7 @@ function ConsoleApp() {
                 signal: controller.signal,
                 body: JSON.stringify({
                   baseUrl: matchedCustom.baseUrl,
-                  apiKey: matchedCustom.apiKey,
+                  customProviderId: matchedCustom.id,
                   modelId,
                   apiFormat,
                   contextWindow: matchedCustom.contextWindow || 32768,
@@ -1700,7 +1693,6 @@ function ConsoleApp() {
                 messages: [...apiHistory, { role: "user", content: userPayloadText }],
                 modelId: modelId,
                 providerId: providerId,
-                customApiKey,
                 routingMode,
                 aiMode,
                 effortLevel,
@@ -1945,7 +1937,6 @@ function ConsoleApp() {
           const entry = queueEntries[queueIndex];
           const currentModelId = entry.modelId;
           const providerId = entry.providerId;
-          const customApiKey = keysObj[providerId] || "";
           const tierLabel = entry.tier === "free" ? "FREE" : "PAID";
 
           const openRouterFallbacks =
@@ -1971,7 +1962,6 @@ function ConsoleApp() {
                 messages: [...apiHistory, { role: "user", content: text.trim() || "Inspect and analyze attached files." }],
                 modelId: currentModelId,
                 providerId: providerId,
-                customApiKey,
                 routingMode,
                 aiMode,
                 effortLevel,
@@ -2099,12 +2089,12 @@ function ConsoleApp() {
                         }));
 
                         // Background Memory Extraction
-                        const keysObjMem = getApiKeys();
-                        const apiKey = keysObjMem["openai"] || keysObjMem["anthropic"] || keysObjMem["google"] || "";
+                        // Credential isolation: no key material in the request —
+                        // the server resolves its own extraction credential.
                         fetch("/api/memory/extract", {
                           method: "POST",
                           headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ messages: [...apiHistory, { role: "user", content: text }, { role: "assistant", content: finalContentToParse }], apiKey })
+                          body: JSON.stringify({ messages: [...apiHistory, { role: "user", content: text }, { role: "assistant", content: finalContentToParse }] })
                         }).catch(e => console.error("Memory extract error:", e));
                       } else if (data.type === "error") {
                         streamError = data.message || "Upstream provider stream failed.";
@@ -2176,12 +2166,12 @@ function ConsoleApp() {
                   messages: [...prev.messages, assistantMsg]
                 }));
 
-                const keysObjMem = getApiKeys();
-                const apiKey = keysObjMem["openai"] || keysObjMem["anthropic"] || keysObjMem["google"] || "";
+                // Credential isolation: no key material in the request —
+                // the server resolves its own extraction credential.
                 fetch("/api/memory/extract", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ messages: [...apiHistory, { role: "user", content: text }, { role: "assistant", content: finalContent }], apiKey })
+                  body: JSON.stringify({ messages: [...apiHistory, { role: "user", content: text }, { role: "assistant", content: finalContent }] })
                 }).catch(e => console.error("Memory extract error:", e));
 
                 success = true;
@@ -2337,12 +2327,10 @@ function ConsoleApp() {
   // Image Generation handler (G.1)
   const handleGenerateImage = async (prompt: string) => {
     try {
-      const keysObj = getApiKeys();
-      const apiKey = keysObj["openai"] || keysObj["anthropic"] || keysObj["google"] || "";
       const res = await fetch("/api/media/generate-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, apiKey })
+        body: JSON.stringify({ prompt })
       });
       return await res.json();
     } catch (err: any) {
@@ -2353,12 +2341,10 @@ function ConsoleApp() {
   // Text-to-Speech handler (G.2 / Speech-to-Speech)
   const handleSynthesizeSpeech = async (text: string, lang: string = "en-US") => {
     try {
-      const keysObj = getApiKeys();
-      const apiKey = keysObj["openai"] || keysObj["anthropic"] || keysObj["google"] || "";
       const res = await fetch("/api/media/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, apiKey })
+        body: JSON.stringify({ text })
       });
       const data = await res.json();
       if (data && data.success) {
@@ -2525,7 +2511,6 @@ function ConsoleApp() {
               onClearCooldowns={() => setCooldownMap({})}
               onUpdateApiKey={handleUpdateApiKey}
               onValidateKey={handleValidateKey}
-              openRouterApiKey={getApiKeys()["openrouter"] || ""}
               onOpenRoutingHub={() => setActivePanel("routing")}
               onSelectModelAndChat={(modelId) => {
                 handleSelectModel(modelId);

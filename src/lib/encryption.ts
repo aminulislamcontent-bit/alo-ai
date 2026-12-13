@@ -9,10 +9,15 @@
  * localStorage (any XSS, any shared browser profile, any extension) could
  * decrypt every provider key. That is not encryption, it is obfuscation.
  *
- * Provider keys now live in the server-side encrypted store only. The browser
- * never keeps them. `getApiKeys()` / `setApiKeys()` are kept as a thin, explicit
- * shim so callers that need a key for a single request can pull it from the
- * server-side vault; nothing is written back to localStorage.
+ * CREDENTIAL ISOLATION (Phase 4)
+ * ------------------------------
+ * Provider keys live ONLY in the server-side encrypted vault. This module:
+ *  - never holds key material (no `getApiKeys()`-style accessor exists),
+ *  - exposes the *set of provider ids* that have a stored key,
+ *  - stores/removes credentials through `/api/credentials`, which returns
+ *    masked metadata only (provider id, account id, preview, status, times).
+ * Upstream key resolution happens exclusively on the server inside the relay
+ * routes (`resolveVaultKey`), so chat requests never carry provider secrets.
  */
 export const LEGACY_STORAGE_KEYS = ["ai_nexus_keys_secure", "ai_nexus_keys", "ai_nexus_device_id"] as const;
 
@@ -43,31 +48,31 @@ export const hasLegacyCredentialCache = (): boolean => {
   });
 };
 
-let cachedVaultKeys: Record<string, string> | null = null;
+let cachedProviders: string[] = [];
 
-/** Hydrates the in-memory cache from the server-side encrypted vault. */
-export const loadApiKeys = async (): Promise<Record<string, string>> => {
+/**
+ * Hydrates the in-memory provider-id list from the server-side vault.
+ * Returns provider ids only — never key material.
+ */
+export const loadVaultProviders = async (): Promise<string[]> => {
   try {
     const res = await fetch("/api/credentials", { headers: { accept: "application/json" } });
-    if (!res.ok) return cachedVaultKeys || {};
+    if (!res.ok) return cachedProviders;
     const body = await res.json();
-    cachedVaultKeys = (body?.keys as Record<string, string>) || {};
-    return cachedVaultKeys;
+    cachedProviders = Array.isArray(body?.providers) ? body.providers.map(String) : [];
+    return cachedProviders;
   } catch {
-    return cachedVaultKeys || {};
+    return cachedProviders;
   }
 };
 
-/**
- * Synchronous in-memory view. Never touches localStorage. Call `loadApiKeys()`
- * once at boot; afterwards this reflects the server-side vault.
- */
-export const getApiKeys = (): Record<string, string> => cachedVaultKeys || {};
+/** Synchronous view of which providers currently have a stored key. */
+export const getVaultProviders = (): string[] => cachedProviders;
 
-/**
- * Stores provider credentials in the server-side encrypted store.
- * They are never written to the browser.
- */
+/** True when the vault holds a key for the given provider id. */
+export const hasVaultKey = (providerId: string): boolean => cachedProviders.includes(providerId);
+
+/** Stores a provider credential in the server-side encrypted store. */
 export const setApiKey = async (providerId: string, key: string): Promise<boolean> => {
   try {
     const res = await fetch("/api/credentials", {
@@ -77,7 +82,7 @@ export const setApiKey = async (providerId: string, key: string): Promise<boolea
     });
     if (!res.ok) return false;
     const body = await res.json();
-    if (body?.keys) cachedVaultKeys = body.keys;
+    if (Array.isArray(body?.providers)) cachedProviders = body.providers.map(String);
     return body?.success !== false;
   } catch {
     return false;
@@ -85,17 +90,13 @@ export const setApiKey = async (providerId: string, key: string): Promise<boolea
 };
 
 /** Removes a provider credential from the server-side store. */
-export const setApiKeys = async (keys: Record<string, string>): Promise<boolean> => {
-  let ok = true;
-  for (const [providerId, key] of Object.entries(keys)) {
-    if (!(await setApiKey(providerId, key))) ok = false;
-  }
-  return ok;
-};
-
 export const deleteApiKey = async (providerId: string): Promise<boolean> => {
   try {
     const res = await fetch(`/api/credentials/${encodeURIComponent(providerId)}`, { method: "DELETE" });
+    if (res.ok) {
+      const body = await res.json().catch(() => null);
+      if (Array.isArray(body?.providers)) cachedProviders = body.providers.map(String);
+    }
     return res.ok;
   } catch {
     return false;

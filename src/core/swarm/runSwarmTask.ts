@@ -23,15 +23,14 @@ export async function runSwarmTask(
   if (onProgress) onProgress({ ...task });
 
   try {
-    const { getApiKeys } = await import("../../lib/encryption.js");
-    const keysObj = getApiKeys();
-    const apiKey = keysObj["openai"] || keysObj["openrouter"] || keysObj["anthropic"] || keysObj["google"]; // Best effort fallback
+    // Credential isolation: /api/swarm/run resolves its provider credential
+    // from the server-side vault; no key material leaves the server.
     const response = await fetch("/api/swarm/run", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ taskDescription: goal, apiKey })
+      body: JSON.stringify({ taskDescription: goal })
     });
 
     if (!response.ok) {
