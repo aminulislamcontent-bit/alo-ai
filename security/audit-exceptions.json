@@ -1,0 +1,42 @@
+[
+  {
+    "package": "css-what",
+    "advisories": ["GHSA-4x64-245j-54h4", "GHSA-2xp8-p559-r942", "GHSA-9j36-46c5-8qff"],
+    "severity": "moderate",
+    "exposure": "Server-side HTML selector parsing in src/core/search (Scraper/DuckDuckGoProvider). The fix (css-what 8.1.0) is ESM-only; forcing it through an override breaks the CJS css-select@5/cheerio chain at require time. Attack requires feeding crafted HTML to the scraper (search-engine results or admin-triggered fetch); impact is parser DoS or selector-scope escape inside the scraper, not credential or data exfiltration.",
+    "mitigation": "Scraped payloads are size-capped upstream; scraper output is rendered as text, not executed as CSS; the search surface is admin/session-gated. Will be cleared by the next cheerio major upgrade that supports css-what >= 8.1.0.",
+    "owner": "repo owner (ALO Labs)",
+    "expires": "2027-03-12",
+    "raised": "2026-12-12"
+  },
+  {
+    "package": "cheerio",
+    "advisories": [],
+    "severity": "moderate",
+    "exposure": "Transitive aggregator of the css-what advisory above (cheerio -> cheerio-select -> css-select -> css-what). Same surface and impact as css-what.",
+    "mitigation": "Same as css-what entry; replaced together on the cheerio upgrade.",
+    "owner": "repo owner (ALO Labs)",
+    "expires": "2027-03-12",
+    "raised": "2026-12-12"
+  },
+  {
+    "package": "cheerio-select",
+    "advisories": [],
+    "severity": "moderate",
+    "exposure": "Transitive aggregator of the css-what advisory (see css-what entry).",
+    "mitigation": "Same as css-what entry; replaced together on the cheerio upgrade.",
+    "owner": "repo owner (ALO Labs)",
+    "expires": "2027-03-12",
+    "raised": "2026-12-12"
+  },
+  {
+    "package": "css-select",
+    "advisories": [],
+    "severity": "moderate",
+    "exposure": "Direct parent of css-what in the cheerio chain (see css-what entry).",
+    "mitigation": "Same as css-what entry; replaced together on the cheerio upgrade.",
+    "owner": "repo owner (ALO Labs)",
+    "expires": "2027-03-12",
+    "raised": "2026-12-12"
+  }
+]

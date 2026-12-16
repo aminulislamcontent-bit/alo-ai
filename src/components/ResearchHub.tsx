@@ -9,7 +9,6 @@ import {
   Globe,
   Clock
 } from "lucide-react";
-import { getApiKeys } from "../lib/encryption";
 
 interface ResearchHubProps {
   onDeepResearch?: (topic: string) => Promise<any>;
@@ -57,15 +56,14 @@ export default function ResearchHub({ onDeepResearch }: ResearchHubProps = {}) {
     const startTime = Date.now();
 
     try {
-      const keysObj = getApiKeys();
-      const apiKey = keysObj["openai"] || keysObj["anthropic"] || keysObj["google"] || "";
+      // Credential isolation: no key material in the request — /api/tool/run
+      // resolves its provider credential from the server-side vault.
       const res = await fetch("/api/tool/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           toolId: "web_search_tool",
-          input: { query: topic },
-          apiKey
+          input: { query: topic }
         })
       });
 

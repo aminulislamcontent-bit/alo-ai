@@ -31,22 +31,12 @@ export async function runTool(toolId: string, input: any, options?: { apiKey?: s
   // Client-side execution: call the server API
   if (typeof window !== "undefined") {
     try {
-      let apiKey = options?.apiKey;
-      if (!apiKey) {
-        // Fallback to local storage if not explicitly passed
-        try {
-          const { getApiKeys } = await import("../../lib/encryption.js");
-          const keysObj = getApiKeys();
-          apiKey = keysObj["openai"] || keysObj["openrouter"] || keysObj["anthropic"] || keysObj["google"]; // Best effort fallback
-        } catch(e) {
-          console.warn("Failed to load secure API keys in runTool", e);
-        }
-      }
-
+      // Credential isolation: never read key material on the client. The
+      // server resolves the tool credential from its encrypted vault.
       const response = await fetch("/api/tool/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ toolId, input, apiKey })
+        body: JSON.stringify({ toolId, input, apiKey: options?.apiKey })
       });
 
       if (!response.ok) {

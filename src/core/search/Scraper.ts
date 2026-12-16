@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { safeFetch } from "../security/safeFetch";
 
 export class Scraper {
   private static BLOCKED_HOSTS = [
@@ -41,13 +42,20 @@ export class Scraper {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-      const response = await fetch(urlStr, {
+      // safeFetch enforces SSRF rules against every resolved address, pins
+      // the validated IP for the connection (DNS-rebinding safe) and
+      // re-validates each redirect hop — the legacy BLOCKED_HOSTS list only
+      // covered a few literal strings.
+      const response = await safeFetch(urlStr, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
           "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
         },
-        signal: controller.signal
+        signal: controller.signal,
+        allowPrivate: false,
+        allowHttp: true,
+        timeoutMs: timeout
       });
 
       clearTimeout(timeoutId);

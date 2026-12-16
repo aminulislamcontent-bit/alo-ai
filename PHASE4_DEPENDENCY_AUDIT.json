@@ -1,0 +1,65 @@
+{
+  "report": "PHASE4_DEPENDENCY_AUDIT",
+  "generated": "2026-12-12",
+  "branch": "arena/e4b17b56-alo-ai",
+  "environment": {
+    "node": "v22.22.3",
+    "npmRegistry": "registry.npmjs.org",
+    "note": "Full and prod audit JSONs were byte-identical in structure — dev dependencies carry no advisories of their own."
+  },
+  "artifacts": {
+    "auditFull": "security/npm-audit-full.json",
+    "auditProd": "security/npm-audit-prod.json",
+    "dependencyTree": "security/npm-ls-all.txt",
+    "gateScript": "scripts/audit-gate.mjs",
+    "exceptionsFile": "security/audit-exceptions.json",
+    "ciStep": ".github/workflows/pr-check.yml → 'Production advisory gate (critical/high)'"
+  },
+  "counts": {
+    "before": { "info": 0, "low": 0, "moderate": 16, "high": 2, "critical": 0, "total": 18,
+      "highDetail": ["exceljs (via archiver@5 / glob@7 chain)", "unzipper <=0.12.4 (GHSA advisory)"] },
+    "after": { "info": 0, "low": 0, "moderate": 4, "high": 0, "critical": 0, "total": 4,
+      "source": "npm audit --omit=dev, re-run after overrides; gate PASS" }
+  },
+  "remediation": {
+    "method": "package.json overrides only — never `npm audit fix --force`",
+    "lockfile": "package-lock.json updated in the same commits; `npm ci` reproduces",
+    "overrides": [
+      { "package": "unzipper", "from": "<=0.12.4", "to": "^0.12.5", "rationale": "clears the high advisory; only consumer is exceljs streaming workbook-reader (unused by the app)" },
+      { "package": "uuid", "to": "^11.1.1", "rationale": "exceljs pins uuid@^3 (codeql high chain); exceljs only uses v4() which is API-identical in v11 — verified by xlsx round-trip tests" },
+      { "package": "exceljs.archiver (scoped)", "to": "^8.0.0", "rationale": "exceljs's archiver@5 chain (archiver-utils/glob@7/zip-stream) cleared; exceljs read/write uses jszip (verified: xlsx.js requires jszip only); the archiver consumer (streaming WorkbookWriter) is not referenced anywhere in the app — exceljs.WorkbookWriter is not even exported by the main entry" },
+      { "package": "postcss-selector-parser", "to": "^6.1.5", "rationale": "clears the @tailwindcss/typography advisory, v6-safe minor" },
+      { "package": "readdir-glob@^3.minimatch", "to": "^11.0.8", "rationale": "clears GHSA-g3hv/c859 in the top-level archiver@8 tree; readdir-glob uses the stable Minimatch class API (CJS require verified)" },
+      { "package": "dompurify", "to": "^3.5.1", "rationale": "earlier advisory, kept pinned" }
+    ],
+    "proxyAddr": {
+      "checked": "2026-12-12",
+      "installed": "2.0.8 (express dep)",
+      "finding": "NO active advisory on the installed version — nothing to remediate; recorded so the review item is not silently dropped."
+    },
+    "verification": [
+      "node round-trip: ExcelJS load + writeBuffer (6404-byte workbook) — PASS",
+      "tests/unit/documents.test.ts — 'Excel workbooks (exceljs under dependency overrides)': buffer round-trip + writeFile round-trip — PASS",
+      "tests/unit/zipTools.test.ts + tests/unit/documents.test.ts zip/PDF suites — 9/9 PASS under archiver@8"
+    ]
+  },
+  "unresolved": [
+    {
+      "packages": ["css-what", "css-select", "cheerio-select", "cheerio"],
+      "severity": "moderate",
+      "advisories": ["GHSA-4x64-245j-54h4", "GHSA-2xp8-p559-r942", "GHSA-9j36-46c5-8qff"],
+      "exposure": "Server-side HTML selector parsing in src/core/search (Scraper, DuckDuckGoProvider). The fix (css-what 8.1.0) is ESM-only; forcing it under css-select@5 (CJS) breaks require(). Impact is scraper DoS / selector-scope escape on attacker-influenced HTML — not credential or data exfiltration.",
+      "mitigation": "Scraper output is rendered as text (never executed as CSS); scraping is session-gated; size-capped upstream. Cleared by the next cheerio major that supports css-what >= 8.1.0.",
+      "owner": "repo owner (ALO Labs)",
+      "expiry": "2027-03-12",
+      "exceptionRecord": "security/audit-exceptions.json (4 entries, all fields present)"
+    }
+  ],
+  "gate": {
+    "policy": "FAIL on any production critical/high without an unexpired exception; FAIL on any expired exception (forces review); moderates are not gated but must be documented.",
+    "tests": "tests/unit/auditGate.test.ts (6 tests: unexcepted high fails, unexpired exception passes, expired fails, moderates pass, wrong-package exception rejected, real-artifact run passes)",
+    "lastRun": { "command": "node scripts/audit-gate.mjs", "result": "PASS", "prod": "critical=0 high=0 moderate=4 low=0" }
+  },
+  "honestStatement": "All production CRITICAL and HIGH advisories are resolved (0/0). Four MODERATE advisories remain in the cheerio/css-what chain, documented as time-boxed exceptions with owner and expiry. No claim is made that every advisory in the tree is fixed; dev dependency tree carries no additional advisories.",
+  "status": "PARTIALLY FIXED — highs/criticals VERIFIED FIXED, moderate chain documented"
+}

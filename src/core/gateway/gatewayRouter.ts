@@ -45,6 +45,8 @@ import {
 } from "./gatewayEngine";
 import { checkUpstreamUrl } from "../security/ssrf";
 import { requireAdminOrSession } from "../security/auth";
+import { readVaultKey, readVaultKeys } from "../security/credentialVault";
+import { wrapAsyncRoutes } from "../utils/asyncRoute";
 import {
   formatAnthropicResponse,
   formatGeminiResponse,
@@ -80,8 +82,14 @@ function extractIncomingAloKey(req: express.Request): string {
 const IMAGE_GEN_MODEL_ID = "imagen-3.0-generate-002";
 
 /** DNS-aware URL gate for control-plane inputs (accounts, proxies, plugins). */
-async function rejectUnsafeUrl(url: string): Promise<string | null> {
-  const result = await checkUpstreamUrl(url, { allowPrivate: true, allowHttp: true });
+// Providers whose base URLs are legitimately local (loopback / RFC1918):
+// explicitly authorized local-AI integrations. Every other provider's
+// baseUrl must be a public address — no blanket allowPrivate:true on this
+// control plane (Phase 4).
+const LOCAL_AI_PROVIDERS = new Set(["ollama", "lmstudio", "vllm", "custom"]);
+
+async function rejectUnsafeUrl(url: string, allowPrivate = false): Promise<string | null> {
+  const result = await checkUpstreamUrl(url, { allowPrivate, allowHttp: true });
   return result.ok ? null : result.reason || "Unsafe or invalid URL";
 }
 
@@ -951,6 +959,9 @@ export function createUnifiedGatewayV1Router() {
     }
   });
 
+  // Phase 2: every handler above now funnels rejections to the centralised
+  // error middleware (idempotent; covers handlers that predate the wrapper).
+  wrapAsyncRoutes(router);
   return router;
 }
 
@@ -1099,7 +1110,7 @@ export function createGatewayControlRouter() {
       return res.status(400).json({ success: false, error: "provider is required." });
     }
     if (baseUrl && typeof baseUrl === "string" && baseUrl.trim()) {
-      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim());
+      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim(), LOCAL_AI_PROVIDERS.has(String(provider)));
       if (unsafeBase) return res.status(400).json({ success: false, error: `Unsafe baseUrl: ${unsafeBase}` });
     }
 
@@ -1129,7 +1140,7 @@ export function createGatewayControlRouter() {
     const { label, secretKey, baseUrl, priority, weight, rpmLimit, dailyTokenQuota, expiresAt, disabledReason, isActive } =
       req.body || {};
     if (baseUrl && typeof baseUrl === "string" && baseUrl.trim()) {
-      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim());
+      const unsafeBase = await rejectUnsafeUrl(baseUrl.trim(), LOCAL_AI_PROVIDERS.has(String(existing.provider)));
       if (unsafeBase) return res.status(400).json({ success: false, error: `Unsafe baseUrl: ${unsafeBase}` });
     }
     const updated = await upsertProviderAccount({
@@ -1172,7 +1183,11 @@ export function createGatewayControlRouter() {
   });
 
   router.post("/accounts/sync-browser", async (req, res) => {
-    const { keys = {}, customProviders = [] } = req.body || {};
+    const { customProviders = [] } = req.body || {};
+    // Credential isolation: the browser no longer holds vault keys, so the
+    // request body is never a source of secrets. Read them server-side from
+    // the encrypted vault instead (any `keys` field in the body is ignored).
+    const keys = readVaultKeys();
     const snapBefore = getPublicGatewaySnapshot();
     let importedCount = 0;
 
@@ -1200,16 +1215,18 @@ export function createGatewayControlRouter() {
     if (Array.isArray(customProviders)) {
       for (const cp of customProviders) {
         if (!cp?.baseUrl) continue;
-        if (await rejectUnsafeUrl(String(cp.baseUrl))) continue;
+        // Custom providers are the operator's own GPU/local-AI integrations —
+        // the explicit local-AI exception applies (metadata/link-local still blocked).
+        if (await rejectUnsafeUrl(String(cp.baseUrl), true)) continue;
         const label = `GPU: ${cp.name || cp.modelId || "Custom"}`;
         const existing = snapBefore.accounts.find((a) => a.label === label);
         if (!existing) {
           await upsertProviderAccount({
             provider: "custom",
             label,
-            authType: "custom_gpu",
-            secretKey: cp.apiKey || "",
-            baseUrl: cp.baseUrl,
+          authType: "custom_gpu",
+          secretKey: readVaultKey(String(cp.id || "")) || cp.apiKey || "",
+          baseUrl: cp.baseUrl,
             priority: 2,
             weight: 100
           });
@@ -1272,7 +1289,13 @@ export function createGatewayControlRouter() {
     if (!body?.name || !body?.url || typeof body.url !== "string") {
       return res.status(400).json({ success: false, error: "Valid proxy name and URL are required." });
     }
-    const unsafeProxy = await checkUpstreamUrl(body.url, { allowPrivate: true, allowHttp: true });
+    // Proxy nodes are public by default; a private/sidecar proxy requires the
+    // operator to explicitly opt in with allowPrivate:true (Phase 4: no
+    // blanket allowPrivate on public-facing control-plane routes).
+    const unsafeProxy = await checkUpstreamUrl(body.url, {
+      allowPrivate: (body as { allowPrivate?: boolean }).allowPrivate === true,
+      allowHttp: true
+    });
     if (!unsafeProxy.ok) {
       return res.status(400).json({ success: false, error: `Unsafe proxy URL: ${unsafeProxy.reason}` });
     }
@@ -1412,5 +1435,7 @@ export function createGatewayControlRouter() {
     return res.json({ success: true, state: getPublicGatewaySnapshot() });
   });
 
+  // Phase 2: rejection capture for the whole control plane (idempotent).
+  wrapAsyncRoutes(router);
   return router;
 }

@@ -36,6 +36,39 @@ describe("ZIP generation (archiver v8)", () => {
   });
 });
 
+describe("Excel workbooks (exceljs under dependency overrides)", () => {
+  it("round-trips an xlsx buffer through load + writeBuffer", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Data");
+    ws.addRow(["name", "value"]);
+    ws.addRow(["alpha", 42]);
+    const buf = await wb.xlsx.writeBuffer();
+
+    const readBack = new ExcelJS.Workbook();
+    await readBack.xlsx.load(buf);
+    const sheet = readBack.getWorksheet("Data");
+    assert.equal(sheet?.getRow(1).getCell(1).value, "name");
+    assert.equal(sheet?.getRow(2).getCell(2).value, 42);
+  });
+
+  it("writes an xlsx file to disk (writeFile path used by /api/files/generate)", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "alo-xlsx-"));
+    const file = path.join(dir, "out.xlsx");
+    try {
+      const wb = new ExcelJS.Workbook();
+      wb.addWorksheet("S").addRow(["ok"]);
+      await wb.xlsx.writeFile(file);
+      const readBack = new ExcelJS.Workbook();
+      await readBack.xlsx.load(fs.readFileSync(file));
+      assert.equal(readBack.getWorksheet("S")?.getRow(1).getCell(1).value, "ok");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("PDF extraction (pdf-parse v2)", () => {
   it("extracts text from a valid PDF", async () => {
     const text = await extractPdfText(makeTestPdf("Hello ALO PDF extraction"));
