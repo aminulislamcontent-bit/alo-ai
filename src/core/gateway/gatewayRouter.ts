@@ -1104,6 +1104,8 @@ export function createGatewayControlRouter() {
       proxyPoolId,
       rpmLimit,
       dailyTokenQuota,
+      quotaWindow,
+      windowTokenQuota,
       expiresAt,
       isActive
     } = req.body || {};
@@ -1128,6 +1130,8 @@ export function createGatewayControlRouter() {
       proxyPoolId,
       rpmLimit,
       dailyTokenQuota,
+      quotaWindow: quotaWindow === "day" || quotaWindow === "week" || quotaWindow === "month" ? quotaWindow : undefined,
+      windowTokenQuota,
       expiresAt,
       isActive
     });
@@ -1139,7 +1143,7 @@ export function createGatewayControlRouter() {
     const store = loadGatewayStore();
     const existing = store.accounts.find((a) => a.id === req.params.id);
     if (!existing) return res.status(404).json({ success: false, error: "Account not found." });
-    const { label, secretKey, baseUrl, priority, weight, rpmLimit, dailyTokenQuota, expiresAt, disabledReason, isActive } =
+    const { label, secretKey, baseUrl, priority, weight, rpmLimit, dailyTokenQuota, quotaWindow, windowTokenQuota, expiresAt, disabledReason, isActive } =
       req.body || {};
     if (baseUrl && typeof baseUrl === "string" && baseUrl.trim()) {
       const unsafeBase = await rejectUnsafeUrl(baseUrl.trim(), LOCAL_AI_PROVIDERS.has(String(existing.provider)));
@@ -1155,6 +1159,8 @@ export function createGatewayControlRouter() {
       weight,
       rpmLimit,
       dailyTokenQuota,
+      quotaWindow: quotaWindow === "day" || quotaWindow === "week" || quotaWindow === "month" ? quotaWindow : undefined,
+      windowTokenQuota,
       expiresAt,
       disabledReason,
       isActive

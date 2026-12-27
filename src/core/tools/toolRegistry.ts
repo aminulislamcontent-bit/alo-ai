@@ -7,6 +7,7 @@ import { GoogleProvider } from "../search/providers/GoogleProvider";
 import { SerpAPIProvider } from "../search/providers/SerpAPIProvider";
 import { DuckDuckGoProvider } from "../search/providers/DuckDuckGoProvider";
 import { outboundFetch } from "../security/outboundTransport";
+import { discoverFreeProviderCandidates } from "../gateway/freeProviderDiscovery";
 import { redactSecretsInText } from "../security/redact";
 
 export type Tool = {
@@ -300,6 +301,26 @@ export async function getToolRegistry(): Promise<Record<string, Tool>> {
           await new Promise((resolve) => setTimeout(resolve, Math.min(5_000, Math.max(0, deadline - Date.now()))));
         }
         return { status: "ready", tracks, baseUrl };
+      }
+    },
+
+    discover_free_providers_tool: {
+      id: "discover_free_providers_tool",
+      description:
+        "Scouts GitHub for currently popular free LLM/API-gateway repositories and returns discovery candidates (repo, stars, description). Candidates only: nothing is auto-registered as a provider — an operator must review a candidate and wire it deliberately. Uses the server-side GITHUB_TOKEN when configured; the token is never returned.",
+      run: async (input: { query?: string; limit?: number }) => {
+        const query = (input?.query || "").trim();
+        const limit = Math.min(Math.max(Math.floor(Number(input?.limit) || 10), 1), 30);
+        try {
+          const { candidates, queriesRun, fetchedAt } = await discoverFreeProviderCandidates({
+            queries: query ? [query] : undefined,
+            perQuery: limit,
+            token: process.env.GITHUB_TOKEN
+          });
+          return { status: "ok", fetchedAt, queriesRun, candidateCount: candidates.length, candidates };
+        } catch (err: any) {
+          throw new Error(redactSecretsInText(err?.message || "Discovery search failed."));
+        }
       }
     }
   };

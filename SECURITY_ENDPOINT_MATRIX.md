@@ -72,7 +72,7 @@ return 503 (fail closed). No CORS headers are emitted (same-origin only).
 | `/api/proxy-test` | admin/session | Caller-supplied URL: same gating as `/api/chat/custom`. |
 | `/api/media/generate-image`, `/api/media/tts` | admin/session | `outboundFetch` to fixed OpenAI hosts. |
 | `/api/memory*`, `/api/memory/extract` | admin/session | Stored memory CRUD/extraction. |
-| `/api/tool/run` | admin/session | Tool execution incl. `code_execution_tool` → shared `sandboxRunner`; `music_generate_tool` → operator-configured Suno sidecar (`ALO_SUNO_API_BASE_URL`, fail-closed when unset); web-search cascade includes Firecrawl (`FIRECRAWL_API_KEY`) alongside Tavily/Exa/Google/SerpAPI/DuckDuckGo. |
+| `/api/tool/run` | admin/session | Tool execution incl. `code_execution_tool` → shared `sandboxRunner`; `music_generate_tool` → operator-configured Suno sidecar (`ALO_SUNO_API_BASE_URL`, fail-closed when unset); web-search cascade includes Firecrawl (`FIRECRAWL_API_KEY`) alongside Tavily/Exa/Google/SerpAPI/DuckDuckGo; `discover_free_providers_tool` → GitHub candidate search via pinned transport (server-side `GITHUB_TOKEN` when configured, never returned; candidates only — no auto-registration as providers). Provider accounts may carry day/week/month quota windows (`quotaWindow`/`windowTokenQuota`) enforced in candidate selection. |
 | `/api/code/sandbox` | admin/session | Shared `sandboxRunner`; 64 KiB source cap; audit-logged. |
 | `/api/swarm/run`, `/api/research/deep`, `/api/agents/plan` | admin/session | Orchestration endpoints. |
 | `/api/dev/analyze` | admin/session | Security self-scan of the repo (reads files; result is advisory). |

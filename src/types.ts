@@ -497,6 +497,9 @@ export interface ConfirmedProviderQuota {
   rawNote?: string;
 }
 
+/** Token-budget window for a provider account in the rotation loop. */
+export type QuotaWindowKind = "day" | "week" | "month";
+
 export interface ProviderAccount {
   id: string;
   provider: ProviderId;
@@ -512,6 +515,22 @@ export interface ProviderAccount {
   usedTokensToday: number;
   /** UTC day ("YYYY-MM-DD") the usedTokensToday counter belongs to; stale values reset. */
   usageDayKey?: string;
+  /**
+   * Optional longer-window token budget (weekly/monthly free-tier caps).
+   * When set, candidate selection skips the account once the window budget
+   * is exhausted and the rotation loop moves on to the next account or
+   * provider; the counter rolls lazily at the window boundary. Independent
+   * of — and enforced in addition to — the daily quota above.
+   */
+  quotaWindow?: QuotaWindowKind;
+  /** Token budget for the quota window (effective when quotaWindow is set). */
+  windowTokenQuota?: number;
+  /** Tokens consumed inside the current window. */
+  usedTokensInWindow?: number;
+  /** Window identity: day "YYYY-MM-DD", ISO week "YYYY-Www", month "YYYY-MM". */
+  usageWindowKey?: string;
+  /** ISO timestamp when the current window ends (informational; derived). */
+  windowResetsAt?: string;
   requestsToday: number;
   successCount: number;
   errorCount: number;

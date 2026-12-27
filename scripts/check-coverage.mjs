@@ -55,8 +55,18 @@ for (const name of fs.readdirSync(rawDir)) {
   }
   for (const entry of data.result || []) {
     if (!entry.url?.startsWith("file://")) continue;
-    const prev = byUrl.get(entry.url);
-    if (!prev || entry.functions?.length > prev.functions?.length) byUrl.set(entry.url, entry);
+    // Keep EVERY process's entry per URL. The previous "most functions wins"
+    // heuristic is nondeterministic under ties: several test processes load
+    // the same module (e.g. paths.ts via paths.test.ts, zipTools and the
+    // tool registry), all with identical function counts, and readdir order
+    // then arbitrarily picks an import-only process over the one that
+    // actually exercised the code — reporting 0% for a well-tested module.
+    // Union-of-ranges across processes is the correct multi-process
+    // semantics (offsets are comparable: tsx output is deterministic and a
+    // single executed-source capture is used for mapping).
+    const list = byUrl.get(entry.url);
+    if (list) list.push(entry);
+    else byUrl.set(entry.url, [entry]);
   }
 }
 
@@ -151,8 +161,8 @@ function lineCoverage(filePath) {
   const generated = loadGeneratedMap(filePath);
   if (!generated) return null;
   const url = "file://" + path.join(sourceRoot, filePath);
-  const entry = byUrl.get(url);
-  if (!entry) return null;
+  const entries = byUrl.get(url);
+  if (!entries || entries.length === 0) return null;
 
   const { map, jsLines } = generated;
   const decoded = decodeMappings(map);
@@ -185,9 +195,11 @@ function lineCoverage(filePath) {
   // inside a count>0 V8 range. Checking every segment (rather than range
   // endpoints) is what makes this accurate for minified output.
   const coveredIntervals = [];
-  for (const fn of entry.functions || []) {
-    for (const range of fn.ranges || []) {
-      if (range.count > 0) coveredIntervals.push([range.startOffset, range.endOffset]);
+  for (const entry of entries) {
+    for (const fn of entry.functions || []) {
+      for (const range of fn.ranges || []) {
+        if (range.count > 0) coveredIntervals.push([range.startOffset, range.endOffset]);
+      }
     }
   }
   coveredIntervals.sort((a, b) => a[0] - b[0]);

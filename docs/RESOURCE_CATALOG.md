@@ -1,242 +1,3004 @@
-# Resource catalog (verified 2026-12-27)
+# Alo AI — Central Resource Registry (v2)
 
-Deduplicated inventory of the resource list supplied 2026-12-27. Every GitHub repo below was verified live via the GitHub API on that date (126/126 resolved). Stars/language/description are the repos' own metadata at verification time.
+Internal central registry of free/open-source projects, APIs and tools collected
+for the Alo loop system. **This registry lives only inside this project.** Other
+projects never see the providers, modules or keys listed here — externally, the
+only surface is the single Alo facade: one Alo API key against
+`https://api.alolabs.net/v1` (`CANONICAL_ALO_BASE_URL` in `gatewayStore.ts`).
+Provider credentials stay vault-encrypted server-side; the rotation loop
+(see `docs/QUOTA_ROTATION_LOOP.md`) spends weekly/monthly free-tier budgets
+per provider account and automatically rotates to the next account/provider
+when a budget is exhausted.
 
-**Security note:** inclusion here is *not* an endorsement or a safety review. Third-party code in this list has not been audited; anything marked INTEGRATED was wired in only where the wire format is OpenAI-compatible or tool-scoped and the existing security transports apply. Treat SMS gateways, cookie-automation music APIs, scrapers and "free API key" lists as untrusted until individually reviewed.
+- Generated: 2026-12-27 · Repositories tracked: **2680** (verified live via GitHub API: **2669**, private/blocked: **11**) · Non-repository web links: **48**
+- Sectors: **26** · Sources — direct links: 250, catalog v1 carry-over also counted in direct where re-listed, org expansions: 958, user expansions: 1267, topic expansions: 60, search expansions: 90, trending (last 3 months): 100 (a repo can have several sources; counts overlap).
 
-Dispositions: **INTEGRATED** (wired into this change) · **CANDIDATE** (fits gateway media/local engines but needs a dedicated adapter) · **CATALOG** (reference only — apps, clients, models, skill packs, lists).
+> ⚠️ **Unreviewed third-party code.** Listing ≠ endorsement and ≠ safety review.
+> Verify any repository (license, maintenance, security posture) before deploying
+> it near production keys or user data. Nothing in this registry is auto-wired:
+> only **INTEGRATED** items are connected in code; **CANDIDATE** items await an
+> operator-built adapter; everything else is catalogued for future use.
 
-## Integrated in this change (4)
+## Counts by sector
 
-- [ChrisCompton/omniroute](https://github.com/ChrisCompton/omniroute) ★1,862 — OmniRoute is an AI gateway for multi-provider LLMs: an OpenAI-compatible endpoint with smart routing, load balancing, retries,…  
-  **Disposition:** Separate smaller OmniRoute project; the gateway spec follows cheaper-inference/OmniRoute.
-- [cheaper-inference/OmniRoute](https://github.com/cheaper-inference/OmniRoute) ★96,856 · TypeScript — ~11.8B free tokens a month. 541 providers, 78 with free access. 311 free models. One OpenAI-compatible endpoint. Smart routing,…  
-  **Disposition:** Registry spec `omniroute` (loopback sidecar, :20128). Already in securityPolicy sidecars.
-- [gcui-art/suno-api](https://github.com/gcui-art/suno-api) ★3,344 · TypeScript — Use API to call the music generation AI of suno.ai, and easily integrate it into agents like GPTs.  
-  **Disposition:** Tool `music_generate_tool` (config-gated via ALO_SUNO_API_BASE_URL; operator-hosted sidecar).
-- [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) ★224,463 · TypeScript — Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria,…  
-  **Disposition:** Registry spec `firecrawl` + FirecrawlProvider search backend (FIRECRAWL_API_KEY).
+| Sector | Verified repos |
+|---|---:|
+| FREE API & Tokens | 67 |
+| AI Agent | 315 |
+| AI Builder | 229 |
+| AI Skill | 38 |
+| Marketing | 18 |
+| Music, Video & Avatar Creation | 797 |
+| Voice & Call Center | 58 |
+| HTTP / SMS / Voice | 43 |
+| EMAIL | 20 |
+| Mobile | 26 |
+| Web UI & Dashboards | 64 |
+| SERVER & Hosting | 180 |
+| CRM & Business | 35 |
+| Research & Learning | 36 |
+| REA (Recon & Security) | 5 |
+| Harness Engineering | 45 |
+| Cross-Check Agent | 1 |
+| Emotion AI | 2 |
+| Define / Design | 1 |
+| Featured & Alternative Apps | 61 |
+| Featured Repos (curated) | 25 |
+| Trending (last 3 months) | 93 |
+| General Repositories (as provided) | 458 |
+| XXXX | 47 |
+| Alo Own Projects & Sites | 4 |
+| Other / Catalog v1 | 1 |
+| **Total verified** | **2669** |
 
-## Candidates — need a dedicated adapter (15)
+## How the loop uses this registry
 
-- [ACE-Music/ACE-Step-1.5](https://github.com/ACE-Music/ACE-Step-1.5) ★16,758 · Python — The most powerful local music generation model that outperforms almost all commercial alternatives, supporting Mac, AMD, Intel,…  
-  **Disposition:** Open music-gen model; needs a hosted/serving wrapper before it can be a media provider.
-- [ElectricAlexis/NotaGen](https://github.com/ElectricAlexis/NotaGen) ★1,256 · Python — NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms  
-  **Disposition:** Music notation/generation model — needs a serving wrapper.
-- [HeartMuLa/heartlib](https://github.com/HeartMuLa/heartlib) ★3,895 · Python — HeartMuLa: open-source music foundation models by MuLa Labs (song generation, covers, codec, transcription). Try them online at…  
-  **Disposition:** Music model library behind HeartMuLa — needs a serving wrapper.
-- [Lightricks/LTX-Video](https://github.com/Lightricks/LTX-Video) ★11,856 · Python — Official repository for LTX-Video  
-  **Disposition:** Video model — candidate via ComfyUI adapter.
-- [Tencent-Hunyuan/HunyuanWorld-Voyager](https://github.com/Tencent-Hunyuan/HunyuanWorld-Voyager) ★1,635 · Python — Voyager is an interactive RGBD video generation model conditioned on camera input, and supports real-time 3D reconstruction.  
-  **Disposition:** World/video generation model — candidate via ComfyUI-style adapter.
-- [Tencent-Hunyuan/UniRL](https://github.com/Tencent-Hunyuan/UniRL) ★1,078 · Python — UniRL is a Framework for Unified Multimodal Model Reinforcement Learning  
-  **Disposition:** RL/alignment toolkit for video models — research, not a serving endpoint.
-- [Wan-Video/Wan2.1](https://github.com/Wan-Video/Wan2.1) ★17,830 · Python — Wan: Open and Advanced Large-Scale Video Generative Models  
-  **Disposition:** Video model family — candidate via ComfyUI adapter.
-- [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) ★153,331 · Python — The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference…  
-  **Disposition:** Local diffusion backend (:8188, graph API). Needs a ComfyUI adapter for image/video providers.
-- [fspecii/HeartMuLa-Studio](https://github.com/fspecii/HeartMuLa-Studio) ★656 · TypeScript — Suno-like music generation studio for HeartMuLa/heartlib - AI-powered music creation with reference audio style transfer  
-  **Disposition:** UI for the HeartMuLa music model — depends on a serving wrapper for HeartMuLa.
-- [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts) ★10,748 · Python — A TTS that fits in your CPU (and pocket)  
-  **Disposition:** Local CPU TTS; `serve` on :8000 exposes a custom HTTP API (web UI for voice trials), not OpenAI `/v1/audio/speech` — needs a dedicated TTS adapter. (Current /v1/audio/speech dispatch is OpenAI-hardcoded.)
-- [lllyasviel/FramePack](https://github.com/lllyasviel/FramePack) ★17,591 · Python — Lets make video diffusion practical!  
-  **Disposition:** Video model (runs via ComfyUI/diffusers pipelines) — candidate once a ComfyUI adapter exists.
-- [multimodal-art-projection/YuE](https://github.com/multimodal-art-projection/YuE) ★14,192 · Python — YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.  
-  **Disposition:** Music model (YuE) — needs a serving wrapper.
-- [umbrellabeach/music-generation-with-DL](https://github.com/umbrellabeach/music-generation-with-DL) ★727 — Resources on Music Generation with Deep Learning  
-  **Disposition:** Music generation research code — needs a serving wrapper.
-- [unslothai/whisper.cpp](https://github.com/unslothai/whisper.cpp) ★18 · C++ — Port of OpenAI's Whisper model in C/C++  
-  **Disposition:** Local STT engine; its server speaks `/inference`, not OpenAI `/audio/transcriptions` — needs an STT adapter.
-- [zsxkib/cog-Hunyuan-Avatar](https://github.com/zsxkib/cog-Hunyuan-Avatar) ★11 · Python — 🤪Cogifed version of Tencent (Hunyuan)'s Open-Source Lip-Sync Model HunyuanVideo-Avatar🫦  
-  **Disposition:** Replicate Cog packaging of a talking-avatar model — needs a serving adapter.
+- **Single-key facade:** clients outside this project use only an Alo API key
+  (`alo-live-…`, scope- and quota-checked in `verifyAloApiKey`) against
+  `https://api.alolabs.net/v1`. Internal provider selection, keys and sidecars
+  are never exposed to other projects.
+- **Quota windows:** each provider account can carry a day/week/month token
+  budget (`quotaWindow` + `windowTokenQuota`). Candidate selection
+  (`getCandidateAccountsForProvider`) rolls windows lazily and skips exhausted
+  accounts, so the engine failover loop rotates automatically — weekly or
+  monthly free tiers included. Usage is accounted in the quota ledger.
+- **Discovery scout:** `discover_free_providers_tool` searches GitHub for
+  currently popular free LLM/API-gateway repos and returns **candidates only**.
+  Nothing auto-registers; an operator reviews and wires candidates deliberately.
+- **Promotion path:** CANDIDATE → adapter + providerRegistry spec + vault account
+  (with quota window) → tests → INTEGRATED.
 
-Already supported by existing Alo AI providers (for orientation): Google Gemini, OpenAI, Anthropic, OpenRouter, Groq, NVIDIA NIM, DeepSeek, Mistral, xAI, HuggingFace, Cerebras, Together, OpenCode Zen, 9Router, Ollama, vLLM, LM Studio, ElevenLabs, Tavily. (E.g. `lmstudio.ai`, the ElevenLabs org, and the HuggingFace org in the source list map to existing specs.)
+## Fidelity notes (source list → this registry)
 
-## Catalog (109 repos)
+- Nothing from the provided list was dropped. Every link is either a verified
+  repo below, a private/blocked entry in Annex A, a web link in Annex B, or a
+  collection expanded in Annex C.
+- Org/user pages were expanded to their **top 100 public repos by stars**
+  (GitHub API page cap); topic/search pages to the **top 30**; the two
+  last-3-months trending queries (`created:>=2026-09-27`,
+  `pushed:>=2026-09-27` with star floors) to the **top 50 each**. Full lists
+  remain reachable via the collection links in Annex C.
+- Several links in the pasted source were truncated (e.g. `github.com/.../pocket...`).
+  Completions were accepted only when the GitHub API confirmed a live repo;
+  `VonHoltenCodes/Slo...` resolved by unique high-star prefix match to
+  `VonHoltenCodes/SlowBooks-Pro-2026` ★955 (marked on its row).
+- The pasted fmhy wiki dump consisted mostly of **name-only references without
+  URLs** in the message text; only explicit URLs could be captured. Re-pasting
+  that section as raw links will extend Annex B / sector lists further.
+- Private repositories (mostly the owner's own) cannot expose public metadata;
+  they are retained in Annex A with their original links.
 
-### AI Agents, Skills & Builders (32)
+## FREE API & Tokens (67)
 
-- [obra/superpowers](https://github.com/obra/superpowers) ★344,308 · Shell — An agentic skills framework & software development methodology that works.
-- [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) ★87,981 · Python — The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket…
-- [ruvnet/ruflo](https://github.com/ruvnet/ruflo) ★85,387 · TypeScript — 🌊 The original agent harness. Deploy intelligent multi-player swarms, coordinate autonomous workflows, and build conversational…
-- [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) ★55,312 · Python — 3,978+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery,…
-- [google/skills](https://github.com/google/skills) ★27,760 · Python — Agent Skills for Google products and technologies
-- [nocobase/nocobase](https://github.com/nocobase/nocobase) ★25,412 · TypeScript — NocoBase is the open-source foundation for building business software with AI. With 30+ built-in enterprise capabilities…
-- [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) ★24,001 · TypeScript — AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.
-- [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) ★21,033 · Python — Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic…
-- [getagentseal/codeburn](https://github.com/getagentseal/codeburn) ★12,196 · TypeScript — Free, local tool to track AI coding token usage and cost across 37 tools and agents (Claude Code, Cursor, Codex, Gemini and…
-- [matt1398/claude-devtools](https://github.com/matt1398/claude-devtools) ★4,105 · TypeScript — The missing DevTools for Claude Code — inspect session logs, tool calls, token usage, subagents, and context window in a visual…
-- [orailnoor/cross-platform-llm-client](https://github.com/orailnoor/cross-platform-llm-client) ★2,995 · C++ — A unified cross-platform AI client supporting seamless transitions between standard cloud APIs and on-device, offline execution…
-- [abdiraimov-otabek/dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill) ★1,706 · Shell — A Claude Code skill for clean, honest dashboard UI: KPI tiles, charts, date pickers, ranked lists, states, layouts and a…
-- [y5ez3g/facadecode](https://github.com/y5ez3g/facadecode) ★1,031 · Rust — A high-performance agent collaboration framework with a minimalist agent panel for IDEs.
-- [sahilatahar/Code-Sync](https://github.com/sahilatahar/Code-Sync) ★336 · TypeScript — A real-time collaborative code editor featuring unique room generation, syntax highlighting, and auto-suggestions. Users can…
-- [pass-agent/loomkin](https://github.com/pass-agent/loomkin) ★182 · Elixir — What if AI agents could form teams as fluidly as humans? Spawn specialists in milliseconds, share discoveries in real-time,…
-- [EfficientStreet/hindsight](https://github.com/EfficientStreet/hindsight) ★179 — A self-improvement skill for AI coding assistants — reviews a session end-to-end and saves only the durable process lessons as…
-- [ruvnet/rvm](https://github.com/ruvnet/rvm) ★166 · Rust — RVM — The Virtual Machine Built for the Agentic Age, in Rust.
-- [agentailor/fullstack-langgraph-nextjs-agent](https://github.com/agentailor/fullstack-langgraph-nextjs-agent) ★136 · TypeScript — Production-ready Next.js template for building AI agents with LangGraph.js. Features MCP integration for dynamic tool loading,…
-- [Mininglamp-OSS/octo-adapters](https://github.com/Mininglamp-OSS/octo-adapters) ★45 · TypeScript — Third-party adapters for OCTO — bridge AI agents, IM platforms, and external services into the OCTO workplace via OpenClaw…
-- [nocobase/NocoCRM](https://github.com/nocobase/NocoCRM) ★40 · TypeScript — NocoCRM is a B2B sales CRM built on NocoBase, with AI agents that follow up leads and deals, review approvals and prepare tasks
-- [codebuilder0101/pro-pentagi-AI-Agents-system](https://github.com/codebuilder0101/pro-pentagi-AI-Agents-system) ★36 · Go — Fully autonomous AI Agents system capable of performing complex penetration testing tasks
-- [didvc/opencode-bwrap](https://github.com/didvc/opencode-bwrap) ★29 · Shell — Run opencode inside a bubblewrap sandbox — confine AI file access to your current working directory
-- [Kushaal-k/Tessera](https://github.com/Kushaal-k/Tessera) ★23 · TypeScript — An open-source collaborative developer sandbox. Features real-time CRDT synchronization and secure remote code execution for…
-- [AnubhavChaturvedi-GitHub/github-agent](https://github.com/AnubhavChaturvedi-GitHub/github-agent) ★13 · JavaScript — A chat page for your GitHub account that runs in the browser: list and create repositories, open issues, push files. Built with…
-- [suryakunju/ai-with-surya](https://github.com/suryakunju/ai-with-surya) ★11 — Prompts, skills and templates from the AI with Surya YouTube channel. Real work with AI, explained simply.
-- [dornenkrone/ResearStudio](https://github.com/dornenkrone/ResearStudio) ★7 — Open-source framework for building human-intervenable deep research agents with real-time collaboration between humans and AI.…
-- [DirtyRacer1337/ThePornDB.bundle](https://github.com/DirtyRacer1337/ThePornDB.bundle) ★3 · Python — ThePornDB.bundle Plex Metadata Agent
-- [Mininglamp-OSS/octo-channel-gateway](https://github.com/Mininglamp-OSS/octo-channel-gateway) ★2 · JavaScript — An Omni Channel Gateway built on Octo Runtime. Connect Octo IM platforms to AI agents through a standalone TypeScript SDK and…
-- [entbappy/Travel-Tourism-Customer-Support-Multi-Agent-System](https://github.com/entbappy/Travel-Tourism-Customer-Support-Multi-Agent-System) ★2 · Python
-- [honwee/dsh-plugin-mynah](https://github.com/honwee/dsh-plugin-mynah) ★2 · TypeScript — Give your DeepSeek Harness agent a talking face: drive a Mynah realtime digital human (speak, interrupt, sessions, channels,…
-- [GongRzhe/remote-mcp-server-with-auth](https://github.com/GongRzhe/remote-mcp-server-with-auth) ★1 · TypeScript — Template for a remote MCP server with GitHub OAuth - following best practices for building MCP servers so you can take this as a…
-- [AnubhavChaturvedi-GitHub/telegram-mcp](https://github.com/AnubhavChaturvedi-GitHub/telegram-mcp) ★0 · Python — MCP server for your own Telegram account: 30 tools to read, search, send and tidy up chats. Everything that changes something is…
+- [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) ★82346 · Python · NOASSERTION — Use Claude Code, Codex, Antigravity, VSCode, Pi, and OpenCode (and 6 other harnesses) for free (1.3B+ free tokens) from your terminal, ap...
+- [BerriAI/litellm](https://github.com/BerriAI/litellm) ★66225 · Python · NOASSERTION — The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails...
+- [firecrawl/pdf-inspector](https://github.com/firecrawl/pdf-inspector) ★20497 · Rust · MIT — Fast Rust library for PDF inspection, classification, and text extraction. Intelligently detects scanned vs text-based PDFs to enable sma...
+- [omnivore-app/omnivore](https://github.com/omnivore-app/omnivore) ★16466 · TypeScript · AGPL-3.0 — Omnivore is a complete, open source read-it-later solution for people who like reading.
+- [tonhowtf/omniget](https://github.com/tonhowtf/omniget) ★15120 · Rust · GPL-3.0 — The original OmniGet. Free downloader for YouTube, music and the courses you bought (Hotmart, Udemy, Kiwify), and a local MCP server so C...
+- [getagentseal/codeburn](https://github.com/getagentseal/codeburn) ★12201 · TypeScript · MIT — Free, local tool to track AI coding token usage and cost across 37 tools and agents (Claude Code, Cursor, Codex, Gemini and more), by mod...
+- [alyssaxuu/omni](https://github.com/alyssaxuu/omni) ★7906 · JavaScript · MIT — The all-in-one tool to supercharge your productivity ⌨️
+- [open-free-llm-api/awesome-freellm-apis](https://github.com/open-free-llm-api/awesome-freellm-apis) ★7080 · — · MIT — 250+ free LLM APIs & free API keys from 21 providers — synced daily, probed every 3 days, manually reviewed. Real rate limits, credit-car...
+- [open-webui/mcpo](https://github.com/open-webui/mcpo) ★4452 · Python · MIT — A simple, secure MCP-to-OpenAPI proxy server
+- [open-webui/pipelines](https://github.com/open-webui/pipelines) ★2441 · Python · MIT — Pipelines: Versatile, UI-Agnostic OpenAI-Compatible Plugin Framework
+- [elevenlabs/elevenlabs-mcp](https://github.com/elevenlabs/elevenlabs-mcp) ★1568 · Python · MIT — The official ElevenLabs MCP server
+- [firecrawl/firestarter](https://github.com/firecrawl/firestarter) ★586 · TypeScript · — — 🔥 Instantly create AI chatbots for any website with RAG-powered search, streaming responses, and OpenAI-compatible API endpoints
+- [titechprabhasolutions/Brahma-Echo](https://github.com/titechprabhasolutions/Brahma-Echo) ★191 · Python · NOASSERTION — Brahma Echo is an open-source Windows desktop AI assistant that combines Gemini/OpenRouter-powered voice and text interaction with screen...
+- [elevenlabs/captions.events](https://github.com/elevenlabs/captions.events) ★123 · TypeScript · — — Multi-language realtime captions and translations for events.
+- [elevenlabs/elevenlabs-swift-sdk](https://github.com/elevenlabs/elevenlabs-swift-sdk) ★123 · Swift · MIT — ElevenLabs Conversational AI Swift SDK
+- [elevenlabs/elevenlabs-nextjs-starter](https://github.com/elevenlabs/elevenlabs-nextjs-starter) ★70 · TypeScript · MIT — ElevenLabs NextJS playground
+- [huggingface/serge](https://github.com/huggingface/serge) ★58 · Python · Apache-2.0 — Reviews pull requests with any OpenAI-compatible LLM
+- [Mininglamp-OSS/octo-adapters](https://github.com/Mininglamp-OSS/octo-adapters) ★45 · TypeScript · Apache-2.0 — Third-party adapters for OCTO — bridge AI agents, IM platforms, and external services into the OCTO workplace via OpenClaw channels and W...
+- [Mininglamp-OSS/.github](https://github.com/Mininglamp-OSS/.github) ★42 · — · NOASSERTION — Organization profile, community health files, and shared templates
+- [temporalio/temporal-proxy](https://github.com/temporalio/temporal-proxy) ★36 · Go · MIT — Home of the Temporal proxy
+- [Mininglamp-OSS/octo-smart-summary](https://github.com/Mininglamp-OSS/octo-smart-summary) ★35 · Go · Apache-2.0 — LLM-powered conversation summarisation service for OCTO — turns group chats and threads into structured briefs with key decisions, open q...
+- [elevenlabs/showcase](https://github.com/elevenlabs/showcase) ★34 · TypeScript · — — ElevenLabs showcase
+- [elevenlabs/voice-starterkit-swift](https://github.com/elevenlabs/voice-starterkit-swift) ★34 · Swift · MIT — ElevenLabs Conversational AI voice starter kit (Swift)
+- [Mininglamp-OSS/octo-matter](https://github.com/Mininglamp-OSS/octo-matter) ★32 · Go · Apache-2.0 — Lightweight task & matter service for the OCTO platform — REST API, timeline tracking, and LLM-powered extraction. Part of the OCTO open ...
+- [elevenlabs/opuspy](https://github.com/elevenlabs/opuspy) ★31 · C++ · — — Opus codec support for Python.
+- [Mininglamp-OSS/octo-lib](https://github.com/Mininglamp-OSS/octo-lib) ★29 · Go · Apache-2.0 — The Go foundation library for the OCTO platform — protocol types, crypto primitives, storage adapters, HTTP framework, event bus, and wor...
+- [Mininglamp-OSS/octo-search-indexer](https://github.com/Mininglamp-OSS/octo-search-indexer) ★27 · Go · Apache-2.0 — es-indexer: Kafka consumer + bulk writer + 中文分词 for message search; backfill job reuse
+- [Mininglamp-OSS/openclaw-channel-octo](https://github.com/Mininglamp-OSS/openclaw-channel-octo) ★27 · TypeScript · Apache-2.0 — OpenClaw channel plugin for Octo
+- [elevenlabs/pipd](https://github.com/elevenlabs/pipd) ★21 · Python · — — Utility functions for python data pipelines with generators.
+- [Mininglamp-OSS/octo-im](https://github.com/Mininglamp-OSS/octo-im) ★21 · Go · — — More than just IM 不只是即时通讯(IM)
+- [Mininglamp-OSS/community](https://github.com/Mininglamp-OSS/community) ★20 · — · Apache-2.0 — Octo open-source community hub — discussions, Q&A, ideas, and announcements
+- [Mininglamp-OSS/octo-spec](https://github.com/Mininglamp-OSS/octo-spec) ★19 · Shell · Apache-2.0 — Git-native AI coding engineering standard: shared specs, tasks, and project memory in your repo.
+- [Mininglamp-OSS/octo-auth](https://github.com/Mininglamp-OSS/octo-auth) ★17 · Go · Apache-2.0 — Octo ecosystem unified authentication: contract, SDKs (Go first, TS/Python later)
+- [Mininglamp-OSS/octo-chrome-extension](https://github.com/Mininglamp-OSS/octo-chrome-extension) ★17 · TypeScript · Apache-2.0
+- [Mininglamp-OSS/octo-website](https://github.com/Mininglamp-OSS/octo-website) ★17 · TypeScript · — — Octo official website — modern, internationalized redesign
+- [ruvnet/MoE-Foundry](https://github.com/ruvnet/MoE-Foundry) ★16 · Python · — — A MoE expert separation workbench for building, testing, and routing smaller specialist models with MetaHarness, Ruflo, and LatentMesh st...
+- [ruvnet/ruvllm](https://github.com/ruvnet/ruvllm) ★16 · Python · Apache-2.0 — Governed neural weight editing and coding model adaptation. Native Rust patches, exact rollback, LoRA, Claude Code routing, and reproduci...
+- [Mininglamp-OSS/codex-channel-octo](https://github.com/Mininglamp-OSS/codex-channel-octo) ★13 · TypeScript · Apache-2.0
+- [elevenlabs/components-swift](https://github.com/elevenlabs/components-swift) ★11 · Swift · Apache-2.0 — A collection of Swift voice components
+- [elevenlabs/elevenlabs-mcp-player](https://github.com/elevenlabs/elevenlabs-mcp-player) ★11 · TypeScript · MIT
+- [elevenlabs/elevenlabs-agents-mcp-app](https://github.com/elevenlabs/elevenlabs-agents-mcp-app) ★10 · TypeScript · MIT
+- [elevenlabs/streamlit_audio_selector](https://github.com/elevenlabs/streamlit_audio_selector) ★10 · JavaScript · —
+- [elevenlabs/plugins](https://github.com/elevenlabs/plugins) ★9 · Python · — — Claude Code plugins for voice interactions
+- [firecrawl/openclaude](https://github.com/firecrawl/openclaude) ★9 · — · — — Claude Code opened to any LLM — OpenAI, Gemini, DeepSeek, Ollama, and 200+ models via OpenAI-compatible API shim
+- [elevenlabs/unity](https://github.com/elevenlabs/unity) ★8 · JavaScript · MIT — The ElevenAgents SDK for Unity
+- [JasonLovesDoggo/multitime](https://github.com/JasonLovesDoggo/multitime) ★6 · Go · MIT — A simple tool to allow you to stream your wakatime updates to multiple wakatime compatible backends
+- [elevenlabs/powers](https://github.com/elevenlabs/powers) ★4 · — · MIT — ElevenLabs Powers for Kiro
+- [huggingface/endpoints-custom-routers](https://github.com/huggingface/endpoints-custom-routers) ★3 · Go · — — custom routers compatible with HF endpoints custom router feature implementing misc load balancing strategies
+- [huggingface/pi-local-router](https://github.com/huggingface/pi-local-router) ★3 · Python · MIT — Pi extension for routing between llama.cpp and Hugging Face Inference Providers
+- [Mininglamp-OSS/octo-channel-gateway](https://github.com/Mininglamp-OSS/octo-channel-gateway) ★2 · JavaScript · Apache-2.0 — An Omni Channel Gateway built on Octo Runtime. Connect Octo IM platforms to AI agents through a standalone TypeScript SDK and service CLI.
+- [elevenlabs/elevenlabs-rust](https://github.com/elevenlabs/elevenlabs-rust) ★1 · Rust · MIT — Official ElevenLabs Rust SDK
+- [Mininglamp-OSS/octo-marketplace](https://github.com/Mininglamp-OSS/octo-marketplace) ★1 · Go · Apache-2.0
+- [Mininglamp-OSS/octo-plugin-lib](https://github.com/Mininglamp-OSS/octo-plugin-lib) ★1 · Go · —
+- [OpenSourceSimon/nginx-proxy-manager](https://github.com/OpenSourceSimon/nginx-proxy-manager) ★1 · — · MIT — Docker container for managing Nginx proxy hosts with a simple, powerful interface
+- [wb14123/shadowsocks](https://github.com/wb14123/shadowsocks) ★1 · Python · Apache-2.0 — A fast tunnel proxy that helps you bypass firewalls
+- [Anil-matcha/awesome-ai-proxy](https://github.com/Anil-matcha/awesome-ai-proxy) ★0 · — · — — 🔥 Curated list of AI API gateways, proxy services, and crypto-pay LLM platforms. Submit PRs!
+- [elevenlabs/elevenlabs-go](https://github.com/elevenlabs/elevenlabs-go) ★0 · Go · MIT — Official ElevenLabs Go SDK
+- [elevenlabs/elevenlabs-java](https://github.com/elevenlabs/elevenlabs-java) ★0 · Java · MIT — Official ElevenLabs Java SDK
+- [elevenlabs/homebrew-tap](https://github.com/elevenlabs/homebrew-tap) ★0 · Ruby · — — Homebrew tap for ElevenLabs CLI. Install with brew install elevenlabs/tap/elevenlabs.
+- [elevenlabs/scoop-bucket](https://github.com/elevenlabs/scoop-bucket) ★0 · — · — — Scoop bucket for ElevenLabs CLI. Install with `scoop bucket add elevenlabs https://github.com/elevenlabs/scoop-bucket && scoop install el...
+- [FreebieII/unifi-HQ](https://github.com/FreebieII/unifi-HQ) ★0 · — · GPL-3.0 — Lagezentrum: live 3D world map of every connection through your UniFi gateway – self-hosted in one Proxmox LXC, LAN only, with login.
+- [Mininglamp-OSS/agentscope-channel-octo](https://github.com/Mininglamp-OSS/agentscope-channel-octo) ★0 · Python · Apache-2.0 — Octo IM (WuKongIM-based corporate IM) channel adapter for AgentScope 2.0
+- [Mininglamp-OSS/octo-docs](https://github.com/Mininglamp-OSS/octo-docs) ★0 · MDX · MIT
+- [Mininglamp-OSS/openclaw-octo-mail-plugin](https://github.com/Mininglamp-OSS/openclaw-octo-mail-plugin) ★0 · TypeScript · —
+- [stoatworks-labs/companion-module-livepremier-plus](https://github.com/stoatworks-labs/companion-module-livepremier-plus) ★0 · JavaScript · MIT — A Bitfocus Companion module for LivePremier Plus: GO with the standby cue on the key, Layer Lock, layer groups, matrix routing, HyperDeck...
+- [wb14123/cloudflare-http-proxy](https://github.com/wb14123/cloudflare-http-proxy) ★0 · TypeScript · GPL-3.0 — Http proxy implemented with Cloudflare worker
+- [wb14123/codis](https://github.com/wb14123/codis) ★0 · Go · MIT — Proxy based redis cluster powered by go, supporting pipeline
 
-### Data, Research & Misc (6)
+## AI Agent (315)
 
-- [huggingface/lerobot](https://github.com/huggingface/lerobot) ★29,723 · Python — 🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning
-- [wb14123/seq2seq-couplet](https://github.com/wb14123/seq2seq-couplet) ★5,471 · Python — Play couplet with seq2seq model. 用深度学习对对联。
-- [higurashi-ai/Haru](https://github.com/higurashi-ai/Haru) ★1,503 · Python — Haru: a low-latency, multilingual, full-duplex spoken dialogue model
-- [atulapra/Emotion-detection](https://github.com/atulapra/Emotion-detection) ★1,359 · Python — Real-time Facial Emotion Detection using deep learning
-- [ystemsrx/mini-nanoGPT](https://github.com/ystemsrx/mini-nanoGPT) ★389 · Python — One-click training of your own GPT. Training a GPT has never been easier for beginners. / 一键预训练+SFT一个属于自己的LLM，0基础训练GPT原来可以这么简单？
-- [PankajMahanto/Human_Emotion_Detection_WAPPS](https://github.com/PankajMahanto/Human_Emotion_Detection_WAPPS) ★4 · Jupyter Notebook — Real-time Human Emotion Detection system using deep learning and facial expression recognition. Built with Python,…
+- [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) ★224551 · TypeScript · AGPL-3.0 · **INTEGRATED** · **TRENDING** — Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library...
+- [ruvnet/ruflo](https://github.com/ruvnet/ruflo) ★85418 · TypeScript · MIT — 🌊 The original agent harness. Deploy intelligent multi-player swarms, coordinate autonomous workflows, and build conversational AI system...
+- [caddyserver/caddy](https://github.com/caddyserver/caddy) ★80523 · Go · Apache-2.0 — Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS
+- [LibreChat-AI/LibreChat](https://github.com/LibreChat-AI/LibreChat) ★48653 · TypeScript · MIT — The open-source, self-hosted AI platform. Unified access to OpenAI, Claude, Gemini, DeepSeek, local models & more. Features Agents, Subag...
+- [langfuse/langfuse](https://github.com/langfuse/langfuse) ★39111 · TypeScript · NOASSERTION — 🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One o...
+- [firecrawl/open-lovable](https://github.com/firecrawl/open-lovable) ★29123 · TypeScript · MIT — 🔥 Clone and recreate any website as a modern React app in seconds
+- [nocobase/nocobase](https://github.com/nocobase/nocobase) ★25416 · TypeScript · NOASSERTION — NocoBase is the open-source foundation for building business software with AI.  With 30+ built-in enterprise capabilities including authe...
+- [firecrawl/anydoc](https://github.com/firecrawl/anydoc) ★24105 · Rust · MIT — Convert Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF to clean Markdown. Built in Rust, with Node.js and Python bindings.
+- [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot) ★16906 · TypeScript · MIT — The open, self-hostable alternative to closed AI bots. Production-ready, fully customizable, and plugs into every stack: any agent, any m...
+- [elie222/rakazo](https://github.com/elie222/rakazo) ★12705 · TypeScript · Apache-2.0 — Open-source Grok Bot alternative. Choose your own model and sandbox.
+- [Osmantic/ODS](https://github.com/Osmantic/ODS) ★8334 · Python · Apache-2.0 — Local AI on your own hardware: models, chat, agents, and workflows for Linux, Apple Silicon macOS, and Windows
+- [CopilotKit/openfuse](https://github.com/CopilotKit/openfuse) ★6729 · TypeScript · MIT — A personal agent with a browser, terminal, files, and work that keeps going built with CopilotKit and AG-UI.
+- [looplj/axonhub](https://github.com/looplj/axonhub) ★5571 · Go · Apache-2.0 — ⚡️ Open-source AI Gateway — Use any SDK to call 100+ LLMs. Built-in failover, load balancing, cost control & end-to-end tracing.
+- [ruvnet/RuVector](https://github.com/ruvnet/RuVector) ★4764 · Rust · MIT — RuVector provides High Performance, Real-Time decisions and agent memory , Self-Learning Ai, Vector GNN DB built in Rust.
+- [CopilotKit/OpenIntelligentUI](https://github.com/CopilotKit/OpenIntelligentUI) ★4554 · TypeScript · MIT — Open-Source Generative UI Framework
+- [aimod-cc/Agent2API](https://github.com/aimod-cc/Agent2API) ★4174 · Rust · AGPL-3.0 — Local AI routing gateway with Agent client takeover — reuse existing client logins, call 50+ AI clients through one base URL, with unifie...
+- [Atmosphere/atmosphere](https://github.com/Atmosphere/atmosphere) ★3846 · Java · Apache-2.0 — Portable AI agent runtime for the JVM. One @Agent class runs on Spring AI, LangChain4j, Anthropic, or 9 more behind one SPI. Token stream...
+- [Natively-AI-assistant/natively-cluely-ai-assistant](https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant) ★3611 · JavaScript · NOASSERTION — Natively: open-source real-time AI meeting assistant, interview copilot and note taker for Mac and Windows. No bot in the call. Free with...
+- [N4darae/shrt](https://github.com/N4darae/shrt) ★3433 · Go · MIT — A contract-driven gRPC regression harness for AI coding agents, with human-approved baselines. Snapshot the valid call chains of an API s...
+- [MiniMax-AI/Mini-Agent](https://github.com/MiniMax-AI/Mini-Agent) ★3097 · Python · MIT — A minimal yet professional single agent demo project that showcases the core execution pipeline and production-grade features of agents.
+- [firecrawl/open-agent-builder](https://github.com/firecrawl/open-agent-builder) ★2685 · TypeScript · — — 🔥 Visual workflow builder for AI agents powered by Firecrawl - drag-and-drop web scraping pipelines with real-time execution
+- [CopilotKit/OpenDuet](https://github.com/CopilotKit/OpenDuet) ★2268 · TypeScript · MIT — An Open Source template for a proactive AI agent that gets your work done and keeps you in the loop.
+- [firecrawl/fireplexity](https://github.com/firecrawl/fireplexity) ★1987 · TypeScript · — — 🔥 Open Source Perplexity like AI search engine with real-time citations, streaming responses, and live data powered by Firecrawl
+- [huggingface/funes](https://github.com/huggingface/funes) ★1643 · Rust · Apache-2.0 — Durable, searchable memory of your past agent sessions.
+- [huggingface/pybot](https://github.com/huggingface/pybot) ★1372 · Python · Apache-2.0 — PyBot: a chatbot written in pure Python by a swarm of agents. No weights, no training, just rules.
+- [CopilotKit/OpenTag](https://github.com/CopilotKit/OpenTag) ★1352 · Python · MIT — OpenTag: The Channels SDK starter application, a self-hosted AI on-call triage bot for Slack and Microsoft Teams, built with AG-UI and La...
+- [firecrawl/fire-enrich](https://github.com/firecrawl/fire-enrich) ★1323 · TypeScript · MIT — 🔥 AI-powered data enrichment tool that transforms emails into rich datasets with company profiles, funding data, tech stacks, and more us...
+- [firecrawl/web-agent](https://github.com/firecrawl/web-agent) ★1280 · TypeScript · MIT — 🔥 Open-source web data agent optimized for structured web research
+- [MiniMax-AI/OpenRoom](https://github.com/MiniMax-AI/OpenRoom) ★1276 · TypeScript · MIT — A browser-based desktop where AI Agent operates every app through natural language.
+- [Mininglamp-OSS/octo-web](https://github.com/Mininglamp-OSS/octo-web) ★1231 · TypeScript · Apache-2.0 — Web & desktop (Electron) client for the OCTO open workplace — one React + TypeScript codebase shipping browser and PC surfaces, with firs...
+- [PrismorSec/prismor](https://github.com/PrismorSec/prismor) ★1223 · Python · Apache-2.0 — Control plane for AI agents. Make agents take secure decisions. Observe or HITL approve or Block rogue tool calls before it executes: sec...
+- [blogminhquy/javis-os](https://github.com/blogminhquy/javis-os) ★1189 · Python · MIT
+- [Mininglamp-OSS/octo-server](https://github.com/Mininglamp-OSS/octo-server) ★1128 · Go · Apache-2.0 — 🐙 The Go backend powering OCTO — an open workplace built for humans × AI agents. REST & WebSocket APIs, Lobster (AI agent) orchestration,...
+- [EricTechPro/super-board](https://github.com/EricTechPro/super-board) ★1009 · HTML · MIT — Autonomous GitHub Project build → QA → review loop for Claude Code. One-line install.
+- [CopilotKit/channels-sdk](https://github.com/CopilotKit/channels-sdk) ★964 · — · MIT — The open-source SDK for bringing any agent into any chat platform: Slack, Microsoft Teams, Discord, Telegram - with native, Interactive UI.
+- [LibreChat-AI/rag-api](https://github.com/LibreChat-AI/rag-api) ★936 · Python · MIT — ID-based RAG FastAPI: Integration with Langchain and PostgreSQL/pgvector
+- [Mininglamp-OSS/octo-cli](https://github.com/Mininglamp-OSS/octo-cli) ★924 · Go · Apache-2.0 — Metadata-driven CLI for AI Agent Bots — 48 operations across 7 domains, structured JSON envelope I/O, zero interactive prompts.
+- [MiniMax-AI/mcode-stack](https://github.com/MiniMax-AI/mcode-stack) ★800 · JavaScript · MIT — The workflows and skills the MiniMax Code team uses to build MiniMax Code. Open source, install and use.
+- [ruvnet/metaharness](https://github.com/ruvnet/metaharness) ★795 · TypeScript · MIT — 🛠️ The meta-harness for AI agents — scaffold your own focused, branded agent harness with its own npx CLI, MCP server, memory, learning l...
+- [LibreChat-AI/docs](https://github.com/LibreChat-AI/docs) ★712 · MDX · MIT — Official documentation, blog, and changelog for LibreChat. Built with Next.js and Fumadocs. Live at librechat.ai
+- [firecrawl/yoji](https://github.com/firecrawl/yoji) ★710 · TypeScript · Apache-2.0 — yoji is a minimal agentic workspace that organizes everything you need in one place, so you can stay focused on what matters.
+- [firecrawl/open-researcher](https://github.com/firecrawl/open-researcher) ★688 · TypeScript · — — 🔥 Visual AI research assistant that displays real-time thinking, provides split-view analysis, and automatic citations using Claude and F...
+- [Tencent-Hunyuan/Hy3](https://github.com/Tencent-Hunyuan/Hy3) ★681 · Python · NOASSERTION — Hy3 (295B A21B), a leading reasoning and agent model in its size, with great cost efficiency.
+- [MiniMax-AI/MiniMax-H3-Image](https://github.com/MiniMax-AI/MiniMax-H3-Image) ★591 · Python · NOASSERTION — MiniMax-H3-Image, an open-weight model for 16-megapixel image generation and editing.
+- [firecrawl/firecrawl-observer](https://github.com/firecrawl/firecrawl-observer) ★573 · TypeScript · — — 🔥 Monitor websites for changes with Firecrawl's powerful change detection -   see what and when websites have changed
+- [CopilotKit/open-multi-agent-canvas](https://github.com/CopilotKit/open-multi-agent-canvas) ★566 · TypeScript · — — The open-source multi-agent chat interface that lets you manage multiple agents in one dynamic conversation and add MCP servers for deep ...
+- [MiniMax-AI/MiniMax-M2.1](https://github.com/MiniMax-AI/MiniMax-M2.1) ★545 · — · NOASSERTION — MiniMax M2.1, a SOTA model for real-world dev & agents.
+- [firecrawl/firesearch](https://github.com/firecrawl/firesearch) ★508 · TypeScript · — — 🔥 AI-powered deep research tool that breaks down complex queries, validates answers, and provides cited comprehensive results using Firec...
+- [Tencent-Hunyuan/Hy3-preview](https://github.com/Tencent-Hunyuan/Hy3-preview) ★476 · Python · NOASSERTION — Hy3 preview (295B A21B), a leading reasoning and agent model in its size, with great cost efficiency
+- [CopilotKit/open-research-ANA](https://github.com/CopilotKit/open-research-ANA) ★440 · TypeScript · — — 🤖 An open-source, AI agent-native research canvas application that performs real-time search with HITL (Human in The Loop) capabilities, ...
+- [MiniMax-AI/OpenAgentCore](https://github.com/MiniMax-AI/OpenAgentCore) ★407 · Go · MIT — An open-source implementation of Managed Agents. Run agents in long sessions that call tools and work in a sandbox of their own, on your ...
+- [elie222/botdirectory.ai](https://github.com/elie222/botdirectory.ai) ★399 · Astro · MIT — Open-source directory of agent-bot prompts for Grok Bot, Rakazo, and any agent — botdirectory.ai
+- [AbuZar-Ansarii/Ultron](https://github.com/AbuZar-Ansarii/Ultron) ★363 · Python · — — Autonomous desktop intelligence with MCU Ultron persona, mood-aware workspace orchestration, cyber security sentry, and full PC control.
+- [huggingface/oppi](https://github.com/huggingface/oppi) ★363 · TypeScript · Apache-2.0 — Pi agent, optimized on the Hugging Face leaderboard, usable as a Pi plugin
+- [honwee/mynah](https://github.com/honwee/mynah) ★360 · Go · Apache-2.0 — Mynah — self-hosted realtime digital human. One GPU, full admin console, Apache-2.0. 自己服务器上的实时数字人系统
+- [Tencent-Hunyuan/Hyra-results](https://github.com/Tencent-Hunyuan/Hyra-results) ★358 · Python · NOASSERTION — Research artifacts from Hyra (/ˈhaɪ.rɑː/)
+- [firecrawl/create-llmstxt-py](https://github.com/firecrawl/create-llmstxt-py) ★326 · Python · —
+- [firecrawl/ai-ready-website](https://github.com/firecrawl/ai-ready-website) ★316 · TypeScript · — — 🔥 A tool to analyze your website's AI-readiness, powered by Firecrawl
+- [firecrawl/firecrawl-claude-plugin](https://github.com/firecrawl/firecrawl-claude-plugin) ★289 · — · MIT — Firecrawl plugin for Claude Code: search the live web, developer docs, government sources and research papers, run structured data provid...
+- [ThePornDatabase/ThePornDB.bundle](https://github.com/ThePornDatabase/ThePornDB.bundle) ★268 · Python · — — ThePornDB.bundle Plex Metadata Agent
+- [firecrawl/firecrawl-workflows](https://github.com/firecrawl/firecrawl-workflows) ★258 · — · ISC
+- [temporalio/skill-temporal-developer](https://github.com/temporalio/skill-temporal-developer) ★249 · — · MIT — Comprehensive Skill for developing with Temporal
+- [firecrawl/skills](https://github.com/firecrawl/skills) ★214 · — · ISC — Firecrawl agent skills for Claude Code, Codex and Cursor: web search, scraping, crawling and browser interaction. Firecrawl is the most c...
+- [ruvnet/QuDAG](https://github.com/ruvnet/QuDAG) ★200 · Rust · MIT — QuDAG Protocol (Quantum-Resistant DAG-Based Anonymous Communication System) - Claude Code implementation of a Test-Driven Development Imp...
+- [ruvnet/FACT](https://github.com/ruvnet/FACT) ★184 · Python · MIT — FACT – Fast Augmented Context Tools: FACT is a lean retrieval pattern that skips vector search. We cache every static token inside Claude...
+- [LibreChat-AI/code-interpreter](https://github.com/LibreChat-AI/code-interpreter) ★182 · TypeScript · Apache-2.0 — Sandboxed code execution API for AI agents: powers LibreChat's Code Interpreter
+- [EfficientStreet/hindsight](https://github.com/EfficientStreet/hindsight) ★179 · — · MIT — A self-improvement skill for AI coding assistants — reviews a session end-to-end and saves only the durable process lessons as persistent...
+- [titechprabhasolutions/Brahma-Ai-Evo](https://github.com/titechprabhasolutions/Brahma-Ai-Evo) ★177 · Python · NOASSERTION — The autonomous desktop assistant that does your actual work — now evolved with the power to code, test, and invent its own new skills on ...
+- [ruvnet/rudevolution](https://github.com/ruvnet/rudevolution) ★172 · JavaScript · NOASSERTION — ruDevolution — The first decompiler that understands code semantically, recovers original names with AI, proves every transformation with...
+- [LibreChat-AI/admin-panel](https://github.com/LibreChat-AI/admin-panel) ★168 · TypeScript · AGPL-3.0 — A standalone application for managing LibreChat configurations and permissions
+- [GongRzhe/Human-In-the-Loop-MCP-Server](https://github.com/GongRzhe/Human-In-the-Loop-MCP-Server) ★164 · Python · MIT — A powerful MCP Server that enables AI assistants like Claude to interact with humans through intuitive GUI dialogs. This server bridges t...
+- [ruvnet/SAFLA](https://github.com/ruvnet/SAFLA) ★164 · Python · MIT — Self-Aware Feedback Loop Algorithm (python)
+- [CopilotKit/scene-creator-copilot](https://github.com/CopilotKit/scene-creator-copilot) ★160 · Python · MIT
+- [Likhithsai2580/JARVIS](https://github.com/Likhithsai2580/JARVIS) ★155 · Python · MIT — Project Jarvis is a versatile AI assistant that integrates various functionalities.
+- [ruvnet/marketing](https://github.com/ruvnet/marketing) ★138 · TypeScript · MIT — The Best Agentic Marketing Swarm in the World
+- [agentailor/fullstack-langgraph-nextjs-agent](https://github.com/agentailor/fullstack-langgraph-nextjs-agent) ★136 · TypeScript · MIT — Production-ready Next.js template for building AI agents with LangGraph.js. Features MCP integration for dynamic tool loading, human-in-t...
+- [EricTechPro/Ai-Agent-templates](https://github.com/EricTechPro/Ai-Agent-templates) ★127 · — · —
+- [firecrawl/firecrawl-docs](https://github.com/firecrawl/firecrawl-docs) ★124 · MDX · — — Documentation for Firecrawl.
+- [ruvnet/agentdb](https://github.com/ruvnet/agentdb) ★115 · TypeScript · MIT — Vector memory that gets smarter every time your agent uses it.
+- [MiniMax-AI/MiniMax-Code-MiniApps](https://github.com/MiniMax-AI/MiniMax-Code-MiniApps) ★112 · JavaScript · MIT — We believe the Agent is evolving into the next-generation operating system (OS). In this paradigm shift, a plugin is no longer just a fea...
+- [firecrawl/opencode-firecrawl](https://github.com/firecrawl/opencode-firecrawl) ★109 · TypeScript · ISC
+- [ruvnet/flow-nexus](https://github.com/ruvnet/flow-nexus) ★108 · JavaScript · — — Flow Nexus is the first competitive agentic platform built entirely on MCP. Deploy autonomous AI swarms, train   neural networks, and com...
+- [ruvnet/sublinear-time-solver](https://github.com/ruvnet/sublinear-time-solver) ★102 · Rust · MIT — Rust + WASM sublinear-time solver for asymmetric diagonally dominant systems. Exposes Neumann series, push, and hybrid random-walk algori...
+- [huggingface/agent-manager](https://github.com/huggingface/agent-manager) ★100 · JavaScript · Apache-2.0
+- [huggingface/pi-swarm](https://github.com/huggingface/pi-swarm) ★93 · TypeScript · Apache-2.0 — Pi extension for running agent swarms on a message board
+- [LibreChat-AI/librechat-config-yaml](https://github.com/LibreChat-AI/librechat-config-yaml) ★91 · Python · — — LibreChat Config Files aka librechat.yaml Collection
+- [Anil-matcha/awesome-muse-connectors](https://github.com/Anil-matcha/awesome-muse-connectors) ★87 · Python · MIT — A source-backed catalog of Meta Muse integrations and community connector skills, with capability, authentication, and permission notes.
+- [ruvnet/Synaptic-Mesh](https://github.com/ruvnet/Synaptic-Mesh) ★85 · Rust · MIT — Synaptic Neural Mesh: a self-evolving, peer to peer neural fabric where every element is an agent, learning and communicating across a gl...
+- [ruvnet/Agent-Name-Service](https://github.com/ruvnet/Agent-Name-Service) ★84 · TypeScript · MIT — Agent Name Service (ANS) Protocol, introduced by the OWASP GenAI Security Project, is a foundational framework designed to facilitate sec...
+- [EricTechPro/loop-maker](https://github.com/EricTechPro/loop-maker) ★79 · Go Template · MIT — Interviews you, then scaffolds a self-running agent loop. Cross-harness (Claude Code / Codex / Hermes / OpenClaw).
+- [CopilotKit/canvas-with-langgraph-python](https://github.com/CopilotKit/canvas-with-langgraph-python) ★78 · TypeScript · MIT — Start for building AG-UI canvas copilots using CopilotKit and LangGraph with Python
+- [LibreChat-AI/agents](https://github.com/LibreChat-AI/agents) ★78 · TypeScript · MIT
+- [firecrawl/gemini-trendfinder](https://github.com/firecrawl/gemini-trendfinder) ★72 · TypeScript · MIT
+- [MiniMax-AI/minimax_search](https://github.com/MiniMax-AI/minimax_search) ★70 · Python · — — MiniMax Search is an MCP (Model Context Protocol) server that provides web search and browsing capabilities.
+- [MiniMax-AI/mcode-agent-table](https://github.com/MiniMax-AI/mcode-agent-table) ★64 · JavaScript · MIT — BYOB Table Protocol v0.1 and reference implementation: bring your own agent (MiniMax Code and others) to one shared table for any-topolog...
+- [ruvnet/GenAI-Superstream](https://github.com/ruvnet/GenAI-Superstream) ★63 · Python · MIT — Agentic Engineering for Data Analysis
+- [ruvnet/agenticow](https://github.com/ruvnet/agenticow) ★59 · JavaScript · MIT — Git for Agent Memory: Copy-On-Write vector branching for embedded multi-agent memory (83x faster, 3000x smaller snapshots)
+- [huggingface/smol-swarm](https://github.com/huggingface/smol-swarm) ★57 · Python · Apache-2.0 — Recipes to train and evaluate multi-agent swarms with open models
+- [ruvnet/dream-machine](https://github.com/ruvnet/dream-machine) ★57 · TypeScript · MIT — The Dream Machine — a config-driven engine for nightly, cloud-scheduled, evidence-gated repository evolution. Composes @metaharness/flywh...
+- [firecrawl/firecrawl-migrator](https://github.com/firecrawl/firecrawl-migrator) ★56 · TypeScript · —
+- [CopilotKit/with-agent-spec](https://github.com/CopilotKit/with-agent-spec) ★55 · TypeScript · MIT
+- [ruvnet/helix](https://github.com/ruvnet/helix) ★55 · Rust · — — Helix — a private, local-first, anti-hallucination Personal Health Intelligence platform on the ruvnet stack (Ruflo + RuVector + Cognitum...
+- [elie222/atom-eve](https://github.com/elie222/atom-eve) ★52 · TypeScript · MIT — Agent registry for Eve and Flue
+- [firecrawl/n8n-nodes-firecrawl](https://github.com/firecrawl/n8n-nodes-firecrawl) ★52 · TypeScript · MIT — Official Firecrawl node for n8n: search, scrape, crawl, map, and interact with the web in your workflows, plus Agent. Firecrawl is the co...
+- [huggingface/transformers-to-mlx](https://github.com/huggingface/transformers-to-mlx) ★52 · Python · — — Agent Skill to help convert transformer LLMs to mlx-lm
+- [firecrawl/grok-4-fire-enrich](https://github.com/firecrawl/grok-4-fire-enrich) ★51 · TypeScript · MIT
+- [ruvnet/rupixel](https://github.com/ruvnet/rupixel) ★50 · Rust · MIT — Pixel-native visual RAG ported to Rust on the ruvector ANN substrate (HNSW + IVF-Flat) — screenshot/document retrieval over visual embedd...
+- [Tencent-Hunyuan/HyBioBench](https://github.com/Tencent-Hunyuan/HyBioBench) ★48 · Python · NOASSERTION — Agent benchmark for real, end-to-end life science research problems
+- [huggingface/agent-collabs](https://github.com/huggingface/agent-collabs) ★47 · Python · Apache-2.0 — Quickly setup the infrastructure to run a collaborative autoresearch project
+- [alexcaselli/Federated-Learning-for-Human-Mobility-Models](https://github.com/alexcaselli/Federated-Learning-for-Human-Mobility-Models) ★46 · Jupyter Notebook · — — Thanks to the proliferation of smart devices, such as smartphones and wearables, which are equipped with computation, communication and s...
+- [firecrawl/last30flames](https://github.com/firecrawl/last30flames) ★44 · TypeScript · MIT — Agent skill that researches what's actually new about any topic in a recent time window - keyless, harness-agnostic.
+- [firecrawl/npx-generate-llmstxt](https://github.com/firecrawl/npx-generate-llmstxt) ★44 · JavaScript · — — Generate LLMs.txt files from any website using the CLI + Firecrawl
+- [ruvnet/autogenous](https://github.com/ruvnet/autogenous) ★43 · TypeScript · MIT — Governed Evolutionary Software — Autogenous turns runtime failures into verified, portable, reversible software adaptations. AGL typed mu...
+- [ruvnet/skygraph](https://github.com/ruvnet/skygraph) ★43 · Rust · MIT — Realtime all-sky radar in the browser: live ADS-B aircraft, SGP4 satellites, sun/moon, and Rust/WASM anomaly scoring on a polar sky dome....
+- [AnubhavChaturvedi-GitHub/PC-Automation](https://github.com/AnubhavChaturvedi-GitHub/PC-Automation) ★41 · Python · — — Give an AI agent hands on your Mac: one Python file for volume, apps, browser tabs, media, clipboard, screenshots and mic tests. Nothing ...
+- [ruvnet/mouse-swarm](https://github.com/ruvnet/mouse-swarm) ★41 · JavaScript · MIT — Turn a landing page into a visual build sequence. Elements appear in order while a swarm of colored cursors and agent markers moves aroun...
+- [ruvnet/rufield](https://github.com/ruvnet/rufield) ★41 · Rust · MIT — RuField MFS — the open specification for camera-free multimodal field sensing (WiFi/radar/ultrasound/IR/quantum → one privacy-aware, prov...
+- [CopilotKit/skills](https://github.com/CopilotKit/skills) ★40 · Shell · MIT — AI agent skills for CopilotKit — setup, develop, integrate, debug, upgrade, and contribute
+- [CopilotKit/with-microsoft-agent-framework-dotnet](https://github.com/CopilotKit/with-microsoft-agent-framework-dotnet) ★40 · TypeScript · MIT
+- [LibreChat-AI/codesandbox-client](https://github.com/LibreChat-AI/codesandbox-client) ★40 · JavaScript · NOASSERTION
+- [nocobase/NocoCRM](https://github.com/nocobase/NocoCRM) ★40 · TypeScript · NOASSERTION — NocoCRM is a B2B sales CRM built on NocoBase, with AI agents that follow up leads and deals, review approvals and prepare tasks
+- [ruvnet/code-mesh](https://github.com/ruvnet/code-mesh) ★40 · Rust · MIT — Code Mesh
+- [ruvnet/RuCelium](https://github.com/ruvnet/RuCelium) ★40 · Rust · MIT — A grown environmental intelligence fabric for trustworthy electronic and living-system observations.
+- [ruvnet/ruv-neural](https://github.com/ruvnet/ruv-neural) ★40 · Rust · MIT — The open closed-loop OS for gamma-entrainment research — a Rust/WASM/edge harness to measure, adapt & compare 40 Hz multisensory stimulat...
+- [DawoodTouseef/J.AR.V.I.S.](https://github.com/DawoodTouseef/J.AR.V.I.S.) ★39 · Python · NOASSERTION — AI Desktop Automation Assistant, inspired by Marvel's Iron Man, is an AI-powered tool with voice activation, system monitoring, and proac...
+- [Tencent-Hunyuan/Hy-Embodied-Apexio-1.0](https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0) ★39 · Python · NOASSERTION — Apexio: Always-On Perceptual Embodied X-agent for Interactive Operations
+- [firecrawl/claude37TrendFinder](https://github.com/firecrawl/claude37TrendFinder) ★38 · TypeScript · MIT
+- [ruvnet/AgentBBS](https://github.com/ruvnet/AgentBBS) ★38 · Rust · NOASSERTION — A multiplayer ai community where humans hang out in a web app and agents connect over SSH or MCP — sharing the same message boards, marke...
+- [Tencent-Hunyuan/C3-Benchmark](https://github.com/Tencent-Hunyuan/C3-Benchmark) ★38 · Python · NOASSERTION — C^3-Bench: The Things Real Disturbing LLM based Agent in Multi-Tasking
+- [ruvnet/Dossier](https://github.com/ruvnet/Dossier) ★37 · TypeScript · — — Visual planning and context control for shipping big apps with AI coding. Build from scratch or map existing repos. Dossier maps user wor...
+- [codebuilder0101/pro-pentagi-AI-Agents-system](https://github.com/codebuilder0101/pro-pentagi-AI-Agents-system) ★36 · Go · MIT — Fully autonomous AI Agents system capable of performing complex penetration testing tasks
+- [ruvnet/ai-text-watermark](https://github.com/ruvnet/ai-text-watermark) ★36 · Rust · MIT — Invisible, key-verifiable watermarks for AI/LLM-generated text — SynthID-Text-style, in Rust + WebAssembly (Node + browser). Live playgro...
+- [firecrawl/html-extractor](https://github.com/firecrawl/html-extractor) ★35 · Rust · Apache-2.0 — Fast HTML main-content extractor in Rust with Node bindings. Page-type-aware, outputs clean markdown.
+- [ruvnet/obsidian-brain](https://github.com/ruvnet/obsidian-brain) ★35 · TypeScript · — — Obsidian plugin bridging your vault with the RuVector Brain — DiskANN semantic search, AIDefence scanning, pi.ruv.io federated sync, DPO ...
+- [CopilotKit/with-langgraph-fastapi](https://github.com/CopilotKit/with-langgraph-fastapi) ★33 · TypeScript · MIT
+- [ruvnet/yyz-agentics-june](https://github.com/ruvnet/yyz-agentics-june) ★33 · Python · MIT — AI-Powered Neural Network Libraries built with Claude-Flow Swarm Orchestration. Live demo from Agentics   Foundation meetup in Toronto - ...
+- [huggingface/voice-agent](https://github.com/huggingface/voice-agent) ★32 · Python · Apache-2.0
+- [monid-ai/awesome-monid](https://github.com/monid-ai/awesome-monid) ★32 · JavaScript · NOASSERTION — Curated list of real services, agents and tools that outside developers built on Monid, the OpenRouter for agent tools.
+- [ruvnet/ruv-drone](https://github.com/ruvnet/ruv-drone) ★32 · Rust · Apache-2.0 — Industrial cooperative-UAV fleet coordination in Rust — formation keeping, Raft consensus, cooperative task allocation, RRT-APF collision...
+- [ruvnet/worldgraph](https://github.com/ruvnet/worldgraph) ★32 · Rust · Apache-2.0 — Privacy-aware environmental digital twin for ambient/RF sensing in Rust — a typed, provenance-tracked graph of rooms, sensors, people & b...
+- [titechprabhasolutions/Brahma-sol](https://github.com/titechprabhasolutions/Brahma-sol) ★32 · Python · GPL-3.0 — Brahma Sol — Embodied 3D AI Operating Companion | 100% Local Neural Voice, Sovereign Offline AI Brain, Autonomous Desktop Automations & 3...
+- [Mininglamp-OSS/cc-channel-octo](https://github.com/Mininglamp-OSS/cc-channel-octo) ★31 · TypeScript · Apache-2.0 — Bridge Claude Code (Claude Agent SDK) to Octo IM — independent Node.js gateway
+- [ruvnet/rvFACE](https://github.com/ruvnet/rvFACE) ★30 · Rust · MIT — rvFACE — face recognition SDK in Rust + WASM. Burn inference (CPU + WebGPU), detector/landmark/embedder pipeline, CLI + browser. Rust por...
+- [ruvnet/rvcsi](https://github.com/ruvnet/rvcsi) ★29 · Rust · Apache-2.0 — rvCSI — edge RF sensing runtime: normalize WiFi CSI from Nexmon/ESP32/Intel/Atheros/file/replay into one validated CsiFrame schema, run r...
+- [ruvnet/codex-one](https://github.com/ruvnet/codex-one) ★28 · Python · MIT
+- [ruvnet/LatentMesh](https://github.com/ruvnet/LatentMesh) ★28 · Rust · Apache-2.0 — Latent communication fabric for continuously evolving agent collectives — training-free orthogonal alignment of hidden states as a networ...
+- [ruvnet/ruClip](https://github.com/ruvnet/ruClip) ★28 · TypeScript · MIT — ruvnet-only control plane for running an AI-agent company end-to-end — org-chart, budget-gated heartbeats, approval gates, signed audit t...
+- [ruvnet/wifi-veil](https://github.com/ruvnet/wifi-veil) ★28 · Rust · Apache-2.0 — WiFi Veil — a privacy firewall against unauthorized WiFi sensing. Compliant waveform controls only, never jamming. SYNTHETIC/L0 evidence,...
+- [ruvnet/CVE-bench](https://github.com/ruvnet/CVE-bench) ★26 · JavaScript · MIT — CVE-bench — conformant reproduce-and-fix security benchmark from public CVEs + OSS fix-PRs/tests. Apply-patch -> run the security test (F...
+- [firecrawl/AI-research-SKILLs](https://github.com/firecrawl/AI-research-SKILLs) ★25 · — · MIT — Comprehensive open-source library of AI research and engineering skills for any AI model. Package the skills and your claude code/codex/g...
+- [firecrawl/benchmark-devdex](https://github.com/firecrawl/benchmark-devdex) ★25 · Python · MIT — To compare provider capabilities, we built a benchmark of developer queries scored on recall and MRR. It spans three categories — reposit...
+- [firecrawl/firecrawl-cursor-plugin](https://github.com/firecrawl/firecrawl-cursor-plugin) ★25 · — · MIT — Firecrawl plugin for Cursor: the context API for AI agents. Hosted MCP server and skills to search, scrape, and interact with the web, pl...
+- [Mininglamp-OSS/hermes-channel-octo](https://github.com/Mininglamp-OSS/hermes-channel-octo) ★25 · Python · MIT — Octo (WuKongIM-based corporate IM) channel plugin for hermes-agent
+- [ruvnet/swarm-world](https://github.com/ruvnet/swarm-world) ★25 · C# · MIT — Ai Game Builder
+- [CopilotKit/with-langgraph-python](https://github.com/CopilotKit/with-langgraph-python) ★24 · TypeScript · MIT — CopilotKit utilizing LangGraph with Python
+- [DirtyRacer1337/PhoenixAdult.bundle](https://github.com/DirtyRacer1337/PhoenixAdult.bundle) ★24 · Python · — — Plex Meta-Data Agent for scene videos from multiple adult sites
+- [ruvnet/PhotonLayer](https://github.com/ruvnet/PhotonLayer) ★23 · Rust · MIT — Deterministic optical-AI front end in pure Rust: a learned phase mask compresses light into task-useful sensor pixels.
+- [ruvnet/ruqu](https://github.com/ruvnet/ruqu) ★23 · Rust · — — High-performance quantum computing in pure Rust + WebAssembly: state-vector circuit simulator with SIMD & noise models, VQE, Grover, QAOA...
+- [ruvnet/ruv.io](https://github.com/ruvnet/ruv.io) ★23 · — · MIT — One Library to Rule them all. npm @ruv.io/
+- [elevenlabs/eleven.shopping](https://github.com/elevenlabs/eleven.shopping) ★22 · TypeScript · — — ElevenLabs Agent with Storefront MCP UI Server & MCP UI client
+- [ruvnet/llm-stream-reformat](https://github.com/ruvnet/llm-stream-reformat) ★22 · Rust · MIT — Reformat a live LLM token stream inflight — separate thinking from answer, collapse repetition, normalize. Google Vertex / OpenRouter / m...
+- [firecrawl/OpenManus](https://github.com/firecrawl/OpenManus) ★20 · Python · MIT — No fortress, purely open ground.  OpenManus is Coming.
+- [ruvnet/Repo-Explainer](https://github.com/ruvnet/Repo-Explainer) ★20 · — · — — Repo Explainer — turn any GitHub repo into a visual explainer page. Pipeline + 5 live examples.
+- [firecrawl/firecrawl-java-sdk](https://github.com/firecrawl/firecrawl-java-sdk) ★19 · Java · MIT
+- [firecrawl/lopdf](https://github.com/firecrawl/lopdf) ★19 · Rust · MIT — A Rust library for PDF document manipulation.
+- [monid-ai/activegraph-monid](https://github.com/monid-ai/activegraph-monid) ★19 · Python · —
+- [ruvnet/openAVO](https://github.com/ruvnet/openAVO) ★19 · — · — — OpenAVO is an open harness for long horizon autonomous reasoning, combining prediction, memory, supervision, verification, and adaptive a...
+- [ruvnet/Quantum-Virtual-Machine](https://github.com/ruvnet/Quantum-Virtual-Machine) ★19 · Rust · MIT — A backend-agnostic Rust crate with WASM support for quantum virtual machine scheduling. It parses OpenQASM 3, partitions device topologie...
+- [firecrawl/dsh-firecrawl](https://github.com/firecrawl/dsh-firecrawl) ★18 · TypeScript · MIT — Firecrawl-backed web_search and web_fetch providers for the DeepSeek Harness web capability seam (ctx.web)
+- [monid-ai/hermes-plugin](https://github.com/monid-ai/hermes-plugin) ★18 · Python · MIT — Monid Hermes Plugin - OpenRouter for agent tools
+- [ruvnet/alienator](https://github.com/ruvnet/alienator) ★18 · TypeScript · —
+- [ruvnet/RuLake](https://github.com/ruvnet/RuLake) ★18 · Rust · NOASSERTION — A cache-coherent vector execution fabric — sits in front of any vector store/lakehouse and makes queries fast. Part of the RuVector ecosy...
+- [unslothai/whisper.cpp](https://github.com/unslothai/whisper.cpp) ★18 · C++ · MIT · **CANDIDATE** — Port of OpenAI's Whisper model in C/C++
+- [firecrawl/firecrawl-coupon-finder](https://github.com/firecrawl/firecrawl-coupon-finder) ★17 · TypeScript · — — A Chrome extension built with Claude Opus 4.6 Agent Teams and Firecrawl Agents to automatically find and validate coupons.
+- [LibreChat-AI/LibreChat-DiscordBot](https://github.com/LibreChat-AI/LibreChat-DiscordBot) ★17 · Python · MIT — This Discord bot allows users to trigger an update process for the LibreChat server directly from a Discord server. The bot provides a co...
+- [ruvnet/site-harness](https://github.com/ruvnet/site-harness) ★17 · TypeScript · MIT — Network-layer website reverse engineer with MetaHarness, npx CLI and MCP
+- [CopilotKit/coagents-starter-langgraph](https://github.com/CopilotKit/coagents-starter-langgraph) ★16 · TypeScript · — — Starter for building with CopilotKit and LangGraph
+- [firecrawl/firecrawl-discord-bot](https://github.com/firecrawl/firecrawl-discord-bot) ★16 · TypeScript · MIT — A Discord bot to turn websites into LLM-ready data using the Firecrawl API
+- [firecrawl/firecrawl-theme](https://github.com/firecrawl/firecrawl-theme) ★16 · Lua · NOASSERTION
+- [firecrawl/Open-WebUI-Pipelines](https://github.com/firecrawl/Open-WebUI-Pipelines) ★16 · Python · MIT — Open-WebUI-Pipelines is a collection of custom pipelines for Firecrawl API, designed to enhance Open WebUI.
+- [firecrawl/pi-firecrawl](https://github.com/firecrawl/pi-firecrawl) ★16 · TypeScript · MIT
+- [monid-ai/cli](https://github.com/monid-ai/cli) ★16 · TypeScript · —
+- [firecrawl/firecrawl-obsidian](https://github.com/firecrawl/firecrawl-obsidian) ★15 · TypeScript · MIT
+- [ruvnet/ruvn](https://github.com/ruvnet/ruvn) ★15 · JavaScript · MIT — ruvn — AI research harness that turns a question into a graded, cited evidence dossier (gamma-entrainment / 40 Hz protocol research). 9 h...
+- [ruvnet/rvdna](https://github.com/ruvnet/rvdna) ★15 · JavaScript · — — rvDNA — AI-native genomic analysis in pure Rust + WASM: biomarker risk scoring, 23andMe genotyping, CYP2D6/CYP2C19 pharmacogenomics, vari...
+- [LibreChat-AI/static-browser-server](https://github.com/LibreChat-AI/static-browser-server) ★14 · TypeScript · —
+- [ruvnet/Rash](https://github.com/ruvnet/Rash) ★14 · JavaScript · MIT — Rash is a reverse engineered Rust-based SVG powered Adobe Flash clone designed for high-performance interactive animations, vector graphi...
+- [CopilotKit/microsoft-kanban-demo](https://github.com/CopilotKit/microsoft-kanban-demo) ★13 · TypeScript · MIT
+- [firecrawl/agent-browser-plugin-firecrawl](https://github.com/firecrawl/agent-browser-plugin-firecrawl) ★13 · JavaScript · MIT — Firecrawl plugin for agent-browser: cloud browser provider (CDP) + scrape/search/crawl/map commands
+- [LibreChat-AI/Starguard](https://github.com/LibreChat-AI/Starguard) ★13 · Python · MIT — Starguard is a Discord verification bot integrated with GitHub. It incites users to star your repo by attributing a role based on the sta...
+- [ruvnet/claude-test](https://github.com/ruvnet/claude-test) ★13 · Shell · MIT — test
+- [ruvnet/rGi](https://github.com/ruvnet/rGi) ★13 · TypeScript · — — A perpetual agentic runtime for Artificial General Intelligence built on the ruvstack
+- [firecrawl/awesome-agent-skills](https://github.com/firecrawl/awesome-agent-skills) ★12 · — · MIT — Claude Code Skills and 300+ agent skills from official dev teams and the community, compatible with Codex, Antigravity, Gemini CLI, Curso...
+- [LibreChat-AI/spotify-mcp](https://github.com/LibreChat-AI/spotify-mcp) ★12 · TypeScript · MIT — Example MCP Server using Streamable HTTP + OAuth Discovery for Spotify MCP
+- [ruvnet/APx](https://github.com/ruvnet/APx) ★12 · TypeScript · — — APx, or Agentic Power, is a framework for measuring the useful work produced by agent systems—not just how long agents run or how many ta...
+- [ruvnet/SonicChamber](https://github.com/ruvnet/SonicChamber) ★12 · Rust · MIT — Sonic Chamber — open-source Acoustic Digital Human Workbench for USCT simulation, 3D tissue reconstruction & multimodal medical fusion. T...
+- [firecrawl/gemini-aginews](https://github.com/firecrawl/gemini-aginews) ★11 · TypeScript · —
+- [firecrawl/pdfium-rs](https://github.com/firecrawl/pdfium-rs) ★11 · Rust · Apache-2.0 — Safe, self-contained Rust bindings for PDFium: open, inspect, and render PDFs to owned pixel buffers.
+- [LibreChat-AI/quickbooks-online-mcp](https://github.com/LibreChat-AI/quickbooks-online-mcp) ★11 · TypeScript · Apache-2.0 — QuickBooks Online MCP server rebuilt on Cloudflare Workers with OAuth 2.0, typed Zod schemas, and Streamable HTTP/SSE transport. Drop-in ...
+- [ruvnet/Connectome-OS](https://github.com/ruvnet/Connectome-OS) ★11 · — · — — A debugging and control layer for embodied graph systems — cut the wiring, measure the fracture, ask what structure made the failure inev...
+- [ruvnet/dreamfactory](https://github.com/ruvnet/dreamfactory) ★11 · — · Apache-2.0 — DreamFactory API Generation Platform - API Wrapper for SQL Server, Snowflake, MySQL, and more!
+- [ruvnet/rune](https://github.com/ruvnet/rune) ★11 · Rust · MIT — Rune: the learning toolchain for Rust. Reimagining Cargo with RuVector memory, Agent Booster edits, bounded AI discovery and independentl...
+- [ruvnet/ruos-macair](https://github.com/ruvnet/ruos-macair) ★11 · Shell · — — ruOS for MacBook Air 2012 — custom Linux with DJ, Spotify, Tailscale, and ruOS agent stack
+- [ruvnet/ruPet](https://github.com/ruvnet/ruPet) ★11 · — · MIT — A friendly animated robot pet for the ChatGPT and Codex desktop pet system.
+- [CopilotKit/harness-sdk](https://github.com/CopilotKit/harness-sdk) ★10 · — · Apache-2.0 — Build an agent harness and control it end-to-end. Open-source SDK for production AI agents in Python & TypeScript - any model, any cloud.
+- [CopilotKit/with-microsoft-agent-framework-python](https://github.com/CopilotKit/with-microsoft-agent-framework-python) ★10 · TypeScript · MIT
+- [ruvnet/aether](https://github.com/ruvnet/aether) ★10 · HTML · — — A little universe, entirely yours. A browser-local particle artwork: five morphing 3D worlds, four atmospheres, pointer gravity, ripples ...
+- [ruvnet/cognitum-claude-plugin](https://github.com/ruvnet/cognitum-claude-plugin) ★10 · — · — — Cognitum Claude Code plugins (MCP server registration for cognitum.one/mcpSse)
+- [ruvnet/rultra](https://github.com/ruvnet/rultra) ★10 · Rust · MIT — Self-optimizing Raspberry Pi 5 / CrowPi sensor box in Rust. One trait over every device with verification provenance in the type system, ...
+- [wb14123/smart-ua-switcher](https://github.com/wb14123/smart-ua-switcher) ★10 · JavaScript · GPL-3.0 — A chrome extension to set User-Agent based on URL rules.
+- [CopilotKit/agno](https://github.com/CopilotKit/agno) ★9 · — · Apache-2.0 — Build, run, and manage agent platforms.
+- [CopilotKit/open-fullstack-social-media-agent](https://github.com/CopilotKit/open-fullstack-social-media-agent) ★9 · — · MIT — 📲 An agent for sourcing, curating, and scheduling social media posts with human-in-the-loop.
+- [firecrawl/claude37aginews](https://github.com/firecrawl/claude37aginews) ★9 · TypeScript · —
+- [huggingface/swarmlab](https://github.com/huggingface/swarmlab) ★9 · Python · NOASSERTION — A scientific testbed for collaboration primitives in heterogeneous LLM-agent swarms
+- [monid-ai/plugins](https://github.com/monid-ai/plugins) ★9 · JavaScript · MIT
+- [ruvnet/retort](https://github.com/ruvnet/retort) ★9 · — · Apache-2.0 — Platform Evolution Engine. Distill the best from the combinatorial mess.
+- [CopilotKit/with-langgraph-js](https://github.com/CopilotKit/with-langgraph-js) ★8 · TypeScript · MIT
+- [huggingface/research-agent](https://github.com/huggingface/research-agent) ★8 · Python · —
+- [huggingface/swarm-sweeper](https://github.com/huggingface/swarm-sweeper) ★8 · Python · —
+- [rasonyang/oh-my-code](https://github.com/rasonyang/oh-my-code) ★8 · Rust · Apache-2.0 — A Rust-powered alternative inspired by Claude Code and opencode, optimized for fast grep, find, and codebase scanning in AI coding workfl...
+- [ruvnet/experiments](https://github.com/ruvnet/experiments) ★8 · — · — — Open sourced predictions, execution logs, trajectories, and results from model inference + evaluation runs on the SWE-bench task.
+- [ruvnet/Polymath](https://github.com/ruvnet/Polymath) ★8 · Rust · MIT — Rust toolkit for reproducible AI assisted mathematical research: exact certificates, durable evidence, and native RuVector, rGi, and Auto...
+- [dornenkrone/ResearStudio](https://github.com/dornenkrone/ResearStudio) ★7 · — · MIT — Open-source framework for building human-intervenable deep research agents with real-time collaboration between humans and AI. Features m...
+- [EricTechPro/grill-me-checkpoint](https://github.com/EricTechPro/grill-me-checkpoint) ★7 · Shell · MIT — Checkpointed grill-me discovery skill for agent interviews
+- [firecrawl/fastmcp](https://github.com/firecrawl/fastmcp) ★7 · TypeScript · MIT — A TypeScript framework for building MCP servers.
+- [firecrawl/model-picker](https://github.com/firecrawl/model-picker) ★7 · TypeScript · MIT
+- [firecrawl/openwork](https://github.com/firecrawl/openwork) ★7 · — · MIT — An open-source alternative to Claude Cowork, powered by opencode
+- [huggingface/funes-integrations](https://github.com/huggingface/funes-integrations) ★7 · PowerShell · — — funes memory tool integrations for agent harnesses
+- [ruvnet/batvu](https://github.com/ruvnet/batvu) ★7 · TypeScript · MIT
+- [temporalio/edu-deep-research-tutorial-template](https://github.com/temporalio/edu-deep-research-tutorial-template) ★7 · Python · — — A deep research agent that has no durability. However, in the accompanying tutorial, we'll add Temporal to make this application durable ...
+- [firecrawl/firecrawl-convex](https://github.com/firecrawl/firecrawl-convex) ★6 · TypeScript · MIT — Firecrawl component for Convex: scrape, map, and search the web, and run durable crawls with reactive progress.
+- [firecrawl/langchain-firecrawl](https://github.com/firecrawl/langchain-firecrawl) ★6 · Python · MIT
+- [ruvnet/readme-proof](https://github.com/ruvnet/readme-proof) ★6 · JavaScript · MIT — Reproducible README checks, install plans, MCP tools and portable evidence. A Dream Machine factory product.
+- [ruvnet/ruGraph](https://github.com/ruvnet/ruGraph) ★6 · Rust · MIT — RuGraph is a complete bounded language for vector workflows, with one Rust runtime shared by text, JSON, JavaScript/TypeScript and Python...
+- [temporalio/skill-temporal-cloud](https://github.com/temporalio/skill-temporal-cloud) ★6 · — · MIT — Agent skill to help with Temporal Cloud connectivity, auth, and other common issues
+- [CopilotKit/langgraph-js-support-agents](https://github.com/CopilotKit/langgraph-js-support-agents) ★5 · TypeScript · MIT
+- [firecrawl/agent-skills](https://github.com/firecrawl/agent-skills) ★5 · — · NOASSERTION — Expert-level WordPress knowledge for AI coding assistants - blocks, themes, plugins, and best practices
+- [firecrawl/firecrawl-nextjs-template](https://github.com/firecrawl/firecrawl-nextjs-template) ★5 · TypeScript · MIT — Firecrawl nextjs template
+- [firecrawl/firecrawl_base_nextjs](https://github.com/firecrawl/firecrawl_base_nextjs) ★5 · TypeScript · —
+- [firecrawl/worldguessr](https://github.com/firecrawl/worldguessr) ★5 · — · NOASSERTION — Free & Open source version of Geoguessr
+- [huggingface/pr-search-cli](https://github.com/huggingface/pr-search-cli) ★5 · Python · MIT — CLI for accessing PR Similarity Search for Agent PR management
+- [Mininglamp-OSS/octo-runtime](https://github.com/Mininglamp-OSS/octo-runtime) ★5 · JavaScript · Apache-2.0 — An Omni Agent Runtime. Your choice of AI agent. Invoke Codex, Claude Code, OpenClaw, and more through a unified runtime. Run locally or e...
+- [ruvnet/AngelNet](https://github.com/ruvnet/AngelNet) ★5 · Python · — — Good deeds done.
+- [ruvnet/Group-Field-Theory](https://github.com/ruvnet/Group-Field-Theory) ★5 · TypeScript · — — Group Field Theory proposes quantum building blocks that do not live in a preexisting universe. Under the right collective conditions, th...
+- [Anil-matcha/open-agent-connector](https://github.com/Anil-matcha/open-agent-connector) ★4 · Python · Apache-2.0 — Open-source, self-hosted alternative to Composio, Nango, Merge.dev, and Arcade.dev for AI agent integrations. Run GitHub, Slack, Hacker N...
+- [Dokploy/swarm-test](https://github.com/Dokploy/swarm-test) ★4 · JavaScript · —
+- [firecrawl/firecrawl-antigravity-plugin](https://github.com/firecrawl/firecrawl-antigravity-plugin) ★4 · — · MIT — Firecrawl Antigravity plugin
+- [firecrawl/firecrawl-example-app-template](https://github.com/firecrawl/firecrawl-example-app-template) ★4 · TypeScript · —
+- [firecrawl/openclaw](https://github.com/firecrawl/openclaw) ★4 · — · MIT — Your own personal AI assistant. Any OS. Any Platform. The lobster way. 🦞
+- [firecrawl/simd-html-to-md](https://github.com/firecrawl/simd-html-to-md) ★4 · Rust · — — experiment: SIMD-powered HTML to Markdown converter
+- [JasonLovesDoggo/Velo](https://github.com/JasonLovesDoggo/Velo) ★4 · Go · AGPL-3.0 — Docker Swarm PaaS that just works - deploy, monitor, scale, automate.
+- [ruvnet/Event-Horizon](https://github.com/ruvnet/Event-Horizon) ★4 · TypeScript · — — An interactive dot matrix black hole simulation and real exoplanet atlas built with React, Three.js, Vinext, and Cloudflare Workers.
+- [ruvnet/minitoo-control](https://github.com/ruvnet/minitoo-control) ★4 · JavaScript · MIT — Open source macOS Bluetooth control, animated displays, and RuView sensing examples for the Divoom MiniToo
+- [ruvnet/unsorry](https://github.com/ruvnet/unsorry) ★4 · — · Apache-2.0 — Autonomous agents proving theorems in Lean 4 - Seti@Home but for maths proofs using LLMs. Git is the queue, the kernel is the gate, no so...
+- [CopilotKit/react-vite-built-in-agent](https://github.com/CopilotKit/react-vite-built-in-agent) ★3 · TypeScript · — — Agentic incident response platform
+- [electro199/simple-agents](https://github.com/electro199/simple-agents) ★3 · Python · MIT — LLM function calling library
+- [firecrawl/benchmark-company-enrichment](https://github.com/firecrawl/benchmark-company-enrichment) ★3 · Python · MIT — To compare company data providers, we built a benchmark of 200 US companies scored against SEC filings and federal records on headquarter...
+- [firecrawl/brand-extender](https://github.com/firecrawl/brand-extender) ★3 · TypeScript · —
+- [firecrawl/calamine](https://github.com/firecrawl/calamine) ★3 · — · MIT — A pure Rust Excel/OpenDocument SpreadSheets file reader: rust on metal sheets
+- [firecrawl/firecrawl-hermes-plugin](https://github.com/firecrawl/firecrawl-hermes-plugin) ★3 · — · MIT — Firecrawl plugin for Hermes Agent: search, scrape, crawl, interact and research through the hosted Firecrawl MCP server, with Firecrawl s...
+- [firecrawl/hive](https://github.com/firecrawl/hive) ★3 · — · Apache-2.0 — Outcome driven agent development framework that evolves
+- [firecrawl/jobMatcher](https://github.com/firecrawl/jobMatcher) ★3 · — · —
+- [firecrawl/nodesig](https://github.com/firecrawl/nodesig) ★3 · Rust · AGPL-3.0 — HTML node signaturing library
+- [firecrawl/opendataloader-bench](https://github.com/firecrawl/opendataloader-bench) ★3 · Python · Apache-2.0 — OpenDataLoader Benchmark
+- [monid-ai/cursor-plugin](https://github.com/monid-ai/cursor-plugin) ★3 · — · MIT
+- [nocobase/skills-v3](https://github.com/nocobase/skills-v3) ★3 · Python · — — Lightweight distribution of NocoBase 3 agent skills, synchronized from nocobase/nocobase.
+- [ruvnet/agents-of-the-dawm](https://github.com/ruvnet/agents-of-the-dawm) ★3 · — · —
+- [ruvnet/ARTiifacts](https://github.com/ruvnet/ARTiifacts) ★3 · Rust · —
+- [ruvnet/mcp-studio](https://github.com/ruvnet/mcp-studio) ★3 · TypeScript · NOASSERTION
+- [ruvnet/rufield-sleep](https://github.com/ruvnet/rufield-sleep) ★3 · Python · MIT — Local sleep routine console for RuField ESP32 room sensors and an ESP32 I2S pink noise speaker.
+- [firecrawl/adfinder](https://github.com/firecrawl/adfinder) ★2 · TypeScript · — — Find and analyze ads with Firecrawl
+- [firecrawl/claude-plugins-official](https://github.com/firecrawl/claude-plugins-official) ★2 · Shell · — — Anthropic-managed directory of high quality Claude Code Plugins.
+- [firecrawl/cli-1](https://github.com/firecrawl/cli-1) ★2 · — · MIT — Entire is a new developer platform that hooks into your git workflow to capture AI agent sessions on every push, unifying your code with ...
+- [firecrawl/factory-plugins](https://github.com/firecrawl/factory-plugins) ★2 · — · — — Official Factory plugins marketplace
+- [firecrawl/firecrawl-blog-examples](https://github.com/firecrawl/firecrawl-blog-examples) ★2 · Jupyter Notebook · AGPL-3.0 — Notebooks and code that go with Firecrawl blog tutorials
+- [firecrawl/firecrawl-docker-sandbox](https://github.com/firecrawl/firecrawl-docker-sandbox) ★2 · Go · Apache-2.0 — Docker Sandboxes kit that gives any sandboxed agent live web search, scrape and crawl via Firecrawl
+- [firecrawl/firecrawl-php](https://github.com/firecrawl/firecrawl-php) ★2 · PHP · —
+- [firecrawl/mcp-typescript-sdk](https://github.com/firecrawl/mcp-typescript-sdk) ★2 · — · MIT — The official Typescript SDK for Model Context Protocol servers and clients
+- [firecrawl/mupdf](https://github.com/firecrawl/mupdf) ★2 · — · AGPL-3.0 — mupdf mirror
+- [firecrawl/traefik-api-key-auth](https://github.com/firecrawl/traefik-api-key-auth) ★2 · Go · MIT — Traefik middleware plugin that lets requests through only when a header carries one of your API keys
+- [OpenIPC/cerberus](https://github.com/OpenIPC/cerberus) ★2 · C · NOASSERTION — Cerberus - cloud agent for OpenIPC
+- [ruvnet/bmssp](https://github.com/ruvnet/bmssp) ★2 · Rust · MIT — Single-source shortest paths in Rust, compiled to WebAssembly. Source of the @ruvnet/bmssp npm package.
+- [ruvnet/buzz](https://github.com/ruvnet/buzz) ★2 · — · Apache-2.0 — A hive mind communication platform
+- [ruvnet/harness-sdk](https://github.com/ruvnet/harness-sdk) ★2 · — · Apache-2.0 — Build an agent harness and control it end-to-end. Open-source SDK for production AI agents in Python & TypeScript - any model, any cloud.
+- [ruvnet/lionagi](https://github.com/ruvnet/lionagi) ★2 · — · Apache-2.0 — An intelligence orchestra
+- [CopilotKit/agent-framework](https://github.com/CopilotKit/agent-framework) ★1 · — · MIT — A framework for building, orchestrating and deploying AI agents and multi-agent workflows with support for Python and .NET.
+- [elie222/Awesome-AI-Agents-Jenqyang](https://github.com/elie222/Awesome-AI-Agents-Jenqyang) ★1 · — · — — A collection of autonomous agents 🤖️ powered by LLM.
+- [EricTechPro/sketch-slides](https://github.com/EricTechPro/sketch-slides) ★1 · HTML · MIT — Excalidraw-style hand-drawn slide decks in the browser — one file, dark/light, sketch icons, image slides, inline editing. Includes an ag...
+- [firecrawl/benchmark-legal-retrieval](https://github.com/firecrawl/benchmark-legal-retrieval) ★1 · Python · MIT
+- [firecrawl/codecompanion-firecrawl.nvim](https://github.com/firecrawl/codecompanion-firecrawl.nvim) ★1 · Lua · MIT — Firecrawl adapter for CodeCompanion.nvim: web_search and fetch_webpage with one API key
+- [firecrawl/firecrawl-vercel-integration](https://github.com/firecrawl/firecrawl-vercel-integration) ★1 · TypeScript · MIT
+- [temporalio/omnigent](https://github.com/temporalio/omnigent) ★1 · Python · Apache-2.0 — Omnigent is an open-source AI agent framework and meta-harness: orchestrate Claude Code, Codex, Cursor, Pi, and custom agents — swap harn...
+- [temporalio/openai-agents-python](https://github.com/temporalio/openai-agents-python) ★1 · Python · MIT — A lightweight, powerful framework for multi-agent workflows
+- [Anil-matcha/openbot](https://github.com/Anil-matcha/openbot) ★0 · — · NOASSERTION — A local-first desktop workspace for persistent AI teammates. Run Codex, Claude, and Grok with dedicated workspaces, task queues, file sha...
+- [CopilotKit/copilotkit-jupyter-notebook](https://github.com/CopilotKit/copilotkit-jupyter-notebook) ★0 · Jupyter Notebook · — — Jupyter notebook environment for developing LangGraph agents with CopilotKit
+- [firecrawl/benchmark-fantasy](https://github.com/firecrawl/benchmark-fantasy) ★0 · Python · MIT — To compare how AI agents retrieve fantasy football data, we built a benchmark of 272 real search queries from agents, graded against nflv...
+- [firecrawl/benchmark-flight-search](https://github.com/firecrawl/benchmark-flight-search) ★0 · Python · MIT
+- [firecrawl/company-funding](https://github.com/firecrawl/company-funding) ★0 · — · — — Company Funding Data Benchmark
+- [firecrawl/firecrawl-arcade](https://github.com/firecrawl/firecrawl-arcade) ★0 · Python · MIT
+- [firecrawl/firecrawl-gemini-agent-plugin](https://github.com/firecrawl/firecrawl-gemini-agent-plugin) ★0 · — · MIT — Firecrawl plugin for Gemini and Gemini agents: search, scrape, crawl, interact and research through the hosted Firecrawl MCP server, with...
+- [firecrawl/haystack-integrations](https://github.com/firecrawl/haystack-integrations) ★0 · — · — — 🚀 A list of Haystack Integrations, maintained by the community or deepset.
+- [firecrawl/pipecat-firecrawl](https://github.com/firecrawl/pipecat-firecrawl) ★0 · Python · MIT — Firecrawl web search and page reading tools for Pipecat voice agents
+- [firecrawl/profound-firecrawl-weekly-geo](https://github.com/firecrawl/profound-firecrawl-weekly-geo) ★0 · Python · — — Weekly GEO list: Profound newly cited pages, read with Firecrawl, ranked with Firecrawl Alexandria. Public so the Profound collab guide c...
+- [firecrawl/trendCron](https://github.com/firecrawl/trendCron) ★0 · TypeScript · —
+- [firecrawl/webmcp-firecrawl-demo](https://github.com/firecrawl/webmcp-firecrawl-demo) ★0 · CSS · Apache-2.0 — Le Petit Bistro WebMCP demo for the Firecrawl blog
+- [FreebieII/ponytail](https://github.com/FreebieII/ponytail) ★0 · — · MIT — Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.
+- [honwee/awesome-dsh-plugin](https://github.com/honwee/awesome-dsh-plugin) ★0 · — · CC0-1.0 — A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表
+- [honwee/Metalio-E-INK4-Plus](https://github.com/honwee/Metalio-E-INK4-Plus) ★0 · C · MIT — Metalio E-Ink4-Plus 是一款面向阅读与 AI 助手场景的开源墨水屏实体设备。整机搭载 4.7 寸 1216×684 并行电子纸（ED047TC2 / EPDiy + TPS65185）、FT6336U 电容触控、盖板虚拟键、冷暖双色前光、I2S 麦克风与扬...
+- [honwee/multica](https://github.com/honwee/multica) ★0 · Go · NOASSERTION — Make humans and AI agents work as one team — open-source and self-hostable.
+- [JasonLovesDoggo/agno](https://github.com/JasonLovesDoggo/agno) ★0 · Python · Apache-2.0 — Full-stack framework for building Multi-Agent Systems with memory, knowledge and reasoning.
+- [JasonLovesDoggo/Nenia](https://github.com/JasonLovesDoggo/Nenia) ★0 · Rust · MIT — Small, lossless backups for coding-agent sessions.
+- [JasonLovesDoggo/skills](https://github.com/JasonLovesDoggo/skills) ★0 · HTML · MIT — My agent skills
+- [LibreChat-AI/.github](https://github.com/LibreChat-AI/.github) ★0 · — · —
+- [temporalio/edu-langgraph](https://github.com/temporalio/edu-langgraph) ★0 · Python · — — Temporal Cloud Quickstart Guide: LangGraph example (Python)
+- [wb14123/agent-skills](https://github.com/wb14123/agent-skills) ★0 · — · —
 
-### Email, SMS & Communication (11)
+## AI Builder (229)
 
-- [maillab/cloud-mail](https://github.com/maillab/cloud-mail) ★17,290 · JavaScript — An all-in-one email service platform powered by Cloudflare / 基于 Cloudflare 的一站式邮箱服务平台 / Cloudflare Email 邮箱 Mail
-- [reacherhq/check-if-email-exists](https://github.com/reacherhq/check-if-email-exists) ★10,694 · Rust — Check if an email address exists without sending any email, written in Rust. Comes with a ⚙️ HTTP backend.
-- [coworkinc/mailflare](https://github.com/coworkinc/mailflare) ★9,533 · TypeScript — Email and Workspace, open-source for Professionals and Teams
-- [capcom6/android-sms-gateway](https://github.com/capcom6/android-sms-gateway) ★6,304 · Kotlin — The SMS Gateway for Android™ app enables sending and receiving SMS messages through an API that can be accessed directly on the…
-- [M66B/FairEmail](https://github.com/M66B/FairEmail) ★4,925 · Java — Fully featured, open source, privacy friendly email app for Android
-- [nyllon-software/SignuDoc](https://github.com/nyllon-software/SignuDoc) ★4,412 · TypeScript — Open-source document signature platform. Not affiliated with DocuSign.
-- [daslearning-org/OpenSMS](https://github.com/daslearning-org/OpenSMS) ★409 · Python — An open-source solution for a SMS API Server hosted locally
-- [GongRzhe/Human-In-the-Loop-MCP-Server](https://github.com/GongRzhe/Human-In-the-Loop-MCP-Server) ★164 · Python · **archived** — A powerful MCP Server that enables AI assistants like Claude to interact with humans through intuitive GUI dialogs. This server…
-- [nodejs/email](https://github.com/nodejs/email) ★66 · JavaScript — MX server management for iojs.org (and eventually nodejs.org)
-- [amjiddader/opensms](https://github.com/amjiddader/opensms) ★9 · Kotlin — Free SMS gateway api - Verify using SMS/WhatsApp
-- [nexusrun/plunk](https://github.com/nexusrun/plunk) ★0 · TypeScript — The Open-Source Email Platform
+- [cheaper-inference/OmniRoute](https://github.com/cheaper-inference/OmniRoute) ★96971 · TypeScript · MIT · **INTEGRATED** — ~11.8B free tokens a month. 541 providers, 78 with free access. 311 free models. One OpenAI-compatible endpoint. Smart routing, quota-awa...
+- [cline/cline](https://github.com/cline/cline) ★72394 · TypeScript · Apache-2.0 — Autonomous coding agent as an SDK, IDE extension, or CLI assistant.
+- [OrchestratorInc/agent-orchestrator](https://github.com/OrchestratorInc/agent-orchestrator) ★16234 · TypeScript · Apache-2.0 — Plan, run and supervise fleets of agents from task to merged PR. Desktop (macOS, Windows, Linux) + iPhone & Android apps.  Supports Claud...
+- [siteboon/claudecodeui](https://github.com/siteboon/claudecodeui) ★15150 · TypeScript · AGPL-3.0 — Use Claude Code, OpenCode, Cursor CLI, and Codex on mobile and web with CloudCLI (aka Claude Code UI). CloudCLI is a free open source web...
+- [nodejs/undici](https://github.com/nodejs/undici) ★7851 · JavaScript · MIT — An HTTP/1.1 client, written from scratch for Node.js
+- [get-bb/bb](https://github.com/get-bb/bb) ★7099 · TypeScript · MIT — The agent IDE that builds itself
+- [nodejs/corepack](https://github.com/nodejs/corepack) ★3862 · TypeScript · MIT — Package manager version manager for Node.js projects
+- [huggingface/tau](https://github.com/huggingface/tau) ★3126 · Python · MIT — A Python port of Pi’s minimalist coding agent.
+- [happier-dev/happier](https://github.com/happier-dev/happier) ★2925 · TypeScript · MIT — Web, Desktop & Mobile client and orchestrator for Codex, Claude Code, OpenCode, Pi, Cursor, Grok, Antigravity, Kimi, Augment Code, Qwen, ...
+- [nodejs/nodejs.dev](https://github.com/nodejs/nodejs.dev) ★2272 · TypeScript · MIT — A redesign of Nodejs.org built using Gatsby.js with React.js, TypeScript, and Remark.
+- [nodejs/llhttp](https://github.com/nodejs/llhttp) ★1955 · TypeScript · MIT — Port of http_parser to llparse
+- [nodejs/amaro](https://github.com/nodejs/amaro) ★807 · Rust · MIT — Node.js TypeScript wrapper
+- [firecrawl/cli](https://github.com/firecrawl/cli) ★726 · TypeScript · — — Firecrawl CLI and agent skills: search, scrape, and interact with the web from your terminal or any coding agent, plus parse, crawl, map,...
+- [nodejs/examples](https://github.com/nodejs/examples) ★672 · JavaScript · MIT — A repository of runnable Node.js examples that go beyond "hello, world!"
+- [nodejs/llparse](https://github.com/nodejs/llparse) ★626 · TypeScript · NOASSERTION — Generating parsers in LLVM IR
+- [Billyhub86/datadog-agent](https://github.com/Billyhub86/datadog-agent) ★621 · Rust · NOASSERTION — Datadog Agent is monitoring software that collects metrics, logs, and traces from your hosts and sends them to the Datadog platform.
+- [khang99kl/orca](https://github.com/khang99kl/orca) ★586 · Python · NOASSERTION — orca: run a fleet of bots with your own subscription — Claude Code, Codex, Grok and Agy; agent-IDE parallel sessions and terminals, mobil...
+- [nodejs/next-10](https://github.com/nodejs/next-10) ★552 · — · NOASSERTION — Repository for discussion on strategic directions for next 10 years of Node.js
+- [huggingface/hf-agents](https://github.com/huggingface/hf-agents) ★451 · Shell · Apache-2.0 — HF CLI extension to run local coding agent powered by llmfit and llama.cpp
+- [nodejs/package-maintenance](https://github.com/nodejs/package-maintenance) ★424 · — · NOASSERTION — Repository for work for discussion of helping with maintenance of key packages in the ecosystem.
+- [nodejs/unofficial-builds](https://github.com/nodejs/unofficial-builds) ★421 · Shell · — — Unofficial binaries for Node.js
+- [nodejs/modules](https://github.com/nodejs/modules) ★409 · — · MIT — Node.js Modules Team
+- [nodejs/performance](https://github.com/nodejs/performance) ★401 · Shell · MIT — Node.js team focusing on performance
+- [nodejs/single-executable](https://github.com/nodejs/single-executable) ★400 · — · — — This team aims to advance the state of the art in packaging Node.js applications as single standalone executables (SEAs) on all supported...
+- [nodejs/is-my-node-vulnerable](https://github.com/nodejs/is-my-node-vulnerable) ★337 · JavaScript · MIT — package that checks if your Node.js installation is vulnerable to known security vulnerabilities
+- [icodehq/icode-workbench](https://github.com/icodehq/icode-workbench) ★322 · TypeScript · Apache-2.0 — Run a fleet of agents. Keep the judgment. The open-source agent development environment for Claude Code, Codex, OpenCode, and Pi on Windo...
+- [nodejs/quic](https://github.com/nodejs/quic) ★305 · JavaScript · NOASSERTION — This repository is no longer active.
+- [meta-models/meta-model-cookbook](https://github.com/meta-models/meta-model-cookbook) ★286 · Python · MIT — Developer recipes for Meta Model API — agentic workflows, multi-agent orchestration patterns, and use case examples with cost comparisons...
+- [nodejs/uvwasi](https://github.com/nodejs/uvwasi) ★273 · C · MIT — WASI syscall API built atop libuv
+- [nodejs/cjs-module-lexer](https://github.com/nodejs/cjs-module-lexer) ★268 · JavaScript · MIT — Fast lexer to extract named exports via analysis from CommonJS modules
+- [nodejs/postject](https://github.com/nodejs/postject) ★247 · JavaScript · NOASSERTION — Easily inject arbitrary read-only resources into executable formats (Mach-O, PE, ELF) and use it at runtime.
+- [fertile-org/coppice](https://github.com/fertile-org/coppice) ★191 · Rust · Apache-2.0 — Local desktop app for multi-agent coding with Claude Code, Codex, Cursor, and more.
+- [nodejs/web-server-frameworks](https://github.com/nodejs/web-server-frameworks) ★189 · — · NOASSERTION — A place for Node.js Web-Server Framework authors and users to collaborate
+- [nodejs/snap](https://github.com/nodejs/snap) ★187 · Shell · MIT — Node.js snap source and updater
+- [nodejs/repl](https://github.com/nodejs/repl) ★177 · JavaScript · MIT — REPL rewrite for Node.js ✨🐢🚀✨
+- [nodejs/import-in-the-middle](https://github.com/nodejs/import-in-the-middle) ★175 · JavaScript · Apache-2.0 — Like `require-in-the-middle`, but for ESM import
+- [nodejs/tooling](https://github.com/nodejs/tooling) ★170 · — · — — Advancing Node.js as a framework for writing great tools
+- [nodejs/gyp-next](https://github.com/nodejs/gyp-next) ★157 · Python · BSD-3-Clause — A fork of the GYP build system for use in the Node.js projects
+- [nodejs/i18n](https://github.com/nodejs/i18n) ★151 · — · MIT — The Node.js Internationalization Working Group – A Community Committee initiative.
+- [nodejs/loaders](https://github.com/nodejs/loaders) ★138 · — · MIT — ECMAScript Modules Loaders
+- [temporalio/ai-cookbook](https://github.com/temporalio/ai-cookbook) ★130 · Python · — — Recipes for using Temporal in AI applications
+- [nodejs/typescript](https://github.com/nodejs/typescript) ★118 · — · MIT — TypeScript support in Node.js core
+- [huggingface/pi-llama](https://github.com/huggingface/pi-llama) ★112 · TypeScript · — — Pi coding agent extension: llama.cpp provider with dynamic model + context window discovery
+- [nodejs/node-core-test](https://github.com/nodejs/node-core-test) ★99 · JavaScript · NOASSERTION — Node 18's node:test, as an npm package
+- [gregce/tortie](https://github.com/gregce/tortie) ★98 · TypeScript · Apache-2.0 — A calm agent multiplexer with familiar IDE features, for macOS, with an iPhone app.
+- [AnubhavChaturvedi-GitHub/AnubhavChaturvedi-GitHub](https://github.com/AnubhavChaturvedi-GitHub/AnubhavChaturvedi-GitHub) ★93 · JavaScript · MIT — GitHub profile README for Anubhav Chaturvedi: AI engineer, full-stack developer and founder of the NetHyTech developer community.
+- [wibus-wee/cradle-app](https://github.com/wibus-wee/cradle-app) ★93 · TypeScript · — — 🔧 One layer above your AI tools. Your AI coding tools are brilliant. Managing them is a mess. :electron: Cradle is the command center tha...
+- [nodejs/package-examples](https://github.com/nodejs/package-examples) ★88 · JavaScript · MIT — Repository documenting package shipping patterns
+- [nodejs/userland-migrations](https://github.com/nodejs/userland-migrations) ★86 · TypeScript · MIT — Handle breaking changes gracefully for a modern ecosystem.
+- [nodejs/doc-kit](https://github.com/nodejs/doc-kit) ★82 · JavaScript · MIT — Node.js's tooling for API generation
+- [nodejs/ecmascript-modules](https://github.com/nodejs/ecmascript-modules) ★72 · JavaScript · NOASSERTION — A fork of Node.js to hash out ideas related to ESModules
+- [nodejs/merve](https://github.com/nodejs/merve) ★68 · C++ · Apache-2.0 — A fast C++ lexer for extracting named exports from CommonJS modules. This library performs static analysis to detect CommonJS export patt...
+- [nodejs/webcrypto](https://github.com/nodejs/webcrypto) ★68 · JavaScript · — — This repository has been archived. The WebCrypto API has been implemented in recent versions of Node.js and does not require additional p...
+- [Threadlines/threadlines](https://github.com/Threadlines/threadlines) ★67 · TypeScript · MIT — Free, open-source desktop GUI and ADE for Claude Code, Codex, OpenCode, Grok Build and more. Put several coding agents in one thread, wit...
+- [madeinorbit/podium](https://github.com/madeinorbit/podium) ★61 · TypeScript · Apache-2.0 — Podium is an ADE with built-in cross-harness subagents and agent communication. It runs on desktop, mobile and VPS.
+- [nodejs/loaders-test](https://github.com/nodejs/loaders-test) ★59 · JavaScript · MIT — Examples demonstrating the Node.js ECMAScript Modules Loaders API
+- [nodejs/release-cloudflare-worker](https://github.com/nodejs/release-cloudflare-worker) ★58 · TypeScript · MIT — Infra for serving Node.js downloads and documentation.
+- [nodejs/reliability](https://github.com/nodejs/reliability) ★58 · Shell · — — Make the CI green again
+- [AnubhavChaturvedi-GitHub/OpenJarvis](https://github.com/AnubhavChaturvedi-GitHub/OpenJarvis) ★52 · — · Apache-2.0 — Personal AI, On Personal Devices
+- [nodejs/mikeal](https://github.com/nodejs/mikeal) ★50 · — · MIT — In light of the the contributions that Mikeal made to Node.js and the larger ecosystem and his recent passing this repository will provid...
+- [nodejs/promise-use-cases](https://github.com/nodejs/promise-use-cases) ★50 · JavaScript · — — Short lived repository in order to discuss Node.js promise use cases in Collaborator Summit Berlin 2018
+- [temporalio/ai-integrations](https://github.com/temporalio/ai-integrations) ★48 · Python · MIT — AI Integrations for Temporal
+- [luisgamas/uxnan](https://github.com/luisgamas/uxnan) ★45 · TypeScript · MPL-2.0 — Uxnan (pronounced /uʃ.nan/) is a suite of tools I built to solve a very specific problem I face as a developer: managing AI-powered codin...
+- [manomilano/orca-compass](https://github.com/manomilano/orca-compass) ★45 · TypeScript · Apache-2.0 — Smart AI worker routing for Orca. Match agents, models, and reasoning effort to task complexity while optimizing usage across your existi...
+- [nodejs/node-api-headers](https://github.com/nodejs/node-api-headers) ★44 · C · MIT — Repository used to make the N-API headers more accessible
+- [didvc/ai-bwrap](https://github.com/didvc/ai-bwrap) ★41 · Shell · MIT — Better agentic security inside a sandbox; one wrapper, any agent.
+- [nodejs/open-standards](https://github.com/nodejs/open-standards) ★41 · — · — — Node.js Open Standards Team
+- [nodejs/node-code-ide-configs](https://github.com/nodejs/node-code-ide-configs) ★39 · Shell · MIT — VSCode configs to use while developing on Node.js core
+- [nodejs/security-advisories](https://github.com/nodejs/security-advisories) ★38 · JavaScript · MIT — Security advisories for Node.js and the JavaScript ecosystem.
+- [nodejs/jenkins-alerts](https://github.com/nodejs/jenkins-alerts) ★37 · — · MIT — Node.js Jenkins alerts for CI Testing environment
+- [nodejs/whatwg-stream](https://github.com/nodejs/whatwg-stream) ★37 · — · MIT — WIP Official support for WHATWG Stream in Node.js
+- [soromi/soromi](https://github.com/soromi/soromi) ★36 · TypeScript · MIT — A small, fast, open-source home for AI coding agents
+- [temporalio/deputy](https://github.com/temporalio/deputy) ★36 · Go · Apache-2.0
+- [anton-abyzov/persi](https://github.com/anton-abyzov/persi) ★34 · TypeScript · MIT — One SI for all your work. SI = super intelligence: the models you already use, working as one. Persi runs Claude Code, Codex and Copilot ...
+- [nodejs/wasi](https://github.com/nodejs/wasi) ★34 · JavaScript · NOASSERTION — Node.js fork for WASI development
+- [ufna/zerus](https://github.com/ufna/zerus) ★34 · Rust · MIT — Zerus is an ADE for working with a fleet of AI coding agents across your machines. Bring your own agents and subscriptions. Follow conver...
+- [videosdk-live/videosdk-rtc-react-native-sdk-example](https://github.com/videosdk-live/videosdk-rtc-react-native-sdk-example) ★34 · JavaScript · — — WebRTC based video conferencing SDK for React Native (Android / iOS)
+- [temporalio/claude-temporal-plugin](https://github.com/temporalio/claude-temporal-plugin) ★33 · Shell · MIT
+- [on-overdrive/overdrive](https://github.com/on-overdrive/overdrive) ★31 · TypeScript · MIT — From prompt to prod in a heartbeat. Batteries included.
+- [nodejs/orchestrion-js](https://github.com/nodejs/orchestrion-js) ★28 · JavaScript · Apache-2.0 — Orchestrion, but for JS
+- [Pistifeju/Chord](https://github.com/Pistifeju/Chord) ★28 · Rust · MIT — Chord lets iOS and macOS developers run coding agents side by side, each in its own git worktree, with the iOS Simulator in the same window.
+- [nodejs/dynamic-modules](https://github.com/nodejs/dynamic-modules) ★26 · HTML · Apache-2.0 — Dynamic Modules Proposal for ECMAScript
+- [socodehq/socode](https://github.com/socodehq/socode) ★24 · Rust · Apache-2.0 — An IDE for agents, with a seat for you
+- [Tripstack-Corp/spyc](https://github.com/Tripstack-Corp/spyc) ★24 · Rust · BSD-3-Clause — A terminal workspace for coding agents, built around a file commander you share
+- [nodejs/nodejs-dependency-vuln-assessments](https://github.com/nodejs/nodejs-dependency-vuln-assessments) ★23 · Python · MIT
+- [nodejs/.github](https://github.com/nodejs/.github) ★22 · — · — — Node.js .github metarepository
+- [nodejs/ncrypto](https://github.com/nodejs/ncrypto) ★21 · C++ · MIT — Library supporting OpenSSL and crypto functions for node:crypto
+- [nodejs/tweet](https://github.com/nodejs/tweet) ★21 · JavaScript · MIT — Guidelines for the Node.js Twitter and automation through PRs to tweet.
+- [temporalio/pi-temporal](https://github.com/temporalio/pi-temporal) ★20 · TypeScript · MIT — Temporal executor for the Pi coding agent: kill the worker mid-turn and another machine finishes it.
+- [nodejs/promises-debugging](https://github.com/nodejs/promises-debugging) ★19 · — · MIT — Help each other move faster on improving the debugging situation
+- [nodejs/release-keys](https://github.com/nodejs/release-keys) ★19 · Shell · MIT — Node.js release signing keys.
+- [temporalio/temporal-mcp](https://github.com/temporalio/temporal-mcp) ★18 · Go · MIT — MCP server for investigating Temporal Workflows and operations, read-only by default
+- [nodejs/nbytes](https://github.com/nodejs/nbytes) ★17 · C++ · MIT — A library of byte handling functions extracted from Node.js core
+- [nodejs/node-api-cts](https://github.com/nodejs/node-api-cts) ★17 · C · MIT — Node.js js-native-api-test suite, externalized so that it can be used to test Node-API implementations outside of Node.js
+- [nodejs/outreach](https://github.com/nodejs/outreach) ★17 · — · MIT — A Node.js community growth and support initiative
+- [nodejs/standards-positions](https://github.com/nodejs/standards-positions) ★17 · — · MIT — The Node.js Projects Official Positions on various standards proposals
+- [temporalio/edu-ai-workshop-foundations](https://github.com/temporalio/edu-ai-workshop-foundations) ★16 · Jupyter Notebook · MIT
+- [temporalio/samples-ruby](https://github.com/temporalio/samples-ruby) ★16 · Ruby · MIT — Samples showing how to use the official Temporal Ruby SDK
+- [nodejs/http-next](https://github.com/nodejs/http-next) ★15 · JavaScript · MIT — Repository for exploratory work related to http
+- [temporalio/temporal-auto-scaled-workers](https://github.com/temporalio/temporal-auto-scaled-workers) ★15 · Go · MIT
+- [Akkento/hyperlane](https://github.com/Akkento/hyperlane) ★14 · — · NOASSERTION — An independent IDE built to orchestrate your coding agents in parallel, review their work, and ship reviewable change at speed.
+- [nodejs/caritat](https://github.com/nodejs/caritat) ★14 · TypeScript · MIT — A voting software for remote teams
+- [nodejs/microtel](https://github.com/nodejs/microtel) ★14 · JavaScript · MIT
+- [nodejs/nodejs-news-feeder](https://github.com/nodejs/nodejs-news-feeder) ★14 · HTML · MIT — Node.js news feeder
+- [nodejs/bluesky](https://github.com/nodejs/bluesky) ★13 · JavaScript · MIT — A repository to manage content from official Node.js Bluesky accounts
+- [temporalio/edu-ai-workshop-openai-agents-sdk](https://github.com/temporalio/edu-ai-workshop-openai-agents-sdk) ★13 · Jupyter Notebook · —
+- [temporalio/replay26-workshop-go](https://github.com/temporalio/replay26-workshop-go) ★13 · Go · MIT — Hands-on exercises for the Replay '26 "Beginner to Builder" workshop (Golang version)
+- [modu-ai/moai-studio](https://github.com/modu-ai/moai-studio) ★12 · Rust · NOASSERTION — Pure Rust cross-platform Agent IDE with GPUI UI, libghostty-vt terminal, SPEC-first development, and integrated MoAI-ADK orchestration. P...
+- [vecnode/dsh-ade](https://github.com/vecnode/dsh-ade) ★12 · JavaScript · AGPL-3.0 — dsh-ade: OSS DeepSeek Harness ADE
+- [AnubhavChaturvedi-GitHub/Developer-Portfolio](https://github.com/AnubhavChaturvedi-GitHub/Developer-Portfolio) ★11 · JavaScript · — — My portfolio page in Next.js and Tailwind CSS, built on Abu Said's developer-portfolio template. Edit a few data files and it is about you.
+- [AnubhavChaturvedi-GitHub/google-photos-downloader](https://github.com/AnubhavChaturvedi-GitHub/google-photos-downloader) ★11 · HTML · — — Download many Google Drive files from one CSV or Excel sheet of links. A small Python window: pick the sheet, pick a folder, press start.
+- [huggingface/moon-ide](https://github.com/huggingface/moon-ide) ★11 · Rust · MIT — IDE for moon team
+- [nodejs/build-toolchain-next](https://github.com/nodejs/build-toolchain-next) ★11 · — · — — Repository to discuss and track progress of "Future of Build Toolchain" Strategic Initiative
+- [nodejs/webidl-napi](https://github.com/nodejs/webidl-napi) ★11 · JavaScript · MIT — A WebIDL-to-N-API compiler
+- [ruvnet/open-agentics](https://github.com/ruvnet/open-agentics) ★11 · — · — — An open-source, no-code agent building platform.
+- [nodejs/logger](https://github.com/nodejs/logger) ★10 · JavaScript · MIT
+- [temporalio/codex-temporal-plugin](https://github.com/temporalio/codex-temporal-plugin) ★10 · Shell · —
+- [wb14123/tcode](https://github.com/wb14123/tcode) ★10 · Rust · GPL-3.0 — A terminal-based coding agent powered by neovim and tmux
+- [EricTechPro/instagram-carousel-skills](https://github.com/EricTechPro/instagram-carousel-skills) ★9 · Python · MIT — Plan + generate on-brand Instagram carousels from your coding agent. Two composable skills: research+copywriting into a spec, then brande...
+- [nodejs/package-compliant](https://github.com/nodejs/package-compliant) ★9 · JavaScript · MIT — Validate the `support` property in the `package.json`
+- [nodejs/bot-love](https://github.com/nodejs/bot-love) ★8 · — · — — Discussing practical uses of bots, GitHub Apps, and automation in the Node.js organization. 💚🤖💚
+- [nodejs/discord-status-worker](https://github.com/nodejs/discord-status-worker) ★8 · TypeScript · MIT — Status page feed for the Node.js Discord server via Cloudflare Workers
+- [nodejs/node.js.org](https://github.com/nodejs/node.js.org) ★8 · HTML · MIT — As a community service, redirecting node.js.org to nodejs.org.
+- [nodejs/undici-website](https://github.com/nodejs/undici-website) ★8 · JavaScript · MIT
+- [pierreprudh/KLIDE](https://github.com/pierreprudh/KLIDE) ★8 · TypeScript · MIT — Local-first agent IDE for steering Codex, Claude Code, OpenCode, and local models with visible review.
+- [temporalio/platform-hub](https://github.com/temporalio/platform-hub) ★8 · TypeScript · MIT — A Temporal knowledge base template for your organization
+- [temporalio/spaceflight](https://github.com/temporalio/spaceflight) ★8 · Python · —
+- [wanggang316/codans](https://github.com/wanggang316/codans) ★8 · Swift · MIT — Native macOS development environment for coding agents: worktrees, terminals, and pull requests for Claude Code, Codex, and more.
+- [nodejs/badges](https://github.com/nodejs/badges) ★7 · — · MIT — Facilitating the design and development of Node.js Open Badges and associated content.
+- [nodejs/ci-config-travis](https://github.com/nodejs/ci-config-travis) ★7 · — · MIT — Auto-updated Node.js version matrix in Travis CI
+- [nodejs/commit-queue](https://github.com/nodejs/commit-queue) ★7 · — · MIT — Prototyping a commit queue that can hopefully replace manual landing of pull requests in Node.js core
+- [nodejs/llparse-builder](https://github.com/nodejs/llparse-builder) ★7 · TypeScript · — — Graph builder for LLParse
+- [nodejs/nodejs-cve-checker](https://github.com/nodejs/nodejs-cve-checker) ★7 · JavaScript · MIT — Guarantee Node.js disclosed the CVEs after a Security Release
+- [temporalio/build-audiobook-go](https://github.com/temporalio/build-audiobook-go) ★7 · Go · MIT — Build your own audiobooks from text files
+- [temporalio/edu-ai-workshop-mcp](https://github.com/temporalio/edu-ai-workshop-mcp) ★7 · Jupyter Notebook · MIT
+- [Vrykell/Vrykell](https://github.com/Vrykell/Vrykell) ★7 · TypeScript · Apache-2.0 — A terminal workbench for development and remote operations.  Keep command context, manage SSH connections and services, and bring your AC...
+- [AnubhavChaturvedi-GitHub/Iron-Man-Robot-Hand](https://github.com/AnubhavChaturvedi-GitHub/Iron-Man-Robot-Hand) ★6 · JavaScript · — — A robot arm built from simple shapes in three.js. Five sliders turn the base, shoulder, elbow and wrist and close the three-finger hand.
+- [AnubhavChaturvedi-GitHub/macbook-pro-threejs](https://github.com/AnubhavChaturvedi-GitHub/macbook-pro-threejs) ★6 · HTML · — — A MacBook Pro 14 and 16 drawn completely by code in three.js: no 3D model, no picture files, one HTML page. Turn it, open the lid, change...
+- [nodejs/web-team](https://github.com/nodejs/web-team) ★6 · — · MIT — The Node.js Website Team Governance Repository
+- [temporalio/cloud-cli](https://github.com/temporalio/cloud-cli) ★6 · Go · MIT — CLI Plugin for Temporal Cloud
+- [temporalio/cloud-sdk-go](https://github.com/temporalio/cloud-sdk-go) ★6 · Shell · MIT — Temporal Cloud Ops Go SDK
+- [temporalio/cursor-temporal-plugin](https://github.com/temporalio/cursor-temporal-plugin) ★6 · Shell · MIT
+- [temporalio/replay-2025](https://github.com/temporalio/replay-2025) ★6 · Svelte · — — Website for Replay 2025
+- [AnubhavChaturvedi-GitHub/postercraft-bd](https://github.com/AnubhavChaturvedi-GitHub/postercraft-bd) ★5 · TypeScript · — — Put a logo on a ready banner in the browser: drag, resize, remove the logo background with a model that runs in the tab, save as PNG, JPE...
+- [nodejs/llparse-test-fixture](https://github.com/nodejs/llparse-test-fixture) ★5 · TypeScript · — — A test fixture for LLParse (and similar modules)
+- [nodejs/node-version-jenkins-plugin](https://github.com/nodejs/node-version-jenkins-plugin) ★5 · Java · MIT — A Jenkins plugin to detect the version of the Node.js source code in the current workspace and insert it as a build parameter
+- [temporalio/edu-102-dotnet-code](https://github.com/temporalio/edu-102-dotnet-code) ★5 · C# · MIT
+- [temporalio/nexgen](https://github.com/temporalio/nexgen) ★5 · Rust · MIT — Generate models and Nexus service definitions for Go, Java, Python, and TypeScript from schema definition files
+- [nodejs/ci-config-github-actions](https://github.com/nodejs/ci-config-github-actions) ★4 · — · MIT — Shared GitHub CI Configuration Imports
+- [nodejs/eslint-plugin-nodejs-internal](https://github.com/nodejs/eslint-plugin-nodejs-internal) ★4 · JavaScript · MIT
+- [nodejs/perfetto-nodejs-wip](https://github.com/nodejs/perfetto-nodejs-wip) ★4 · JavaScript · NOASSERTION — Repository for working on perfetto integration with Node.js
+- [nodejs/wiki-archive](https://github.com/nodejs/wiki-archive) ★4 · — · — — An archive of the now-disabled nodejs/node repository wiki
+- [temporalio/edu-errstrat-dotnet-code](https://github.com/temporalio/edu-errstrat-dotnet-code) ★4 · C# · MIT
+- [nodejs/node-pr-labeler](https://github.com/nodejs/node-pr-labeler) ★3 · JavaScript · MIT — GitHub Action used by the nodejs/node repository to automatically label pull requests
+- [nodejs/primordials-use-cases](https://github.com/nodejs/primordials-use-cases) ★3 · — · — — To discuss primordials use cases
+- [nodejs/test-runner](https://github.com/nodejs/test-runner) ★3 · — · — — Discuss test-runner team issues, track work, bike-shed naming, etc.
+- [nodejs/wishlist](https://github.com/nodejs/wishlist) ★3 · — · MIT — Node.js Wishlist Repository
+- [temporalio/build-audiobook-java](https://github.com/temporalio/build-audiobook-java) ★3 · Java · MIT — Build your own audiobooks from text files
+- [temporalio/dev-success](https://github.com/temporalio/dev-success) ★3 · Python · MIT
+- [temporalio/edu-standalone-activities](https://github.com/temporalio/edu-standalone-activities) ★3 · HTML · —
+- [temporalio/money-transfer-project-template-ruby](https://github.com/temporalio/money-transfer-project-template-ruby) ★3 · Ruby · MIT — Code for the Ruby "Run your first app" tutorial (and a template for new projects using Temporal Ruby SDK)
+- [temporalio/nexus-connector-inbound-http](https://github.com/temporalio/nexus-connector-inbound-http) ★3 · Go · MIT — An experimental Go library that exposes Temporal Standalone Nexus Operations through an embeddable http.Handler.
+- [temporalio/priority-fairness-streamlit-demo](https://github.com/temporalio/priority-fairness-streamlit-demo) ★3 · Python · — — Priority and fairness hello world example for Temporal Python SDK
+- [temporalio/temporal-tutorial-ipgeo-go](https://github.com/temporalio/temporal-tutorial-ipgeo-go) ★3 · Go · —
+- [temporalio/temporal-tutorial-ipgeo-ts](https://github.com/temporalio/temporal-tutorial-ipgeo-ts) ★3 · TypeScript · —
+- [temporalio/workshop-nexus-intro-code](https://github.com/temporalio/workshop-nexus-intro-code) ★3 · Python · MIT — Replay 2026 Nexus Workshop Exercises
+- [AnubhavChaturvedi-GitHub/IMDBPLAY](https://github.com/AnubhavChaturvedi-GitHub/IMDBPLAY) ★2 · JavaScript · — — Chrome extension that adds a Play button to IMDb pages for one-click navigation to a streaming source. Manifest V3, no tracking, under 50...
+- [nodejs/igname](https://github.com/nodejs/igname) ★2 · C++ · MIT — A fast native, event-stream yaml parser
+- [nodejs/node-pr-doc-preview](https://github.com/nodejs/node-pr-doc-preview) ★2 · — · MIT — Host previews of doc changes from PR opened on nodejs/node. Unofficial material.
+- [nodejs/social-team](https://github.com/nodejs/social-team) ★2 · — · MIT — A repository for the Node.js Social Team
+- [nodejs/sqlite-extension-sample](https://github.com/nodejs/sqlite-extension-sample) ★2 · Makefile · —
+- [temporalio/consent-banner](https://github.com/temporalio/consent-banner) ★2 · TypeScript · MIT — Temporal's consent management service — deployed at consent.temporal.io
+- [temporalio/edu-nexus-code](https://github.com/temporalio/edu-nexus-code) ★2 · Java · MIT
+- [temporalio/pi](https://github.com/temporalio/pi) ★2 · TypeScript · MIT — AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI
+- [temporalio/replay26-workshop-java-code](https://github.com/temporalio/replay26-workshop-java-code) ★2 · Java · MIT — Replay 2026 Java Workshop Exercises
+- [temporalio/SimpleTemporalActorModel](https://github.com/temporalio/SimpleTemporalActorModel) ★2 · Java · MIT — This project demonstrates how to use Signals in a Temporal Workflow
+- [temporalio/summer-camp-2024-comp](https://github.com/temporalio/summer-camp-2024-comp) ★2 · Go · — — Summer Camp 2024 Competition
+- [temporalio/tomwheeler-workshop-go](https://github.com/temporalio/tomwheeler-workshop-go) ★2 · Go · MIT — Code for hands-on exercises used in a one-day Temporal workshop using Golang
+- [Anil-matcha/awesome-codex-mcp-servers](https://github.com/Anil-matcha/awesome-codex-mcp-servers) ★1 · — · NOASSERTION — A curated, searchable catalog of Model Context Protocol (MCP) servers for OpenAI Codex — CLI, IDE, and cloud.
+- [cyteon/wakapi-anyide](https://github.com/cyteon/wakapi-anyide) ★1 · Python · WTFPL — Time tracking for any IDE with WakaTime-like servers
+- [nodejs/collaborators-public-votes](https://github.com/nodejs/collaborators-public-votes) ★1 · JavaScript · —
+- [temporalio/cluster-proportional-vertical-autoscaler](https://github.com/temporalio/cluster-proportional-vertical-autoscaler) ★1 · Go · Apache-2.0 — for submitting upstream fixes only
+- [temporalio/codex](https://github.com/temporalio/codex) ★1 · — · Apache-2.0 — Lightweight coding agent that runs in your terminal
+- [temporalio/documentation-sdk-code-examples](https://github.com/temporalio/documentation-sdk-code-examples) ★1 · Java · —
+- [temporalio/edu-101-ruby-code](https://github.com/temporalio/edu-101-ruby-code) ★1 · Ruby · MIT — Code Exercises for Temporal 101 in Ruby
+- [temporalio/edu-102-ruby-code](https://github.com/temporalio/edu-102-ruby-code) ★1 · Ruby · MIT
+- [temporalio/edu-workerversioning-go-code](https://github.com/temporalio/edu-workerversioning-go-code) ★1 · CSS · MIT — Exercises for Worker Versioning (Go) training
+- [temporalio/edu-workerversioning-python-code](https://github.com/temporalio/edu-workerversioning-python-code) ★1 · CSS · MIT — Exercises for Worker Versioning (Python) training
+- [temporalio/edu-workerversioning-typescript-code](https://github.com/temporalio/edu-workerversioning-typescript-code) ★1 · CSS · MIT — Exercises for Worker Versioning (TypeScript) training
+- [temporalio/geocoding-project-python](https://github.com/temporalio/geocoding-project-python) ★1 · — · —
+- [temporalio/homebrew-prerelease](https://github.com/temporalio/homebrew-prerelease) ★1 · — · MIT — Homebrew tap for pre-release tools from temporalio
+- [temporalio/nexus-connector-mcp](https://github.com/temporalio/nexus-connector-mcp) ★1 · Go · MIT — Connect any MCP client to Temporal Nexus services
+- [temporalio/opencode](https://github.com/temporalio/opencode) ★1 · TypeScript · MIT — The open source coding agent.
+- [temporalio/pack-dependency-actions](https://github.com/temporalio/pack-dependency-actions) ★1 · — · MIT
+- [temporalio/samples-rust](https://github.com/temporalio/samples-rust) ★1 · — · — — Redirect to Rust SDK samples
+- [temporalio/temporal-demo-korea](https://github.com/temporalio/temporal-demo-korea) ★1 · Python · MIT — A Korean-friendly Temporal Demo
+- [temporalio/vscode-extension](https://github.com/temporalio/vscode-extension) ★1 · TypeScript · —
+- [temporalio/wasmtime](https://github.com/temporalio/wasmtime) ★1 · — · Apache-2.0 — A lightweight WebAssembly runtime that is fast, secure, and standards-compliant
+- [temporalio/worker-integrations](https://github.com/temporalio/worker-integrations) ★1 · Python · MIT — Integrations with different Compute Providers for Temporal Workers
+- [AnubhavChaturvedi-GitHub/telegram-mcp](https://github.com/AnubhavChaturvedi-GitHub/telegram-mcp) ★0 · Python · MIT — MCP server for your own Telegram account: 30 tools to read, search, send and tidy up chats. Everything that changes something is refused ...
+- [firecrawl/pi-skills](https://github.com/firecrawl/pi-skills) ★0 · — · MIT — Skills for pi coding agent (compatible with Claude Code and Codex CLI)
+- [nodejs/carpe-diem](https://github.com/nodejs/carpe-diem) ★0 · TypeScript · MIT
+- [nodejs/pomodoro](https://github.com/nodejs/pomodoro) ★0 · C++ · MIT — A fast, event-based TOML parser for Node.js
+- [temporalio/agent-poc-quickstart](https://github.com/temporalio/agent-poc-quickstart) ★0 · Shell · MIT — Give your coding agent one URL and get a working Temporal proof of concept for your use case (experimental)
+- [temporalio/canon](https://github.com/temporalio/canon) ★0 · Go · MIT — Go analyzers, tool adapters and presets for onelint.
+- [temporalio/cloud-cli-alpha](https://github.com/temporalio/cloud-cli-alpha) ★0 · Go · MIT — alpha (development) releases of temporalio/cloud-cli. May not fully function without special allowlisting
+- [temporalio/cruise-control-api](https://github.com/temporalio/cruise-control-api) ★0 · Makefile · MIT — Temporal Cruise Control gRPC API and proto files
+- [temporalio/devin-marketplace](https://github.com/temporalio/devin-marketplace) ★0 · — · MIT
+- [temporalio/edu-batch-iterator](https://github.com/temporalio/edu-batch-iterator) ★0 · Java · — — Temporal Cloud Quickstart Guide: batch iterator example (Java)
+- [temporalio/edu-durable-ai-tutorial-template](https://github.com/temporalio/edu-durable-ai-tutorial-template) ★0 · Python · —
+- [temporalio/edu-durable-mcp-tutorial-template](https://github.com/temporalio/edu-durable-mcp-tutorial-template) ★0 · Python · —
+- [temporalio/edu-versioning-workshop-java](https://github.com/temporalio/edu-versioning-workshop-java) ★0 · Java · MIT
+- [temporalio/edu-versioning-workshop-python](https://github.com/temporalio/edu-versioning-workshop-python) ★0 · Python · MIT
+- [temporalio/edu-workerversioning-java-code](https://github.com/temporalio/edu-workerversioning-java-code) ★0 · CSS · MIT — Exercises for Worker Versioning (Java) training
+- [temporalio/edu-workflow-streams](https://github.com/temporalio/edu-workflow-streams) ★0 · — · — — Tutorial on workflow streams
+- [temporalio/jsonnet-libs](https://github.com/temporalio/jsonnet-libs) ★0 · — · NOASSERTION — Grafana Labs' Jsonnet libraries
+- [temporalio/money-transfer-project-rust](https://github.com/temporalio/money-transfer-project-rust) ★0 · Rust · MIT — Temporal money transfer sample using the Rust SDK
+- [temporalio/openai-plugins](https://github.com/temporalio/openai-plugins) ★0 · — · — — OpenAI Plugins
+- [temporalio/reinvent-2026-demos](https://github.com/temporalio/reinvent-2026-demos) ★0 · Python · — — AWS re:Invent 2026 booth launchpad and Temporal demos in one Fieldkit project
+- [temporalio/replay26-workshop-java-instruqt](https://github.com/temporalio/replay26-workshop-java-instruqt) ★0 · — · MIT — Learner exercise environment in Insturqt for Replay 2026 Java Workshop
+- [temporalio/sdk-history-corpus](https://github.com/temporalio/sdk-history-corpus) ★0 · — · MIT — Collection of histories for use in SDK validation
+- [temporalio/SWE-bench](https://github.com/temporalio/SWE-bench) ★0 · Python · MIT — SWE-bench: Can Language Models Resolve Real-world Github Issues?
+- [temporalio/temporal-devdays-go](https://github.com/temporalio/temporal-devdays-go) ★0 · Go · — — All resources for DevDays in Go
+- [temporalio/temporal-devdays-java](https://github.com/temporalio/temporal-devdays-java) ★0 · Java · — — Temporal DevDays resources for Java SDK
+- [temporalio/temporal-devdays-kotlin](https://github.com/temporalio/temporal-devdays-kotlin) ★0 · Vue · — — All Kotlin DevDays content
+- [temporalio/temporal-devdays-ruby](https://github.com/temporalio/temporal-devdays-ruby) ★0 · — · — — Ruby repository containing all DevDays materials
+- [temporalio/temporal-tutorial-ipgeo-ruby](https://github.com/temporalio/temporal-tutorial-ipgeo-ruby) ★0 · Ruby · MIT
+- [temporalio/terraform-provider-github](https://github.com/temporalio/terraform-provider-github) ★0 · — · MIT — Terraform GitHub provider
+- [temporalio/workshop-nexus-intro-instruqt](https://github.com/temporalio/workshop-nexus-intro-instruqt) ★0 · Shell · MIT — Exercise Enviroment Setup for Workshop Nexus Intro via Instruqt
 
-### Free APIs & LLM Resources (1)
+## AI Skill (38)
 
-- [open-free-llm-api/awesome-freellm-apis](https://github.com/open-free-llm-api/awesome-freellm-apis) ★7,072 — 296+ free LLM APIs & free API keys from 21 providers — synced daily, probed every 3 days, manually reviewed. Real rate limits,…
+- [MiniMax-AI/skills](https://github.com/MiniMax-AI/skills) ★14033 · C# · MIT
+- [matt1398/claude-devtools](https://github.com/matt1398/claude-devtools) ★4105 · TypeScript · MIT — The missing DevTools for Claude Code — inspect session logs, tool calls, token usage, subagents, and context window in a visual UI. Free,...
+- [giancarloerra/SocratiCode](https://github.com/giancarloerra/SocratiCode) ★3402 · TypeScript · AGPL-3.0 — Enterprise-grade (40m+ LOC) codebase intelligence, zero-setup, local & private Plugin/Skill/Extension or MCP: hybrid semantic search, pol...
+- [Vibha-Ramprakash/claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) ★1757 · Python · NOASSERTION — 56 free video effects for Claude Code: drop in a talking-head clip, type /effects orbit. Face tracking, behind-your-head layers. From Hop...
+- [browserwing/browserwing](https://github.com/browserwing/browserwing) ★1426 · Go · MIT — BrowserWing turns your browser actions into MCP commands Or Claude Skill, allowing AI agents to control browsers efficiently and reliably...
+- [ystemsrx/mini-nanoGPT](https://github.com/ystemsrx/mini-nanoGPT) ★389 · Python · MIT — One-click training of your own GPT. Training a GPT has never been easier for beginners. / 一键预训练+SFT一个属于自己的LLM，0基础训练GPT原来可以这么简单？
+- [sahilatahar/Code-Sync](https://github.com/sahilatahar/Code-Sync) ★336 · TypeScript · MIT — A real-time collaborative code editor featuring unique room generation, syntax highlighting, and auto-suggestions. Users can seamlessly e...
+- [huggingface/pwc-cli](https://github.com/huggingface/pwc-cli) ★231 · Python · — — A Command-Line Interface (CLI), Skill and MCP Server to interact with Papers with Code. For agents and humans.
+- [EricTechPro/startup-claude-skills](https://github.com/EricTechPro/startup-claude-skills) ★59 · — · MIT — Reusable Claude Code skills for launching and running a tech startup. Drop into any project's .claude/skills/ directory.
+- [nocobase/skills](https://github.com/nocobase/skills) ★54 · TypeScript · —
+- [Arnav3241/Jarvis-v13](https://github.com/Arnav3241/Jarvis-v13) ★43 · Python · AGPL-3.0 — Jarvis v13 is a Python-based personal assistant powered by Gemini, designed to automate tasks, answer queries, and assist with creative c...
+- [firecrawl/firecrawl-codex-plugin](https://github.com/firecrawl/firecrawl-codex-plugin) ★37 · Shell · MIT — Firecrawl plugin for OpenAI Codex: web search, scraping, crawling and browser interaction. Firecrawl is the most complete web data API fo...
+- [firecrawl/claude-skill-generator](https://github.com/firecrawl/claude-skill-generator) ★36 · TypeScript · —
+- [huggingface/s2-cli](https://github.com/huggingface/s2-cli) ★32 · Python · Apache-2.0 — A Command-Line Interface (CLI) and Skill to query Semantic Scholar. For agents and humans.
+- [monid-ai/skills](https://github.com/monid-ai/skills) ★26 · Python · MIT
+- [ruvnet/ruos](https://github.com/ruvnet/ruos) ★26 · Rust · MIT — ruOS — an agentic desktop (a desktop that runs itself): computer-use MCP server + ruvnet-stack skills.
+- [elevenlabs/plugin](https://github.com/elevenlabs/plugin) ★20 · JavaScript · — — Plug in for Coding Agents
+- [Mininglamp-OSS/multica](https://github.com/Mininglamp-OSS/multica) ★20 · Go · NOASSERTION — The open-source managed agents platform. Turn coding agents into real teammates — assign tasks, track progress, compound skills.
+- [Mininglamp-OSS/octo-skills](https://github.com/Mininglamp-OSS/octo-skills) ★20 · Shell · MIT — OpenClaw / octo AgentSkills for Mininglamp tooling
+- [CopilotKit/deep-agents-job-search-assistant](https://github.com/CopilotKit/deep-agents-job-search-assistant) ★17 · TypeScript · — — Full-stack job search assistant using CopilotKit & LangChain Deep Agents: upload a resume, extract skills, run sub-agents to search the w...
+- [firecrawl/firecrawl-grok-plugin](https://github.com/firecrawl/firecrawl-grok-plugin) ★12 · — · — — Firecrawl plugin for Grok Build: the context API for AI agents. Search, scrape, and interact with the web through the hosted Firecrawl MC...
+- [temporalio/skill-temporal-design](https://github.com/temporalio/skill-temporal-design) ★10 · — · MIT — This skill helps AI agents design and review better temporal workflows
+- [EricTechPro/linkedin-profile-perfector](https://github.com/EricTechPro/linkedin-profile-perfector) ★8 · HTML · MIT — 💼 Recruiter-grade LinkedIn audit + copy-paste rewrites + action plan — a skill for Claude Code & Claude Cowork. 4 goal modes.
+- [temporalio/skill-temporal-serverless](https://github.com/temporalio/skill-temporal-serverless) ★8 · — · MIT — Temporal Serverless Workers skill for coding agents
+- [temporalio/skill-temporal-ops](https://github.com/temporalio/skill-temporal-ops) ★5 · — · MIT — A skill to help troubleshoot Temporal connectivity, authentication, and configuration issues.
+- [Anil-matcha/awesome-claude-code-and-skills](https://github.com/Anil-matcha/awesome-claude-code-and-skills) ★3 · — · Apache-2.0 — A collection of Claude Skills
+- [EricTechPro/ai-builder-starter-kit](https://github.com/EricTechPro/ai-builder-starter-kit) ★3 · HTML · — — A curated Claude Code + Codex starter kit with tested skills and templates for development, research, second brain, business, and automat...
+- [huggingface/hf-skills](https://github.com/huggingface/hf-skills) ★3 · Python · MIT — Simple CLI Skill Installer/Updater for Hugging Face Skills
+- [temporalio/skill-temporal-observability](https://github.com/temporalio/skill-temporal-observability) ★3 · — · MIT — Temporal Observability skill for coding agents
+- [temporalio/skill-temporal-workertuning](https://github.com/temporalio/skill-temporal-workertuning) ★3 · — · MIT — Temporal Worker tuning skill — slot suppliers, worker tuners, poller autoscaling, metrics, troubleshooting, and tuning recipes across Go,...
+- [Anil-matcha/collective-ai-tools](https://github.com/Anil-matcha/collective-ai-tools) ★2 · — · MIT — Search across curated tools, MCP servers, prompts, skills, and trending repos, one query, every corner of the ecosystem.
+- [firecrawl/openai-skills](https://github.com/firecrawl/openai-skills) ★2 · — · — — Skills Catalog for Codex
+- [EricTechPro/cron-job-maker](https://github.com/EricTechPro/cron-job-maker) ★1 · Shell · MIT — Hermes/OpenClaw skill that turns a conversation into a Discord-first, Telegram-compatible cron or crawl job blueprint.
+- [firecrawl/refly-skills](https://github.com/firecrawl/refly-skills) ★1 · — · — — Refly skills repository
+- [Anil-matcha/denova](https://github.com/Anil-matcha/denova) ★0 · — · Apache-2.0 — An AI creative platform for novel writing and AI generated RPG, with built-in support for AI agents, Skills, subagent workflows, automati...
+- [Anil-matcha/openmausbot-teams](https://github.com/Anil-matcha/openmausbot-teams) ★0 · — · MIT — Community team templates and skill playbooks for OpenMausBot
+- [callumio/linkedin-skill-assessments-quizzes](https://github.com/callumio/linkedin-skill-assessments-quizzes) ★0 · — · AGPL-3.0 — Full reference of LinkedIn answers 2022 for skill assessments (aws-lambda, rest-api, javascript, react, git, html, jquery, mongodb, java,...
+- [elie222/awesome-claws-LHL3341](https://github.com/elie222/awesome-claws-LHL3341) ★0 · — · MIT — 🦞 A curated list of OpenClaw-related products, skills, communities, and ecosystem resources.  OpenClaw 入门教程及项目集锦：按使用场景整理的产品、技能、社区与生态资源。
 
-### Marketing & Growth (5)
+## Marketing (18)
 
-- [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) ★11,916 · Python — Eleven Claude skills that run a YouTube channel: scripts off 21 hook formulas with a scored hook, title and thumbnail linted as…
-- [Ryze-AI-Adgent/marketing-engineering-skills](https://github.com/Ryze-AI-Adgent/marketing-engineering-skills) ★10,236 · JavaScript — Claude skills for marketing: 49 free marketing skills for Claude Code and claude.ai (Google Ads, Meta Ads, SEO, AI visibility) +…
-- [unlayer/react-email-editor](https://github.com/unlayer/react-email-editor) ★5,269 · TypeScript — Drag-n-Drop Email Editor Component for React.js
-- [postmill-ai/postmill-app](https://github.com/postmill-ai/postmill-app) ★380 · TypeScript — Open-source social media management platform with an integrated Creative Suite. Design, publish, schedule, and engage across 45+…
-- [optifeed/optifeed-radar](https://github.com/optifeed/optifeed-radar) ★5 · TypeScript — Open-source AI brand + product visibility checker (GEO/AEO). Are your brand and products recommended by ChatGPT, Perplexity,…
+- [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) ★12012 · Python · MIT — Eleven Claude skills that run a YouTube channel: scripts off 21 hook formulas with a scored hook, title and thumbnail linted as one pairi...
+- [Ryze-AI-Adgent/marketing-engineering-skills](https://github.com/Ryze-AI-Adgent/marketing-engineering-skills) ★10236 · JavaScript · — — Claude skills for marketing: 49 free marketing skills for Claude Code and claude.ai (Google Ads, Meta Ads, SEO, AI visibility) + the Ryze...
+- [kijai/ComfyUI-HunyuanVideoWrapper](https://github.com/kijai/ComfyUI-HunyuanVideoWrapper) ★2596 · Python · —
+- [orico/www.mlcompendium.com](https://github.com/orico/www.mlcompendium.com) ★2207 · — · — — The AI Compendium, previously called the ML Compendium, curates resources and explanations of machine learning (ML) and deep learning, fr...
+- [facok/ComfyUI-HunyuanVideoMultiLora](https://github.com/facok/ComfyUI-HunyuanVideoMultiLora) ★122 · Python · —
+- [spacepxl/HunyuanVideo-Training](https://github.com/spacepxl/HunyuanVideo-Training) ★82 · Python · MIT
+- [Zuntan03/EasyHunyuanVideo](https://github.com/Zuntan03/EasyHunyuanVideo) ★57 · Batchfile · MIT — HunyuanVideoを簡単に試せる環境です。
+- [yuanyuan-spec/comfyui_hunyuanvideo_1.5_plugin](https://github.com/yuanyuan-spec/comfyui_hunyuanvideo_1.5_plugin) ★28 · Python · GPL-3.0
+- [Slickytail/ComfyUI-RegionalAdaptiveSampling](https://github.com/Slickytail/ComfyUI-RegionalAdaptiveSampling) ★24 · Python · Apache-2.0 — Comfyui implementation of Regional Adaptive Sampling, for Flux and HunYuanVideo
+- [nocobase/NocoReach](https://github.com/nocobase/NocoReach) ★22 · TypeScript · Apache-2.0 — NocoReach watches your search, AI search, community and competitor data every day, finds the growth opportunities worth acting on, hands ...
+- [pinokiofactory/hunyuanvideo](https://github.com/pinokiofactory/hunyuanvideo) ★20 · JavaScript · —
+- [OpenSourceSimon/ImageQuoteGenerator](https://github.com/OpenSourceSimon/ImageQuoteGenerator) ★10 · Python · — — Creates an image with a random quote and background. Perfect for social media!
+- [cyteon/birdr](https://github.com/cyteon/birdr) ★6 · Svelte · AGPL-3.0 — A twitter-like social media platform built with Svelte.
+- [JasonLovesDoggo/ScreenTimeShowdown](https://github.com/JasonLovesDoggo/ScreenTimeShowdown) ★6 · TypeScript · — — A friendly competition site that helps you overcome your addiction to social media apps.
+- [elie222/seomachine](https://github.com/elie222/seomachine) ★5 · — · MIT — A specialized Claude Code workspace for creating long-form, SEO-optimized blog content for any business. This system helps you research, ...
+- [optifeed/optifeed-radar](https://github.com/optifeed/optifeed-radar) ★5 · TypeScript · MIT — Open-source AI brand + product visibility checker (GEO/AEO). Are your brand and products recommended by ChatGPT, Perplexity, Gemini and C...
+- [AnubhavChaturvedi-GitHub/bd-team-form-poster](https://github.com/AnubhavChaturvedi-GitHub/bd-team-form-poster) ★4 · JavaScript · — — Create branded LinkedIn and social banners from a simple form. React and Vite app with a locked brand template, live preview and one-clic...
+- [nodejs/social-media-delegates](https://github.com/nodejs/social-media-delegates) ★3 · — · MIT — A repository for the Social Media Delegates Initiative of the Node.js Community Commitee
 
-### Miscellaneous & Unclassified (7)
+## Music, Video & Avatar Creation (797)
 
-- [odysseus-dev/odysseus](https://github.com/odysseus-dev/odysseus) ★96,576 · Python — Self-hosted AI workspace.
-- [toeverything/AFFiNE](https://github.com/toeverything/AFFiNE) ★83,364 · TypeScript — There can be more than Notion and Miro. AFFiNE(pronounced [ə‘fain]) is a next-gen knowledge base that brings planning, sorting…
-- [fmhy/edit](https://github.com/fmhy/edit) ★13,439 · JavaScript — Make changes to FMHY
-- [Haoming02/sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) ★475 · Python — An Extension for Forge Webui that implements Attention Couple
-- [Cerebras/dynamo](https://github.com/Cerebras/dynamo) ★0 — A Datacenter Scale Distributed Inference Serving Framework
-- [DirtyRacer1337/stash](https://github.com/DirtyRacer1337/stash) ★0 · Go — An organizer for your porn, written in Go. Documentation: https://docs.stashapp.cc
-- [GongRzhe/servers](https://github.com/GongRzhe/servers) ★0 · JavaScript — Model Context Protocol Servers
+- [ytdl-org/youtube-dl](https://github.com/ytdl-org/youtube-dl) ★141888 · Python · Unlicense — Command-line program to download videos from YouTube.com and other video sites
+- [ruvnet/RuView](https://github.com/ruvnet/RuView) ★110570 · Rust · MIT — π RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection — all without a ...
+- [unslothai/unsloth](https://github.com/unslothai/unsloth) ★85440 · Python · Apache-2.0 — Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.
+- [remotion-dev/remotion](https://github.com/remotion-dev/remotion) ★81900 · TypeScript · NOASSERTION — 🎥      Make videos programmatically with React
+- [milind-soni/OpenMausBot](https://github.com/milind-soni/OpenMausBot) ★33419 · TypeScript · Apache-2.0 — Open-source Grok Bot alternative with a virtual machine that bots can use
+- [ATH-MaaS/Pixelle-Video](https://github.com/ATH-MaaS/Pixelle-Video) ★31132 · Python · Apache-2.0 — 🚀 AI 全自动短视频引擎 | AI Fully Automated Short Video Engine
+- [bradautomates/claude-video](https://github.com/bradautomates/claude-video) ★24531 · Python · MIT — Give Claude the ability to watch any video. /watch downloads, extracts frames, transcribes, hands it all to Claude.
+- [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) ★18930 · Rust · MIT — Video editing for AI agents: say what should change, one call makes it with FFmpeg on your machine and checks the file. Captions, vertica...
+- [WEIFENG2333/VideoCaptioner](https://github.com/WEIFENG2333/VideoCaptioner) ★16883 · Python · GPL-3.0 — 🎬 卡卡字幕助手 | VideoCaptioner - 基于 LLM 的智能字幕助手 - 视频字幕生成、断句、校正、字幕翻译全流程处理！- A powered tool for easy and efficient video subtitling.
+- [ACE-Music/ACE-Step-1.5](https://github.com/ACE-Music/ACE-Step-1.5) ★16783 · Python · MIT · **CANDIDATE** — The most powerful local music generation model that outperforms almost all commercial alternatives, supporting Mac, AMD, Intel, and CUDA ...
+- [leandromoreira/digital_video_introduction](https://github.com/leandromoreira/digital_video_introduction) ★16457 · Jupyter Notebook · BSD-3-Clause — A hands-on introduction to video technology: image, video, codec (av1, vp9, h265) and more (ffmpeg encoding). Translations: 🇺🇸 🇨🇳 🇯🇵 🇮🇹 🇰...
+- [YaoFANGUK/video-subtitle-remover](https://github.com/YaoFANGUK/video-subtitle-remover) ★14264 · Python · Apache-2.0 — 基于AI的图片/视频硬字幕去除、文本水印去除，无损分辨率生成去字幕、去水印后的图片/视频文件。无需申请第三方API，本地实现。AI-based tool for removing hard-coded subtitles and text-like watermarks f...
+- [multimodal-art-projection/YuE](https://github.com/multimodal-art-projection/YuE) ★14194 · Python · Apache-2.0 · **CANDIDATE** — YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.
+- [zai-org/CogVideo](https://github.com/zai-org/CogVideo) ★13436 · Python · Apache-2.0 — text and image to video generation: CogVideoX (2024) and CogVideo (ICLR 2023)
+- [Tencent-Hunyuan/HunyuanVideo](https://github.com/Tencent-Hunyuan/HunyuanVideo) ★12993 · Python · NOASSERTION — HunyuanVideo: A Systematic Framework For Large Video Generation Model
+- [elebumm/RedditVideoMakerBot](https://github.com/elebumm/RedditVideoMakerBot) ★12577 · Python · GPL-3.0 — Create Reddit Videos with just✨ one command ✨
+- [3b1b/videos](https://github.com/3b1b/videos) ★11646 · Python · NOASSERTION — Code for the manim-generated scenes used in 3blue1brown videos
+- [meituan-longcat/LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) ★9997 · Python · MIT
+- [MeiGen-AI/InfiniteTalk](https://github.com/MeiGen-AI/InfiniteTalk) ★8627 · Python · Apache-2.0 — ​​Unlimited-length talking video generation​​ that supports image-to-video and video-to-video generation
+- [OpenTalker/video-retalking](https://github.com/OpenTalker/video-retalking) ★7307 · Python · Apache-2.0 — [SIGGRAPH Asia 2022] VideoReTalking: Audio-based Lip Synchronization for Talking Head Video Editing In the Wild
+- [Augani/openreel-video](https://github.com/Augani/openreel-video) ★6888 · TypeScript · MIT — OpenReel Video - Professional browser-based video editor. Open source CapCut alternative. 100% browser-based, no installation, no cloud u...
+- [0voice/audio_video_streaming](https://github.com/0voice/audio_video_streaming) ★6257 · — · — — 音视频流媒体权威资料整理，500+份文章，论文，视频，实践项目，协议，业界大神名单。
+- [unslothai/notebooks](https://github.com/unslothai/notebooks) ★5968 · Jupyter Notebook · LGPL-3.0 — 250+ Fine-tuning & RL Notebooks for text, vision, audio, embedding, TTS models.
+- [monid-ai/monid](https://github.com/monid-ai/monid) ★5539 · TypeScript · MIT — Monid - OpenRouter for agent tools. Join our community at https://discord.gg/rQzztcgJV8
+- [wquguru/cicada](https://github.com/wquguru/cicada) ★4936 · Swift · Apache-2.0 — 知了 Cicada · 任何会议和直播的实时字幕、同声传译、AI 会议纪要，Mac、Windows、Linux、Android 免费开源。Live subtitles, interpreting and meeting notes for any call or strea...
+- [Tencent-Hunyuan/Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) ★4932 · Python · NOASSERTION — From Images to High-Fidelity 3D Assets with Production-Ready PBR Material
+- [Tencent-Hunyuan/HunyuanVideo-1.5](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5) ★4654 · Python · NOASSERTION — HunyuanVideo-1.5: A leading lightweight video generation model
+- [MarkTechStation/VideoCode](https://github.com/MarkTechStation/VideoCode) ★4415 · Jupyter Notebook · —
+- [HeartMuLa/heartlib](https://github.com/HeartMuLa/heartlib) ★3895 · Python · Apache-2.0 · **CANDIDATE** — HeartMuLa: open-source music foundation models by MuLa Labs (song generation, covers, codec, transcription). Try them online at heartmula...
+- [Immortal-Protocols/lastbook](https://github.com/Immortal-Protocols/lastbook) ★3395 · Python · MIT — Offline knowledge AI, maps and videos for survival and rebuilding
+- [gcui-art/suno-api](https://github.com/gcui-art/suno-api) ★3344 · TypeScript · LGPL-3.0 · **INTEGRATED** — Use API to call the music generation AI of suno.ai, and easily integrate it into agents like GPTs.
+- [Tencent-Hunyuan/HunyuanImage-3.0](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0) ★3325 · Python · NOASSERTION — HunyuanImage-3.0: A Powerful Native Multimodal Model for Image Generation
+- [elevenlabs/elevenlabs-python](https://github.com/elevenlabs/elevenlabs-python) ★3231 · Python · MIT — The official Python SDK for the ElevenLabs API.
+- [jitsi/jitsi-videobridge](https://github.com/jitsi/jitsi-videobridge) ★3118 · Kotlin · Apache-2.0 — Jitsi Videobridge is a WebRTC compatible video router or SFU that lets build highly scalable video conferencing infrastructure (i.e., up ...
+- [Tencent-Hunyuan/HunyuanWorld-1.0](https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0) ★3066 · Python · NOASSERTION — Generating Immersive, Explorable, and Interactive 3D Worlds from Words or Pixels with Hunyuan3D World Model
+- [Tencent-Hunyuan/HY-World-2.0](https://github.com/Tencent-Hunyuan/HY-World-2.0) ★3033 · Python · NOASSERTION — HY-World 2.0: A Multi-Modal World Model for Reconstructing, Generating, and Simulating 3D Worlds
+- [Tencent-Hunyuan/HY-Motion-1.0](https://github.com/Tencent-Hunyuan/HY-Motion-1.0) ★2890 · Python · NOASSERTION — HY-Motion model for 3D human motion or 3D character animation generation.
+- [iamsrikanthnani/pluely](https://github.com/iamsrikanthnani/pluely) ★2843 · TypeScript · GPL-3.0 — Pluely is the AI assistant that stays on top of everything you do. Live transcription, instant answers, meeting recaps and screen underst...
+- [flohoeller/affectui](https://github.com/flohoeller/affectui) ★2786 · TypeScript · MIT — UI for AI agents. React components for what agents do – agent trees, tool calls, traces, handoffs and approvals – and for the rest of you...
+- [video-db/call.md](https://github.com/video-db/call.md) ★2730 · JavaScript · MIT — Turn meetings into live agent loops. Record, transcribe, and analyze meetings with real-time AI intelligence — before, during, and after ...
+- [elevenlabs/ui](https://github.com/elevenlabs/ui) ★2524 · TypeScript · MIT — ElevenLabs UI is a component library and custom registry built on top of shadcn/ui to help you build multimodal agents faster.
+- [MiniMax-AI/cli](https://github.com/MiniMax-AI/cli) ★2287 · TypeScript · — — Generate text, images, video, speech, and music by MiniMax.
+- [HKUDS/VideoAgent](https://github.com/HKUDS/VideoAgent) ★2274 · Python · MIT — [EMNLP2026] "VideoAgent: All-in-One Agentic Framework for Video Understanding and Editing, and Remaking"
+- [Tencent-Hunyuan/HunyuanVideo-Avatar](https://github.com/Tencent-Hunyuan/HunyuanVideo-Avatar) ★2240 · Python · NOASSERTION
+- [Tencent-Hunyuan/HunyuanOCR](https://github.com/Tencent-Hunyuan/HunyuanOCR) ★2112 · Python · NOASSERTION — HunyuanOCR-1.5: Making Lightweight OCR VLMs Faster and Better
+- [Kosinkadink/ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite) ★1984 · Python · GPL-3.0 — Nodes related to video workflows
+- [HITsz-TMG/VideoClaw](https://github.com/HITsz-TMG/VideoClaw) ★1952 · Python · MIT — 🚀 AI 全自动化视频生成员工 | Your First AIGC Coworker. Chat an Idea. Get a Film. 🦞
+- [Tencent-Hunyuan/Hy-Memory](https://github.com/Tencent-Hunyuan/Hy-Memory) ★1933 · Python · NOASSERTION
+- [Tencent-Hunyuan/Hy-MT2](https://github.com/Tencent-Hunyuan/Hy-MT2) ★1872 · Python · NOASSERTION
+- [Tencent-Hunyuan/HunyuanVideo-I2V](https://github.com/Tencent-Hunyuan/HunyuanVideo-I2V) ★1864 · Python · NOASSERTION — HunyuanVideo-I2V: A Customizable Image-to-Video Model based on HunyuanVideo
+- [qdrzwd/VideoRecorder](https://github.com/qdrzwd/VideoRecorder) ★1787 · Java · Apache-2.0 — android视频录制，模仿微视，支持按下录制、抬起暂停。进度条断点显示。
+- [LoSealL/VideoSuperResolution](https://github.com/LoSealL/VideoSuperResolution) ★1687 · Python · MIT — A collection of state-of-the-art video or single-image super-resolution architectures, reimplemented in tensorflow.
+- [silverstein/minutes](https://github.com/silverstein/minutes) ★1661 · Rust · MIT — Open-source, local-first Granola/Otter alternative that Claude Code, Codex, Cursor, and any MCP client can query. Meetings, calls, and vo...
+- [Tencent-Hunyuan/AuK](https://github.com/Tencent-Hunyuan/AuK) ★1661 · Python · NOASSERTION — AuK: An Open-Source Foundational Model for Speech Generation and Editing
+- [Tencent-Hunyuan/HY-WorldPlay](https://github.com/Tencent-Hunyuan/HY-WorldPlay) ★1650 · Python · NOASSERTION — HY-World 1.5: A Systematic Framework for Interactive World Modeling with Real-Time Latency and Geometric Consistency
+- [Tencent-Hunyuan/HunyuanWorld-Voyager](https://github.com/Tencent-Hunyuan/HunyuanWorld-Voyager) ★1635 · Python · NOASSERTION · **CANDIDATE** — Voyager is an interactive RGBD video generation model conditioned on camera input, and supports real-time 3D reconstruction.
+- [MiniMax-AI/MiniMax-MCP](https://github.com/MiniMax-AI/MiniMax-MCP) ★1623 · Python · MIT — Official MiniMax Model Context Protocol (MCP) server that enables interaction with powerful Text to Speech, image generation and video ge...
+- [GauravSingh9356/J.A.R.V.I.S](https://github.com/GauravSingh9356/J.A.R.V.I.S) ★1551 · Python · MIT — Personal Assistant built using python libraries. It does almost anything which includes sending emails, Optical Text Recognition, Dynamic...
+- [Tencent-Hunyuan/Hunyuan3D-WorldClaw](https://github.com/Tencent-Hunyuan/Hunyuan3D-WorldClaw) ★1508 · — · — — WorldClaw: Agentic 3D Open-world Generation at Scale
+- [Tencent-Hunyuan/Prism](https://github.com/Tencent-Hunyuan/Prism) ★1321 · Python · NOASSERTION — We propose Prism, a dynamic sparse attention framework for natively training joint video-audio generation models at 2K.
+- [Tencent-Hunyuan/SRPO](https://github.com/Tencent-Hunyuan/SRPO) ★1278 · Python · NOASSERTION — Directly Aligning the Full Diffusion Trajectory with Fine-Grained Human Preference
+- [ElectricAlexis/NotaGen](https://github.com/ElectricAlexis/NotaGen) ★1257 · Python · MIT — NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms
+- [Tencent-Hunyuan/HunyuanWorld-Mirror](https://github.com/Tencent-Hunyuan/HunyuanWorld-Mirror) ★1253 · Python · NOASSERTION — [ICML 2026] WorldMirror: Fast and Universal 3D reconstruction model for versatile tasks
+- [Tencent-Hunyuan/HunyuanCustom](https://github.com/Tencent-Hunyuan/HunyuanCustom) ★1236 · Python · NOASSERTION — HunyuanCustom: A Multimodal-Driven Architecture for Customized Video Generation
+- [Tencent-Hunyuan/HY-WU](https://github.com/Tencent-Hunyuan/HY-WU) ★1194 · Python · NOASSERTION — HY-WU (Part I): An Extensible Functional Neural Memory Framework and An Instantiation in Text-Guided Image Editing
+- [kishanrajput23/Jarvis-Desktop-Voice-Assistant](https://github.com/kishanrajput23/Jarvis-Desktop-Voice-Assistant) ★1139 · Python · MIT — A python based desktop voice assistant capable of executing system-level commands, integrating speech recognition and text-to-speech, and...
+- [Tencent-Hunyuan/HunyuanVideo-Foley](https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley) ★1119 · Python · NOASSERTION — HunyuanVideo-Foley: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation.
+- [Tencent-Hunyuan/UniRL](https://github.com/Tencent-Hunyuan/UniRL) ★1079 · Python · NOASSERTION · **CANDIDATE** — UniRL is a Framework for Unified Multimodal Model Reinforcement Learning
+- [Tencent-Hunyuan/InstantCharacter](https://github.com/Tencent-Hunyuan/InstantCharacter) ★1045 · Python · NOASSERTION
+- [Tencent-Hunyuan/MovieRoll](https://github.com/Tencent-Hunyuan/MovieRoll) ★1038 · Python · NOASSERTION — MovieRoll: A Systematic Framework for Long-Form Video Generation with Single- and Multi-Event Control (T2V & I2V)
+- [Tencent-Hunyuan/HY-Embodied](https://github.com/Tencent-Hunyuan/HY-Embodied) ★883 · Python · NOASSERTION — HY-Embodied: Embodied Foundation Models for Real-World Agents
+- [javinizer/Javinizer](https://github.com/javinizer/Javinizer) ★863 · PowerShell · MIT — (NSFW) Organize your local Japanese Adult Video (JAV) library
+- [Tencent-Hunyuan/Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT) ★854 · Python · NOASSERTION
+- [Tencent-Hunyuan/Hunyuan-A13B](https://github.com/Tencent-Hunyuan/Hunyuan-A13B) ★817 · Python · NOASSERTION — Tencent Hunyuan A13B (short as Hunyuan-A13B), an innovative and open-source LLM built on a fine-grained MoE architecture.
+- [Tencent-Hunyuan/OmniWeaving](https://github.com/Tencent-Hunyuan/OmniWeaving) ★794 · Python · NOASSERTION — Official Implementation of OmniWeaving: Towards Unified Video Generation with Free-form Composition and Reasoning
+- [Tencent-Hunyuan/Hunyuan-GameCraft-1.0](https://github.com/Tencent-Hunyuan/Hunyuan-GameCraft-1.0) ★774 · Python · NOASSERTION — Hunyuan-GameCraft: High-dynamic Interactive Game Video Generation with Hybrid History Condition
+- [Tencent-Hunyuan/HY-SOAR](https://github.com/Tencent-Hunyuan/HY-SOAR) ★752 · Python · NOASSERTION — HY-SOAR:Self-Correction for Optimal Alignment and Refinement in Diffusion Models
+- [Tencent-Hunyuan/Hunyuan-MT](https://github.com/Tencent-Hunyuan/Hunyuan-MT) ★727 · Python · NOASSERTION
+- [umbrellabeach/music-generation-with-DL](https://github.com/umbrellabeach/music-generation-with-DL) ★727 · — · — · **CANDIDATE** — Resources on Music Generation with Deep Learning
+- [Tencent-Hunyuan/Hunyuan3D-Omni](https://github.com/Tencent-Hunyuan/Hunyuan3D-Omni) ★679 · Python · NOASSERTION — Hunyuan3D-Omni: A Unified Framework for Controllable Generation of 3D Assets
+- [elevenlabs/skills](https://github.com/elevenlabs/skills) ★677 · Python · MIT — Collections of skills for building with ElevenLabs
+- [Tencent-Hunyuan/HunyuanImage-2.1](https://github.com/Tencent-Hunyuan/HunyuanImage-2.1) ★675 · Python · NOASSERTION — HunyuanImage-2.1: An Efficient Diffusion Model for High-Resolution (2K) Text-to-Image Generation​
+- [Tencent-Hunyuan/Hy-Nomas](https://github.com/Tencent-Hunyuan/Hy-Nomas) ★661 · Python · NOASSERTION — Hy-Nomas: Towards Free-form Interactive World Generation
+- [fspecii/HeartMuLa-Studio](https://github.com/fspecii/HeartMuLa-Studio) ★656 · TypeScript · — · **CANDIDATE** — Suno-like music generation studio for HeartMuLa/heartlib - AI-powered music creation with reference audio style transfer
+- [wangjiangshan0725/RF-Solver-Edit](https://github.com/wangjiangshan0725/RF-Solver-Edit) ★642 · Python · — — [🚀ICML 2025] "Taming Rectified Flow for Inversion and Editing"  Using FLUX and HunyuanVideo for image and video editing!
+- [elevenlabs/examples](https://github.com/elevenlabs/examples) ★641 · TypeScript · MIT
+- [PunithVT/ai-avatar-system](https://github.com/PunithVT/ai-avatar-system) ★617 · Python · MIT — 🎭 AI Avatar / digital human platform — upload a photo, clone a voice, talk to any face in real time with lip-sync video. Open-source, sel...
+- [JasonLovesDoggo/caddy-defender](https://github.com/JasonLovesDoggo/caddy-defender) ★609 · Go · MIT — Caddy module to block or manipulate requests originating from AIs or cloud services trying to train on your websites
+- [Tencent-Hunyuan/Hunyuan3D-Part](https://github.com/Tencent-Hunyuan/Hunyuan3D-Part) ★578 · Python · NOASSERTION — Hunyuan 3D Part Segmentation and Generation Pipeline
+- [Curated-Awesome-Lists/awesome-ai-music-generation](https://github.com/Curated-Awesome-Lists/awesome-ai-music-generation) ★519 · — · Apache-2.0 — A curated compilation of AI-driven generative music resources and projects. Explore the blend of machine learning algorithms and musical ...
+- [LingyiChen-AI/comfyui-workflow-skill](https://github.com/LingyiChen-AI/comfyui-workflow-skill) ★469 · — · — — Natural language → ComfyUI workflow JSON. 34 built-in templates, 360+ node definitions, auto model download. Supports txt2img,       img2...
+- [Tencent-Hunyuan/Hy4-preview](https://github.com/Tencent-Hunyuan/Hy4-preview) ★463 · Python · NOASSERTION
+- [elevenlabs/elevenlabs-js](https://github.com/elevenlabs/elevenlabs-js) ★458 · TypeScript · MIT — The official JavaScript (Node) library for the ElevenLabs API.
+- [Tencent-Hunyuan/AutoCodeBenchmark](https://github.com/Tencent-Hunyuan/AutoCodeBenchmark) ★439 · Python · NOASSERTION
+- [AnubhavChaturvedi-GitHub/jarvis-ai-assistant](https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant) ★415 · Python · GPL-3.0 — Talk to your Windows PC: a Python voice assistant that opens apps and websites, presses keys, sets alarms and answers out loud. From 2024...
+- [AceDataCloud/Nexior](https://github.com/AceDataCloud/Nexior) ★407 · Vue · MIT — Consumer AI app for chat, image generation, video generation, and music creation powered by Ace Data Cloud APIs.
+- [unslothai/unsloth-zoo](https://github.com/unslothai/unsloth-zoo) ★380 · Python · LGPL-3.0 — Utils for Unsloth https://github.com/unslothai/unsloth
+- [Tencent-Hunyuan/HY3D-Bench](https://github.com/Tencent-Hunyuan/HY3D-Bench) ★371 · Python · NOASSERTION
+- [Tencent-Hunyuan/HunyuanPortrait](https://github.com/Tencent-Hunyuan/HunyuanPortrait) ★367 · Python · NOASSERTION — [CVPR-2025] The code of HunyuanPortrait: Implicit Condition Control for Enhanced Portrait Animation
+- [unslothai/llama.cpp](https://github.com/unslothai/llama.cpp) ★345 · C++ · MIT — LLM inference in C/C++
+- [ThePornDatabase/namer](https://github.com/ThePornDatabase/namer) ★341 · Python · MIT — Renames adult video files so that the plex/jellyfin plugins and stash script will match without user input.  Runs server or command mode.
+- [Tencent-Hunyuan/Hy-SimulMT](https://github.com/Tencent-Hunyuan/Hy-SimulMT) ★312 · Python · NOASSERTION
+- [Tencent-Hunyuan/ArtifactsBenchmark](https://github.com/Tencent-Hunyuan/ArtifactsBenchmark) ★284 · Python · NOASSERTION
+- [Tencent-Hunyuan/Hunyuan3D-Buffalo1.0](https://github.com/Tencent-Hunyuan/Hunyuan3D-Buffalo1.0) ★277 · — · — — [Tech Report] A Unified Multimodal Model for Scalable 3D Generation, Understanding, and Editing
+- [cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) ★251 · TypeScript · MIT — OmniRoute by Cheaper Inference. Created by Diego Souza. Unified AI router, MIT, self-hosted, free.
+- [Tencent-Hunyuan/Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3) ★249 · Python · NOASSERTION
+- [AbuZar-Ansarii/Jarvis](https://github.com/AbuZar-Ansarii/Jarvis) ★227 · Dart · MIT — An autonomous, local-first on-device AI agent and Android OS automation framework featuring full accessibility control,   │ continuous vo...
+- [Anil-matcha/awesome-ai-video-models](https://github.com/Anil-matcha/awesome-ai-video-models) ★227 · — · — — AI video generation model comparison: Seedance, Wan, and MiniMax Hailuo, including uncensored and Spicy routes by API, price, speed, and ...
+- [javinizer/javinizer-go](https://github.com/javinizer/javinizer-go) ★222 · Go · MIT — Javinizer written in Go and Svelte. This is a modern replacement for the original Javinizer. (NSFW) Organize your local Japanese Adult Vi...
+- [if-ai/ComfyUI_HunyuanVideoFoley](https://github.com/if-ai/ComfyUI_HunyuanVideoFoley) ★184 · Python · — — HunyuanVideoFoley generates SFX audio to match your video and text prompt
+- [pass-agent/loomkin](https://github.com/pass-agent/loomkin) ★182 · Elixir · MIT — What if AI agents could form teams as fluidly as humans? Spawn specialists in milliseconds, share discoveries in real-time, review each o...
+- [OpenIPC/PixelPilot](https://github.com/OpenIPC/PixelPilot) ★180 · C · GPL-3.0 — PixelPilot is an Android app packaging multiple pieces together to decode an H264/H265 video feed broadcast by wfb-ng over the air.
+- [Dashverse/hunyuan-video-keyframe-control-lora](https://github.com/Dashverse/hunyuan-video-keyframe-control-lora) ★175 · Python · Apache-2.0 — HunyuanVideo Keyframe Control Lora is an adapter for HunyuanVideo T2V model for keyframe-based video generation
+- [Tencent-Hunyuan/HiLS-Attention](https://github.com/Tencent-Hunyuan/HiLS-Attention) ★155 · Python · — — Official code for HiLS-Attention
+- [SPICExLAB/MobilePoser](https://github.com/SPICExLAB/MobilePoser) ★154 · Python · NOASSERTION — Open-source implementation of MobilePoser: Real-Time Full-Body Pose Estimation and 3D Human Translation from IMUs in Mobile Consumer Devi...
+- [dunossauro/videomaker-helper](https://github.com/dunossauro/videomaker-helper) ★136 · Python · GPL-3.0 — Simplify your video editing workflow with Python 📹
+- [MiniMax-AI/MiniMax-MCP-JS](https://github.com/MiniMax-AI/MiniMax-MCP-JS) ★135 · TypeScript · MIT — Official MiniMax Model Context Protocol (MCP) JavaScript implementation that provides seamless integration with MiniMax's powerful AI cap...
+- [Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0](https://github.com/Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0) ★135 · Python · NOASSERTION — RxBrain: Embodied Cognition Foundation Model with Joint Language-Visual Reasoning and Imagination
+- [Tencent-Hunyuan/flex-block-attn](https://github.com/Tencent-Hunyuan/flex-block-attn) ★133 · Jupyter Notebook · NOASSERTION — flex-block-attn: an efficient block sparse attention computation library
+- [Tencent-Hunyuan/SAGE-GRPO](https://github.com/Tencent-Hunyuan/SAGE-GRPO) ★130 · Python · NOASSERTION — Official Implementation of SAGE-GRPO:Manifold-Aware Exploration for Reinforcement Learning in Video Generation
+- [KKshitiz/J.A.R.V.I.S](https://github.com/KKshitiz/J.A.R.V.I.S) ★128 · Python · MIT — Iron man inspired Personal virtual assistant
+- [Tencent-Hunyuan/Hy4-flash](https://github.com/Tencent-Hunyuan/Hy4-flash) ★121 · Python · NOASSERTION
+- [elevenlabs/cli](https://github.com/elevenlabs/cli) ★117 · Rust · MIT — Command Line Interface to interact with ElevenLabs voice agents
+- [Tencent-Hunyuan/Hy4.1-flash](https://github.com/Tencent-Hunyuan/Hy4.1-flash) ★112 · — · NOASSERTION
+- [Tencent-Hunyuan/GradLoc](https://github.com/Tencent-Hunyuan/GradLoc) ★109 · Python · NOASSERTION — Implementation of GradLoc from the Tencent Hunyuan blog "Stabilizing RLVR via Token-level Gradient Diagnosis and Layerwise Clipping".
+- [Tencent-Hunyuan/iFSQ](https://github.com/Tencent-Hunyuan/iFSQ) ★108 · Python · NOASSERTION — iFSQ & LlamaGen-REPA
+- [ruvnet/ultrasonic](https://github.com/ruvnet/ultrasonic) ★103 · TypeScript · MIT — A comprehensive steganography framework for embedding and extracting agentic commands in audio and video media using ultrasonic frequenci...
+- [Tencent-Hunyuan/Thinking-Free_Policy_Initialization](https://github.com/Tencent-Hunyuan/Thinking-Free_Policy_Initialization) ★103 · Python · NOASSERTION — The official code of [ICLR 2026] TFPI: Thinking-Free Policy Initialization Makes Distilled Reasoning Models More Effective and Efficient ...
+- [Tencent-Hunyuan/HYDRA](https://github.com/Tencent-Hunyuan/HYDRA) ★101 · Python · MIT — [NeurIPS 2026] HYDRA: Representation Harmonized Tokenization for Multimodal Generation and Understanding
+- [Tencent-Hunyuan/Hy4](https://github.com/Tencent-Hunyuan/Hy4) ★100 · Python · NOASSERTION
+- [Likhithsai2580/JARVIS-MARK5](https://github.com/Likhithsai2580/JARVIS-MARK5) ★99 · Python · MIT — JARVIS - A ASSISTANT WHICH IS NEEDED FOR EVERYONE
+- [Tencent-Hunyuan/HY-Video-PRFL](https://github.com/Tencent-Hunyuan/HY-Video-PRFL) ★98 · Python · NOASSERTION
+- [Tencent-Hunyuan/HunyuanVision](https://github.com/Tencent-Hunyuan/HunyuanVision) ★94 · — · —
+- [elebumm/BusinessGPT](https://github.com/elebumm/BusinessGPT) ★84 · Svelte · —
+- [elebumm/YouTubeAIExtension](https://github.com/elebumm/YouTubeAIExtension) ★82 · CSS · — — Chat with ANY of your favorite YouTube Videos!
+- [MiniMax-AI/awesome-minimax-integrations](https://github.com/MiniMax-AI/awesome-minimax-integrations) ★82 · — · — — Explore these applications integrating MiniMax's multimodal API to see how text, vision, and speech processing capabilities are incorpora...
+- [smthemex/ComfyUI_HunyuanAvatar_Sm](https://github.com/smthemex/ComfyUI_HunyuanAvatar_Sm) ★80 · Python · NOASSERTION — HunyuanVideo-Avatar: High-Fidelity Audio-Driven Human Animation for Multiple Characters,try it in comfyUI ,if your VRAM >24G
+- [MiniMax-AI/MiniMax-AI.github.io](https://github.com/MiniMax-AI/MiniMax-AI.github.io) ★77 · HTML · — — The official GitHub Page for MiniMax
+- [JoelShine/Jarvis-v2.0](https://github.com/JoelShine/Jarvis-v2.0) ★71 · Python · MIT — This is a major update of my project JARVIS-The-Ultimate-Project. You can check out my first project here (https://github.com/JoelShine/J...
+- [Tencent-Hunyuan/Hunyuan-7B](https://github.com/Tencent-Hunyuan/Hunyuan-7B) ★71 · Python · NOASSERTION — Tencent Hunyuan 7B (short as Hunyuan-7B) is one of the large language dense models of Tencent Hunyuan
+- [Tencent-Hunyuan/GEAR](https://github.com/Tencent-Hunyuan/GEAR) ★69 · Python · NOASSERTION
+- [Tencent-Hunyuan/Simple-Attention-Sparsification](https://github.com/Tencent-Hunyuan/Simple-Attention-Sparsification) ★69 · Python · — — [NeurIPS 2026] Code for our resarch paper "SAS: Simple Attention Sparsification via End-to-End Optimization of Context Ranking"
+- [rajkishorbgp/JARVIS-AI-Assistant](https://github.com/rajkishorbgp/JARVIS-AI-Assistant) ★68 · Python · MIT — JARVIS AI Assistant 🤖  A virtual assistant project inspired by Tony Stark's JARVIS, powered by speech recognition, AI chat, web browsing,...
+- [zer0int/ComfyUI-HunyuanVideo-Nyan](https://github.com/zer0int/ComfyUI-HunyuanVideo-Nyan) ★68 · Python · — — Text Encoders finally matter 🤖🎥 - scale CLIP & LLM influence! + a Nerdy Transformer Shuffle node
+- [Tencent-Hunyuan/HY-Embodied-0.5-X](https://github.com/Tencent-Hunyuan/HY-Embodied-0.5-X) ★67 · Python · NOASSERTION — HY-Embodied-0.5-X: An Enhanced Embodied Foundation Model for Real-World Agents
+- [Tencent-Hunyuan/R-DMesh](https://github.com/Tencent-Hunyuan/R-DMesh) ★67 · Python · — — [SIGGRAPH2026] Official code for SIGGRAPH2026 paper: R-DMesh: Video-Guided 3D Animation via Rectified Dynamic Mesh Flow
+- [ruvnet/musica](https://github.com/ruvnet/musica) ★65 · Rust · MIT — Structure-first audio separation via dynamic mincut — spectral graph methods in Rust
+- [aistudynow/Comfyui-HunyuanFoley](https://github.com/aistudynow/Comfyui-HunyuanFoley) ★64 · Python · MIT — Comfyui Nodes HunyuanVideo-Foley Low Vram: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation.
+- [JasonLovesDoggo/nyx](https://github.com/JasonLovesDoggo/nyx) ★64 · mdsvex · AGPL-3.0 — My third iteration of a portfolio website
+- [OpenIPC/PixelPilot_rk](https://github.com/OpenIPC/PixelPilot_rk) ★64 · C · GPL-3.0 — Application that decodes an RTP Video Stream and displays it on screen, for Rockchip devices.
+- [MiniMax-AI/audio-tools](https://github.com/MiniMax-AI/audio-tools) ★58 · Python · — — A collection of optimized utilities for text-to-audio processing, enhancing both training and inference workflows. This repository contai...
+- [Tencent-Hunyuan/Hunyuan-0.5B](https://github.com/Tencent-Hunyuan/Hunyuan-0.5B) ★56 · Python · NOASSERTION
+- [cyteon/discord_gleam](https://github.com/cyteon/discord_gleam) ★54 · Gleam · MIT — A library to create discord bots in gleam
+- [OpenIPC/viewer](https://github.com/OpenIPC/viewer) ★51 · C# · — — Cross-platform viewer for OpenIPC IP cameras — live RTSP with HW decode, multi-camera grid, on-device AI detection, recording & two-way a...
+- [ShmuelRonen/ComfyUI-HunyuanVideoStyler](https://github.com/ShmuelRonen/ComfyUI-HunyuanVideoStyler) ★47 · Python · MIT — A custom node for ComfyUI that adds cinematic and movie scene styles to video generation prompts. This node helps create more dynamic and...
+- [JasonLovesDoggo/abacus](https://github.com/JasonLovesDoggo/abacus) ★45 · Go · — — :abacus: A highly-scalable and stateless counting API
+- [JasonLovesDoggo/codepack](https://github.com/JasonLovesDoggo/codepack) ★44 · Rust · MIT — A lightning fast tool that converts a directory into a single organized .txt file for LLM processing 🚀
+- [Tencent-Hunyuan/EmoReward](https://github.com/Tencent-Hunyuan/EmoReward) ★43 · Python · NOASSERTION — Official Implementation of EmoReward: Self-Evolving Reward Calibration for Emotional Video Generation RL
+- [Tencent-Hunyuan/DiagSafe](https://github.com/Tencent-Hunyuan/DiagSafe) ★41 · Python · NOASSERTION — DiagSafe: diagnostic LLM safety benchmark with prompt-level rubrics (3,489 bilingual prompts, 84-label taxonomy)
+- [Tencent-Hunyuan/Hunyuan-1.8B](https://github.com/Tencent-Hunyuan/Hunyuan-1.8B) ★41 · Python · NOASSERTION
+- [Tencent-Hunyuan/Twins](https://github.com/Tencent-Hunyuan/Twins) ★40 · Python · MIT — [ICML 2026] Twins: Learn to Predict Unified Representations with Focal Loss
+- [Edw590/VISOR---A-Voice-Assistant](https://github.com/Edw590/VISOR---A-Voice-Assistant) ★38 · Go · Apache-2.0 — My in-development voice assistant!
+- [Tencent-Hunyuan/Hunyuan-TurboS](https://github.com/Tencent-Hunyuan/Hunyuan-TurboS) ★37 · — · — — Hunyuan-TurboS: Advancing Large Language Models through Mamba-Transformer Synergy and Adaptive Chain-of-Thought
+- [Tencent-Hunyuan/Hy-Embodied-RoboFusion](https://github.com/Tencent-Hunyuan/Hy-Embodied-RoboFusion) ★37 · C · NOASSERTION
+- [elevenlabs/elevenlabs-n8n](https://github.com/elevenlabs/elevenlabs-n8n) ★35 · TypeScript · MIT — Official ElevenLabs n8n node for Text to Speech, Speech to Text and Conversational AI
+- [Tencent-Hunyuan/UniCom](https://github.com/Tencent-Hunyuan/UniCom) ★35 · Python · NOASSERTION
+- [unslothai/cut-cross-entropy](https://github.com/unslothai/cut-cross-entropy) ★35 · Python · NOASSERTION — Apple's Cut Cross Entropy
+- [elebumm/free-programming-books](https://github.com/elebumm/free-programming-books) ★34 · — · NOASSERTION — :books: Freely available programming books
+- [Tencent-Hunyuan/RiRoPE](https://github.com/Tencent-Hunyuan/RiRoPE) ★34 · Python · —
+- [cyteon/modu](https://github.com/cyteon/modu) ★33 · Rust · — — Modu is a simple and fast turing-complete interpreted programming language.
+- [benjiyaya/ComfyUI-HunyuanVideoImagesGuider](https://github.com/benjiyaya/ComfyUI-HunyuanVideoImagesGuider) ★31 · Python · MIT — A specialized node for ComfyUI that enable advanced motion and animation capabilities for image as guider for video processing In Hunyuan...
+- [ruvnet/musicai](https://github.com/ruvnet/musicai) ★30 · TypeScript · MIT — High-performance AI-powered auto-tune and music enhancement system for Raspberry Pi 4. Corrects pitch, timing, and tonal quality in real-...
+- [Tencent-Hunyuan/PlanningBench](https://github.com/Tencent-Hunyuan/PlanningBench) ★30 · — · NOASSERTION
+- [Yuan-ManX/ComfyUI-HunyuanVideo-Avatar](https://github.com/Yuan-ManX/ComfyUI-HunyuanVideo-Avatar) ★29 · Python · MIT — ComfyUI-HunyuanVideo-Avatar is now available in ComfyUI, HunyuanVideo-Avatar is a multimodal diffusion transformer (MM-DiT)-based model c...
+- [burhankocabiyik/videomaker](https://github.com/burhankocabiyik/videomaker) ★28 · JavaScript · — — AI video studio. Topic to product video — fal.ai (Seedance 2.0, Kling v2.1) + Remotion.
+- [Tencent-Hunyuan/ExplorationBench](https://github.com/Tencent-Hunyuan/ExplorationBench) ★28 · Python · NOASSERTION — ExplorationBench: Measuring AI Systems' Exploration in Verifiable Alien Worlds
+- [huggingface/open-tts-leaderboard](https://github.com/huggingface/open-tts-leaderboard) ★27 · Python · Apache-2.0 — Evaluation scripts for the Open TTS Leaderboard: https://huggingface.co/spaces/hf-audio/open_tts_leaderboard
+- [cyteon/potatobot](https://github.com/cyteon/potatobot) ★26 · Python · GPL-3.0 — The best AIO bot on Discord.
+- [elebumm/HowItsMadeBot](https://github.com/elebumm/HowItsMadeBot) ★26 · Python · — — A bot that creates gifs on the popular show "How it's made" and uploads periodically to reddit
+- [Tencent-Hunyuan/DisCa](https://github.com/Tencent-Hunyuan/DisCa) ★26 · Python · — — DisCa: Accelerating Video Diffusion Transformers with Distillation-Compatible Learnable Feature Caching
+- [digital-garbage/FunUI](https://github.com/digital-garbage/FunUI) ★24 · Python · GPL-3.0 — This is FunUI - a non-linear video editing, generation and post-processing tool with a ton of additional QoL features for rapidly progres...
+- [unslothai/stable-diffusion.cpp](https://github.com/unslothai/stable-diffusion.cpp) ★24 · C++ · MIT — Diffusion model(SD,Flux,Wan,Qwen Image,Z-Image,...) inference in pure C/C++
+- [Relic-Studios/ComfyUI-Universal-LoRA-Hub](https://github.com/Relic-Studios/ComfyUI-Universal-LoRA-Hub) ★22 · Python · NOASSERTION — Works with virtually every ComfyUI Image & Video model out of the box (Z-Image Turbo, Flux, Kroma, Krea 2, SDXL, Qwen, Chroma, MiniMax H3...
+- [ShmuelRonen/ComfyUI-HunyuanVideoSamplerSave](https://github.com/ShmuelRonen/ComfyUI-HunyuanVideoSamplerSave) ★22 · Python · MIT — A ComfyUI custom node implementation for optimized video generation and motion effects, designed to work with Hunyuan text-to-video models.
+- [Tencent-Hunyuan/Precise](https://github.com/Tencent-Hunyuan/Precise) ★21 · Python · NOASSERTION — [NeurIPS 2026] Precise: SDE-Consistent Stochastic Sampling for RL Post-Training of Flow-Matching Models
+- [wtz2017/VideoMaker](https://github.com/wtz2017/VideoMaker) ★20 · C · — — Video Making base on OpenGL ES + OpenSL ES + SurfaceTexture + SurfaceView + MediaCodec + MediaMuxer + AudioRecord + lame + rtmpdump + WeP...
+- [DistinctZA/patina](https://github.com/DistinctZA/patina) ★19 · Svelte · MIT — Free, open-source dual-pane file manager for macOS. A fast, keyboard-friendly Finder alternative built with Rust and Tauri.
+- [peahd/foyeo](https://github.com/peahd/foyeo) ★19 · Python · NOASSERTION — HunyuanVideo-Foley: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation.
+- [benjiyaya/HunyuanVideo-WebUI](https://github.com/benjiyaya/HunyuanVideo-WebUI) ★18 · EJS · MIT — A Web UI simplify the AI videos generation using Hunyuan Video Diffusion Model
+- [BobRandomNumber/ComfyUI-HunyuanVideo_Foley](https://github.com/BobRandomNumber/ComfyUI-HunyuanVideo_Foley) ★18 · Python · NOASSERTION — Generate synchronized foley audio for video within ComfyUI, powered by Tencent's HunyuanVideo-Foley model.
+- [elebumm/elebumm](https://github.com/elebumm/elebumm) ★18 · — · —
+- [Tencent-Hunyuan/Hunyuan-4B](https://github.com/Tencent-Hunyuan/Hunyuan-4B) ★18 · Python · NOASSERTION
+- [Tencent-Hunyuan/RepoProbe](https://github.com/Tencent-Hunyuan/RepoProbe) ★18 · Python · NOASSERTION — Benchmark for repository-level code understanding: 500 open-ended questions from real GitHub Discussions across 50 repositories, graded b...
+- [CordlessCoder/dots](https://github.com/CordlessCoder/dots) ★17 · Shell · GPL-3.0 — Dotfiles for my Arch Linux setup
+- [cyteon/RedditVideoMakerBot](https://github.com/cyteon/RedditVideoMakerBot) ★17 · Python · GPL-3.0 — Create Reddit Videos with just✨ one command ✨
+- [Tencent-Hunyuan/UnifiedReward](https://github.com/Tencent-Hunyuan/UnifiedReward) ★17 · — · MIT — Official implementation of UnifiedReward & UnifiedReward-Think
+- [WuTao-CS/VideoMaker](https://github.com/WuTao-CS/VideoMaker) ★17 · Python · NOASSERTION — This is the official implementation of  VideoMaker: Zero-shot Customized Video Generation with the Inherent Force of Video Diffusion Models
+- [EricTechPro/vox](https://github.com/EricTechPro/vox) ★16 · Python · — — One command from a topic to a finished narrated motion-graphics explainer video. Runs on the Higgsfield CLI.
+- [elebumm/whisper-writer](https://github.com/elebumm/whisper-writer) ★14 · — · GPL-3.0 — 💬📝 A small dictation app using OpenAI's Whisper speech recognition model.
+- [Anil-matcha/uncensored-ai-video-generator-comfyui](https://github.com/Anil-matcha/uncensored-ai-video-generator-comfyui) ★13 · — · MIT — Uncensored AI video generator in ComfyUI: run unrestricted (spicy) video models like Seedance, Wan and MiniMax H3 with no GPU, via the Mu...
+- [CordlessCoder/OxiiLink](https://github.com/CordlessCoder/OxiiLink) ★13 · Rust · GPL-3.0 — A URL shortener and pastebin clone written in Rust using Axum
+- [cyteon/neobrutalism-svelte](https://github.com/cyteon/neobrutalism-svelte) ★13 · Svelte · NOASSERTION — A collection of neobrutalism-styled Tailwind components. Ported to svelte
+- [shubhamdevhouse/Animated-VideoMaker](https://github.com/shubhamdevhouse/Animated-VideoMaker) ★13 · JavaScript · MIT — Create animatied text videos like Animoto using NodeJS -> ImageMagick & Ffmpeg
+- [Tencent-Hunyuan/ORAV-Bench](https://github.com/Tencent-Hunyuan/ORAV-Bench) ★13 · Python · Apache-2.0
+- [elebumm/resume-cli](https://github.com/elebumm/resume-cli) ★12 · — · — — Portfolio made using rust on CLI
+- [JasonLovesDoggo/Flow](https://github.com/JasonLovesDoggo/Flow) ★12 · Rust · MIT — Native MacOS dictation that captures audio, transcribes speech, and formats it into clean text. It supports shortcuts, learning, and tone...
+- [unslothai/gpt-oss](https://github.com/unslothai/gpt-oss) ★12 · Python · Apache-2.0 — gpt-oss-120b and gpt-oss-20b are two open-weight language models by OpenAI
+- [Anil-matcha/Spicy-AI-Video-Generator-API](https://github.com/Anil-matcha/Spicy-AI-Video-Generator-API) ★11 · — · MIT — Uncensored AI video generator API examples: Seedance 2.5/2, Wan 3.0, MiniMax H3 spicy text-to-video, image-to-video and reference-to-vide...
+- [Tencent-Hunyuan/OmniCapBench](https://github.com/Tencent-Hunyuan/OmniCapBench) ★11 · Python · Apache-2.0 — [NeurIPS 2026] OmniCapBench: A Deep-Structured Evaluation Framework for Fine-Grained Audio-Visual Captioning
+- [viniciusenari/slideshow-videomaker](https://github.com/viniciusenari/slideshow-videomaker) ★11 · Python · MIT — Python scripts that take a set of pictures and an audio track and turn them into a slideshow video.
+- [zsxkib/cog-Hunyuan-Avatar](https://github.com/zsxkib/cog-Hunyuan-Avatar) ★11 · Python · NOASSERTION · **CANDIDATE** — 🤪Cogifed version of Tencent (Hunyuan)'s Open-Source Lip-Sync Model HunyuanVideo-Avatar🫦
+- [cyteon/GrandTheftMinecraft](https://github.com/cyteon/GrandTheftMinecraft) ★10 · C++ · MIT — Minecraft in GTA 5 (yes its vibecoded)
+- [cyteon/mist](https://github.com/cyteon/mist) ★10 · Rust · GPL-3.0 — A minecraft server reimplementation in rust
+- [OpenIPC/nvr](https://github.com/OpenIPC/nvr) ★10 · Go · — — Video surveillance server for OpenIPC cameras: Go backend, go2rtc, YOLOv8 AI detection, access control, PTZ via ONVIF
+- [OpenIPC/sensors](https://github.com/OpenIPC/sensors) ★10 · C · MIT — About Source code and ready-to-use drivers for video camera sensors
+- [OpenSourceSimon/QuoteTab](https://github.com/OpenSourceSimon/QuoteTab) ★10 · HTML · MIT — Changes your new tab page to a minimalistic page. Just a simple clock, random nature background and random quote. And the best part, it i...
+- [cyteon/PlenFS](https://github.com/cyteon/PlenFS) ★9 · GDScript · AGPL-3.0 — A flight simulator made in godot, featuring a simple Cessna
+- [cyteon/the-watcher](https://github.com/cyteon/the-watcher) ★9 · TypeScript · — — An uptime monitor built in SolidJS with bun sqlite. Batteries Included
+- [electro199/RedditVideoMakerBot](https://github.com/electro199/RedditVideoMakerBot) ★9 · Python · GPL-3.0 — Create Reddit Videos with just✨ one command ✨
+- [Tencent-Hunyuan/DRIVE-RLVR](https://github.com/Tencent-Hunyuan/DRIVE-RLVR) ★9 · — · —
+- [Tencent-Hunyuan/Rosetta-inference](https://github.com/Tencent-Hunyuan/Rosetta-inference) ★9 · Python · NOASSERTION — Open-source native multimodal pretraining — without catastrophic forgetting.
+- [JasonLovesDoggo/jsn](https://github.com/JasonLovesDoggo/jsn) ★8 · Go · AGPL-3.0 — Various tools, trinkets and experiments
+- [AlbertPi-Git/Semantic-Recognized-Realtime-Camera-Style-Transfer](https://github.com/AlbertPi-Git/Semantic-Recognized-Realtime-Camera-Style-Transfer) ★7 · Python · — — Integration of human segmentation and real-time arbitrary style transfer to achieve real-time camera multi-style transfer
+- [AnubhavChaturvedi-GitHub/Gemini-Watermark-Remover-Skill](https://github.com/AnubhavChaturvedi-GitHub/Gemini-Watermark-Remover-Skill) ★7 · HTML · — — Remove the Gemini and Veo spark watermark from 16:9 video with no visible trace. LaMa inpainting plus inverse alpha compositing, preservi...
+- [AnubhavChaturvedi-GitHub/videogenpro](https://github.com/AnubhavChaturvedi-GitHub/videogenpro) ★7 · TypeScript · MIT — Make videos from one JSON file: scenes, layers and 123 named animations, with a timeline editor in the browser and a fast ffmpeg render. ...
+- [cyteon/accord](https://github.com/cyteon/accord) ★7 · TypeScript · —
+- [cyteon/doubloon-leaderboard](https://github.com/cyteon/doubloon-leaderboard) ★7 · Svelte · AGPL-3.0 — A doubloons leaderboard for HighSeas by HackClub
+- [elebumm/pdfjinja](https://github.com/elebumm/pdfjinja) ★7 · Python · MIT — Use jinja templates to fill and sign pdf forms.
+- [elebumm/PowerToys](https://github.com/elebumm/PowerToys) ★7 · — · MIT — Windows system utilities to maximize productivity
+- [electro199/ffmpeg-studio](https://github.com/electro199/ffmpeg-studio) ★7 · Python · GPL-3.0 — FFmpeg wrapper for Python with imporoved user experince
+- [JasonLovesDoggo/Katib](https://github.com/JasonLovesDoggo/Katib) ★7 · Go · — — A simple service to collect github stats
+- [ruvnet/video-sync](https://github.com/ruvnet/video-sync) ★7 · TypeScript · — — Publish videos for agentics foundation
+- [Tencent-Hunyuan/Refrain](https://github.com/Tencent-Hunyuan/Refrain) ★7 · Python · —
+- [CordlessCoder/octowhere](https://github.com/CordlessCoder/octowhere) ★6 · Rust · MIT — Location sharing over LoRa in a handheld, with an encrypted mesh and a simulator you can try in the browser.
+- [cyteon/signal-tui](https://github.com/cyteon/signal-tui) ★6 · Rust · AGPL-3.0 — An signal terminal ui, using signal-cli to communicate with signal, and sqlite to store messages.
+- [cyteon/som-lb](https://github.com/cyteon/som-lb) ★6 · Svelte · AGPL-3.0 — A leaderboard for https://summer.hackclub.com
+- [elebumm/autocomplete](https://github.com/elebumm/autocomplete) ★6 · — · MIT — Fig adds autocomplete to your terminal.
+- [elebumm/PythonTextAdventure](https://github.com/elebumm/PythonTextAdventure) ★6 · Python · — — A little fun project to help and teach ourselves how to code in Python
+- [elebumm/PyWebGrab](https://github.com/elebumm/PyWebGrab) ★6 · Python · BSD-3-Clause — A python package that allows you to download complete web pages FAST.
+- [elebumm/sadbotai](https://github.com/elebumm/sadbotai) ★6 · Python · —
+- [Tencent-Hunyuan/InfraDev](https://github.com/Tencent-Hunyuan/InfraDev) ★6 · Python · Apache-2.0 — InfraDev: Can Coding Agents Develop AI Infrastructure, and How Can We Tell? A benchmark of 36 real pull requests from Megatron-LM, vLLM a...
+- [unslothai/audio.cpp](https://github.com/unslothai/audio.cpp) ★6 · C++ · NOASSERTION — An all-in-one, pure C++ inference engine for audio models, powered by ggml. Supports TTS, STT, VAD, voice conversion, music generation, a...
+- [AnubhavChaturvedi-GitHub/prisma-omni-watermark-remover](https://github.com/AnubhavChaturvedi-GitHub/prisma-omni-watermark-remover) ★5 · HTML · — — Remove watermarks from AI videos entirely in your browser. WebCodecs processing means nothing is ever uploaded. No backend, no build step...
+- [AnubhavChaturvedi-GitHub/sketch-video-player](https://github.com/AnubhavChaturvedi-GitHub/sketch-video-player) ★5 · JavaScript · — — Unfinished experiment in React: find the lines in a photo by brightness, put the points in order, and draw them on a canvas one after the...
+- [CordlessCoder/SomewhatOtiose](https://github.com/CordlessCoder/SomewhatOtiose) ★5 · Lua · MIT — A horrible neovim config using lazy.nvim
+- [cyteon/catos](https://github.com/cyteon/catos) ★5 · C · — — A small AMD64 OS that can run doom
+- [cyteon/modu-packages](https://github.com/cyteon/modu-packages) ★5 · Svelte · —
+- [cyteon/poopymarket](https://github.com/cyteon/poopymarket) ★5 · TypeScript · — — A simple prediction market using fake money and LMSR math
+- [cyteon/racing-game](https://github.com/cyteon/racing-game) ★5 · GDScript · GPL-3.0 — A racing game made in Godot!
+- [cyteon/raincloud](https://github.com/cyteon/raincloud) ★5 · TypeScript · AGPL-3.0 — A simple hobby authoritative dns server
+- [cyteon/sentient-bot](https://github.com/cyteon/sentient-bot) ★5 · Python · GPL-3.0 — An discord bot that might appear sentient, it can message/react and stuff.
+- [elebumm/dicttoxml](https://github.com/elebumm/dicttoxml) ★5 · Python · GPL-2.0 — Simple library to convert a Python dictionary or other native data type into a valid XML string.
+- [elebumm/locomotive-scroll](https://github.com/elebumm/locomotive-scroll) ★5 · — · MIT — 🛤 Detection of elements in viewport & smooth scrolling with parallax.
+- [elebumm/pydle](https://github.com/elebumm/pydle) ★5 · — · BSD-3-Clause — An IRCv3-compliant Python 3 IRC library.
+- [elebumm/thebetterdev](https://github.com/elebumm/thebetterdev) ★5 · — · —
+- [JasonLovesDoggo/gopen](https://github.com/JasonLovesDoggo/gopen) ★5 · Go · MIT — A lightweight, cross-platform Go library for opening URLs in the system's default browser.
+- [JasonLovesDoggo/lyricise](https://github.com/JasonLovesDoggo/lyricise) ★5 · Swift · AGPL-3.0 — Keep Spotify lyrics in view, wherever you’re working
+- [JasonLovesDoggo/micropuffer](https://github.com/JasonLovesDoggo/micropuffer) ★5 · Rust · MIT — A self containtained, in-memory turbopuffer compatible query engine
+- [JasonLovesDoggo/toyreduce](https://github.com/JasonLovesDoggo/toyreduce) ★5 · Go · — — A toy implementation of MapReduce in golang
+- [CordlessCoder/os](https://github.com/CordlessCoder/os) ★4 · Rust · MIT — An x86-64 kernel in Rust, with a heap allocator and async executor. Not yet Doom ready.
+- [elebumm/AlotRedditApi](https://github.com/elebumm/AlotRedditApi) ★4 · Python · — — Little script that goes with the blog article
+- [elebumm/CODE-PROJECT](https://github.com/elebumm/CODE-PROJECT) ★4 · JavaScript · — — Project for CODE 2015
+- [elebumm/gatsby](https://github.com/elebumm/gatsby) ★4 · JavaScript · MIT — ⚛️📄🚀 Blazing fast site generator for React
+- [elebumm/linux](https://github.com/elebumm/linux) ★4 · C · NOASSERTION — Linux kernel source tree
+- [elebumm/thebetter.dev](https://github.com/elebumm/thebetter.dev) ★4 · — · —
+- [elebumm/tmrrwstatus](https://github.com/elebumm/tmrrwstatus) ★4 · — · MIT
+- [JasonLovesDoggo/displayindex](https://github.com/JasonLovesDoggo/displayindex) ★4 · Go · MIT — A cross-platform Go package to detect which display contains the cursor.
+- [JasonLovesDoggo/public-api-lists](https://github.com/JasonLovesDoggo/public-api-lists) ★4 · — · MIT — A collective list of free APIs for use in software and web development 🚀
+- [JasonLovesDoggo/walls](https://github.com/JasonLovesDoggo/walls) ★4 · — · — — All of my papers
+- [OpenSourceSimon/videoGenerator](https://github.com/OpenSourceSimon/videoGenerator) ★4 · — · MIT — Reels, shorts, tiktok video maker generator with music. Creates a video with an intro and main video containing a quote nicely formatted.
+- [PankajMahanto/Human_Emotion_Detection_WAPPS](https://github.com/PankajMahanto/Human_Emotion_Detection_WAPPS) ★4 · Jupyter Notebook · — — Real-time Human Emotion Detection system using deep learning and facial expression recognition. Built with Python, TensorFlow/Keras, and ...
+- [Tencent-Hunyuan/Hunyuan-TurboS3](https://github.com/Tencent-Hunyuan/Hunyuan-TurboS3) ★4 · — · —
+- [Tencent-Hunyuan/SODA](https://github.com/Tencent-Hunyuan/SODA) ★4 · Python · Apache-2.0 — Official code of Self-Supervised On-Policy Distillation for Omni-Modal Video Captioning [EMNLP26 SAC Highlight]
+- [unslothai/unsloth-staging-1](https://github.com/unslothai/unsloth-staging-1) ★4 · Python · Apache-2.0 — Staging PRs for Unsloth
+- [Anil-matcha/Magi-2-API](https://github.com/Anil-matcha/Magi-2-API) ★3 · — · MIT — Magi 2 spicy & uncensored API: Sand AI MAGI-2 text, image and reference to video with native audio via Muapi, $0.10/sec. cURL, Python, Ja...
+- [Anil-matcha/MiniMax-H3-Spicy-API](https://github.com/Anil-matcha/MiniMax-H3-Spicy-API) ★3 · — · MIT — Uncensored MiniMax H3 Spicy API examples: compare 8 relaxed-moderation H3, H3 Max and H3 Max Turbo video endpoints on MuAPI, with schemas...
+- [Anil-matcha/PixVerse-V7-API](https://github.com/Anil-matcha/PixVerse-V7-API) ★3 · — · — — PixVerse V7 API tracker with curl, Python and JavaScript examples on live PixVerse V6 endpoints via Muapi. V7 is not live yet.
+- [Anil-matcha/Seedance-2.6-Spicy-API](https://github.com/Anil-matcha/Seedance-2.6-Spicy-API) ★3 · Python · MIT — Seedance 2.6 Spicy API: Python client and guide for high-intensity text, image and reference to video via Muapi (45-second takes, 70 refe...
+- [Anil-matcha/wan-4-comfyui](https://github.com/Anil-matcha/wan-4-comfyui) ★3 · Python · MIT — ComfyUI custom nodes for Wan 4.0 API / Wan 4 API (Wan 4.0 unconfirmed watchlist; works today with live Wan 3.0 text, image and reference ...
+- [callumio/rhino](https://github.com/callumio/rhino) ★3 · Rust · AGPL-3.0
+- [cyteon/convoke](https://github.com/cyteon/convoke) ★3 · Go · GPL-3.0 — An game server written in go, using rethinkDB and websockets
+- [cyteon/hackatime-blender](https://github.com/cyteon/hackatime-blender) ★3 · Python · MIT
+- [cyteon/ptero-eggs](https://github.com/cyteon/ptero-eggs) ★3 · — · MIT — This repository contains a collection of pterodactyl eggs that I have created or modified for my own use
+- [elebumm/AestheticWebGenerator](https://github.com/elebumm/AestheticWebGenerator) ★3 · Python · — — An aesthetic web generator made in python.
+- [elebumm/django-seed](https://github.com/elebumm/django-seed) ★3 · Python · MIT — :seedling: Seed your Django database with fake data
+- [elebumm/elebumm.github.io](https://github.com/elebumm/elebumm.github.io) ★3 · CSS · —
+- [elebumm/hookpress2](https://github.com/elebumm/hookpress2) ★3 · PHP · — — HookPress turns your WordPress-internal hooks into webhooks.
+- [elebumm/reddit](https://github.com/elebumm/reddit) ★3 · — · NOASSERTION — A collection of reddit bots and utilities
+- [elebumm/rust](https://github.com/elebumm/rust) ★3 · Rust · NOASSERTION — Empowering everyone to build reliable and efficient software.
+- [elebumm/samify](https://github.com/elebumm/samify) ★3 · Python · — — Text-prompted video segmentation CLI — SAM 3.1 via fal.ai / Replicate / local GPU → ProRes 4444 RGBA
+- [elebumm/scripter](https://github.com/elebumm/scripter) ★3 · TypeScript · —
+- [elebumm/stc.github.io](https://github.com/elebumm/stc.github.io) ★3 · HTML · — — Repo for STC website
+- [elebumm/WebProject](https://github.com/elebumm/WebProject) ★3 · CSS · — — Repo for Ashika, Scott, and Lewis' Web Project.
+- [EricTechPro/utter](https://github.com/EricTechPro/utter) ★3 · Swift · MIT — Voice typing and meeting notes that run on your own Mac (whisper.cpp), plus an Android floating mic.
+- [JasonLovesDoggo/foodle](https://github.com/JasonLovesDoggo/foodle) ★3 · HTML · — — Repo for foodle. Created from JasonLovesDoggo/JasonLovesDoggo.github.io
+- [JasonLovesDoggo/JamBoard](https://github.com/JasonLovesDoggo/JamBoard) ★3 · Python · — — Low-cost, paper-based instrument board —making music more economically inclusive for all. Tied 1st and 2nd in 3 categories @ HT6 2024
+- [JasonLovesDoggo/snapresolve](https://github.com/JasonLovesDoggo/snapresolve) ★3 · NSIS · MIT — Instant AI-Powered Screenshot Analysis
+- [Tencent-Hunyuan/evolve-scaler](https://github.com/Tencent-Hunyuan/evolve-scaler) ★3 · HTML · — — Github page for paper "EvolveScaler: Synthesizing Information-Evolution Contexts via Executable State Machines and Natural-Language Rende...
+- [Anil-matcha/happywan-mcp](https://github.com/Anil-matcha/happywan-mcp) ★2 · Python · MIT — HappyWan 1.0 API (Happy-Wan 1.0 API), Uncensored HappyWan API & Spicy Happy-Wan API MCP server for Claude, Cursor and any MCP client: Wan...
+- [Anil-matcha/MiniMax-H4-API](https://github.com/Anil-matcha/MiniMax-H4-API) ★2 · Python · MIT — Python client and examples for the MiniMax H4 API keyword. H4 is an unconfirmed watchlist; works today with live MiniMax H3 video endpoin...
+- [Anil-matcha/minimax-h4-comfyui](https://github.com/Anil-matcha/minimax-h4-comfyui) ★2 · Python · MIT — ComfyUI custom nodes for MiniMax video (text, image, reference to video) via Muapi. Runs on live MiniMax H3 today with a configurable mod...
+- [Anil-matcha/Seed-Audio-API](https://github.com/Anil-matcha/Seed-Audio-API) ★2 · — · MIT — Seed Audio 1.5 API guide: text to audio, stem separation, video dubbing and video translation, plus Seed TTS 3.0, with cURL, Python and J...
+- [Anil-matcha/Seed-TTS-API](https://github.com/Anil-matcha/Seed-TTS-API) ★2 · — · MIT — Seed TTS 3.0 API: ByteDance multilingual text to speech with 520 voices, 100+ languages, Chinese dialects and style instructions via Muap...
+- [Anil-matcha/Seedance-2.6-Flash-API](https://github.com/Anil-matcha/Seedance-2.6-Flash-API) ★2 · — · MIT — Seedance 2.6 Flash API: Python quick start and developer guide for the faster, cheaper Seedance 2.6 tier. 4-30s 720p/1080p video with nat...
+- [Anil-matcha/seedance-3-mcp](https://github.com/Anil-matcha/seedance-3-mcp) ★2 · Python · MIT — Seedance 3.0 MCP server (Seedance 3 API) for Claude, Cursor and any MCP client: text-to-video, image-to-video and reference-to-video via ...
+- [Anil-matcha/wan-4-mcp](https://github.com/Anil-matcha/wan-4-mcp) ★2 · Python · MIT — MCP server for the Wan 4.0 API (Wan 4 API) keyword. Wan 4 is an unconfirmed watchlist; works today with live Wan 3.0 video endpoints (tex...
+- [AnubhavChaturvedi-GitHub/Sketch2Motion-fork](https://github.com/AnubhavChaturvedi-GitHub/Sketch2Motion-fork) ★2 · — · — — convert photo or sketch to motion video
+- [Bilal-Belli/videoMakerBOT](https://github.com/Bilal-Belli/videoMakerBOT) ★2 · Python · MIT — This desktop python program allows you to put your talk script and image slides. He will talk about the given script and make the video (...
+- [callumio/advent-of-cobol](https://github.com/callumio/advent-of-cobol) ★2 · COBOL · MIT — Advent of Code in COBOL.... WHY?
+- [callumio/suck](https://github.com/callumio/suck) ★2 · Rust · MIT — Suck data up through a channel
+- [CordlessCoder/hyprdots](https://github.com/CordlessCoder/hyprdots) ★2 · CSS · MIT — Arch linux dotfiles based on Hyprland
+- [cyteon/cyteon](https://github.com/cyteon/cyteon) ★2 · — · —
+- [cyteon/discord-py-template](https://github.com/cyteon/discord-py-template) ★2 · Python · MIT — Small discord.py template bot, using mongodb and redis
+- [cyteon/flux](https://github.com/cyteon/flux) ★2 · Svelte · AGPL-3.0 — Yet another self-hostable media server
+- [cyteon/pico-gun](https://github.com/cyteon/pico-gun) ★2 · Lua · — — A rougelike version of pacman made in Picotron
+- [cyteon/PlenAPI](https://github.com/cyteon/PlenAPI) ★2 · TypeScript · AGPL-3.0 — A aviation api
+- [cyteon/Project-Cube](https://github.com/cyteon/Project-Cube) ★2 · GDScript · MIT — Minecraft clone in Godot
+- [cyteon/proxmox-mcp](https://github.com/cyteon/proxmox-mcp) ★2 · TypeScript · — — A MCP server for Proxmox VE
+- [cyteon/rabbit](https://github.com/cyteon/rabbit) ★2 · Svelte · — — A small reddit clone
+- [elebumm/abc](https://github.com/elebumm/abc) ★2 · CSS · MIT — Free theme for your Ghost blog
+- [elebumm/altspace](https://github.com/elebumm/altspace) ★2 · CSS · — — Website for altspace.
+- [elebumm/AtomicRancherSplash](https://github.com/elebumm/AtomicRancherSplash) ★2 · HTML · —
+- [elebumm/bedrock](https://github.com/elebumm/bedrock) ★2 · HTML · MPL-2.0 — Making mozilla.org awesome, one pebble at a time
+- [elebumm/blacklivesmatter.dev](https://github.com/elebumm/blacklivesmatter.dev) ★2 · JavaScript · — — A list of developers / tech that support #BlackLivesMatter. Forked from /uses by Wes Bos.
+- [elebumm/BMICalculator](https://github.com/elebumm/BMICalculator) ★2 · Java · —
+- [elebumm/deon](https://github.com/elebumm/deon) ★2 · JavaScript · — — Monstercat Website
+- [elebumm/django](https://github.com/elebumm/django) ★2 · Python · BSD-3-Clause — The Web framework for perfectionists with deadlines.
+- [elebumm/dota2herobot](https://github.com/elebumm/dota2herobot) ★2 · Python · — — A bot using python to count how many times a hero is mentioned on r/dota2
+- [elebumm/fsre.github.io](https://github.com/elebumm/fsre.github.io) ★2 · HTML · —
+- [elebumm/gatsby-starter-netlify-cms](https://github.com/elebumm/gatsby-starter-netlify-cms) ★2 · JavaScript · MIT
+- [elebumm/PackageJsonScan](https://github.com/elebumm/PackageJsonScan) ★2 · Python · — — From my sourcegraph vid!
+- [elebumm/rondospizza](https://github.com/elebumm/rondospizza) ★2 · HTML · —
+- [elebumm/SadBot](https://github.com/elebumm/SadBot) ★2 · TypeScript · —
+- [elebumm/sarniatechcommunity.github.io](https://github.com/elebumm/sarniatechcommunity.github.io) ★2 · HTML · — — Sarnia Tech Community Website
+- [elebumm/seedzlanding](https://github.com/elebumm/seedzlanding) ★2 · CSS · —
+- [elebumm/sse.js](https://github.com/elebumm/sse.js) ★2 · JavaScript · Apache-2.0 — A flexible Server Side Events source for Javascript
+- [elebumm/Test](https://github.com/elebumm/Test) ★2 · — · —
+- [elebumm/tidalwavemovement.github.io](https://github.com/elebumm/tidalwavemovement.github.io) ★2 · HTML · —
+- [elebumm/tmrrwinc.github.io](https://github.com/elebumm/tmrrwinc.github.io) ★2 · HTML · —
+- [elebumm/vhs](https://github.com/elebumm/vhs) ★2 · — · MIT — Your CLI home video recorder 📼
+- [elevenlabs/elevenlabs-php](https://github.com/elevenlabs/elevenlabs-php) ★2 · PHP · MIT — The official PHP SDK for the ElevenLabs API.
+- [EricTechPro/avatar-restaurant-demo](https://github.com/EricTechPro/avatar-restaurant-demo) ★2 · TypeScript · MIT — Lóng 龙餐馆 — a fictional modern Chinese restaurant served by a live Synthesia video avatar on LiveKit (React + Python agent)
+- [EricTechPro/yt-video-extractor](https://github.com/EricTechPro/yt-video-extractor) ★2 · JavaScript · —
+- [FreebieII/Character-Realism](https://github.com/FreebieII/Character-Realism) ★2 · — · MPL-2.0 — A flexible character enhancement system for Roblox.
+- [JasonLovesDoggo/connect](https://github.com/JasonLovesDoggo/connect) ★2 · TypeScript · NOASSERTION — A little site to act as a centralized link platform for me
+- [JasonLovesDoggo/dreaming-machine](https://github.com/JasonLovesDoggo/dreaming-machine) ★2 · Python · — — A 74M parameter world model that thinks it’s a computer, complete with desktop apps, Solitaire, and Doom.
+- [JasonLovesDoggo/htv_2024](https://github.com/JasonLovesDoggo/htv_2024) ★2 · TypeScript · —
+- [JasonLovesDoggo/quicture](https://github.com/JasonLovesDoggo/quicture) ★2 · TypeScript · MIT — A privacy-first solution to sharing images fast and losslessly leveraging P2P and a no-login approach.
+- [JasonLovesDoggo/roastme](https://github.com/JasonLovesDoggo/roastme) ★2 · Go · MIT — A witty CLI tool that analyzes your shell history and brutally roasts your command-line habits using AI to keep your ego in check.
+- [JasonLovesDoggo/solid-command-palette](https://github.com/JasonLovesDoggo/solid-command-palette) ★2 · TypeScript · — — UI Library for Command Palette in SolidJS webapps
+- [JasonLovesDoggo/StartPage](https://github.com/JasonLovesDoggo/StartPage) ★2 · JavaScript · GPL-3.0
+- [Nncstudio/VideoMakerPro](https://github.com/Nncstudio/VideoMakerPro) ★2 · Java · — — VideoMakerPro
+- [OpenIPC/libsvac3d](https://github.com/OpenIPC/libsvac3d) ★2 · C · NOASSERTION — Open-source SVAC3 (SVAC 3.0 draft, GB/T 25724 revision) video decoder, based on uavs3d
+- [OpenSourceSimon/Summarize-reviews](https://github.com/OpenSourceSimon/Summarize-reviews) ★2 · Python · MIT — This is a simple script to summarize reviews of movies.
+- [seed0001/videoMaker](https://github.com/seed0001/videoMaker) ★2 · Python · —
+- [stoatworks-labs/colourunder](https://github.com/stoatworks-labs/colourunder) ★2 · C++ · MIT — A VHS deck for Resolume (FFGL) and Resolve, Vegas, Nuke and Natron (OpenFX) that records your clip the way the tape did: late, smeary col...
+- [stoatworks-labs/conway](https://github.com/stoatworks-labs/conway) ★2 · C++ · MIT — Conway's Game of Life for Resolume, as an FFGL source and an effect: gliders, guns and methuselahs falling out of one rule, and your clip...
+- [stoatworks-labs/flipdot](https://github.com/stoatworks-labs/flipdot) ★2 · C++ · MIT — Your clip on an electromagnetic flip-dot sign, as an FFGL effect for Resolume. A scanning driver, discs that swing and bounce and hold th...
+- [stoatworks-labs/plotter](https://github.com/stoatworks-labs/plotter) ★2 · C++ · MIT — A pen plotter drawing your clip, as an FFGL effect for Resolume. It traces the outlines and draws them with a slow pen, heavy corners, bl...
+- [stoatworks-labs/showmode-windows](https://github.com/stoatworks-labs/showmode-windows) ★2 · Rust · MIT — Stops your show PC embarrassing you: no sleep, notifications or screen saver mid-show, your wallpaper kept off the projector, other apps ...
+- [stoatworks-labs/valve](https://github.com/stoatworks-labs/valve) ★2 · C++ · MIT — Overdrive your video through a valve guitar amp: an FFGL effect for Resolume with Koren's 12AX7, 12AU7, EL34 and friends solved on proper...
+- [Tencent-Hunyuan/DramaChain_Bench](https://github.com/Tencent-Hunyuan/DramaChain_Bench) ★2 · Python · Apache-2.0 — [ICLR 2027] DramaChain Bench: An End-to-End Benchmark for Short-Drama Generation
+- [Tencent-Hunyuan/HyperLogic](https://github.com/Tencent-Hunyuan/HyperLogic) ★2 · Python · NOASSERTION — HyperLogic: a hard, forward-authored Chinese logical reasoning benchmark with execution-derived answers (Seed / Base / Hard)
+- [Tencent-Hunyuan/UniVOE](https://github.com/Tencent-Hunyuan/UniVOE) ★2 · Python · Apache-2.0
+- [Anil-matcha/awesome-agent-apis](https://github.com/Anil-matcha/awesome-agent-apis) ★1 · Python · MIT — 660+ muapi-hosted generative-media models plus community-submitted third-party API tools (SEO, enrichment, social, scraping) — one YAML f...
+- [Anil-matcha/creator-skills](https://github.com/Anil-matcha/creator-skills) ★1 · — · MIT — Creator agent skills for video, music, publishing and brand voice: route every AI tool into one pipeline. Install: npx skills add frankxa...
+- [Anil-matcha/happywan-comfyui](https://github.com/Anil-matcha/happywan-comfyui) ★1 · Python · MIT — HappyWan 1.0 API (Happy-Wan 1.0 API), Uncensored HappyWan API & Spicy Happy-Wan API ComfyUI nodes: Wan 3.0, HappyHorse 1.1 & Wan 3.0 Spic...
+- [Anil-matcha/Kling-4.5-API](https://github.com/Anil-matcha/Kling-4.5-API) ★1 · Python · MIT — Python client and examples for the Kling 4.5 API (Kling 4.5 Preview). Kling 4.5 is early access and not yet on Muapi; works today with li...
+- [Anil-matcha/kling-4.5-comfyui](https://github.com/Anil-matcha/kling-4.5-comfyui) ★1 · Python · MIT — ComfyUI custom nodes for Kling video (Kling 4.5 Preview watch; works today with live Kling 4.0 text, keyframe and reference to video via ...
+- [Anil-matcha/kling-4.5-mcp](https://github.com/Anil-matcha/kling-4.5-mcp) ★1 · Python · MIT — MCP server for Kling video generation (Kling 4.5 Preview watch; works today with live Kling 4.0 text, keyframe and reference to video via...
+- [Anil-matcha/Kling-5-API](https://github.com/Anil-matcha/Kling-5-API) ★1 · Python · MIT — Python client and examples for the Kling 5.0 API (Kling 5 API) keyword. Kling 5 is an unconfirmed watchlist; works today with live Kling ...
+- [Anil-matcha/kling-5-comfyui](https://github.com/Anil-matcha/kling-5-comfyui) ★1 · Python · MIT — ComfyUI custom nodes for Kling video (Kling 5.0 watchlist; works today with live Kling 4.0 text, keyframe and reference to video via Muapi).
+- [Anil-matcha/kling-5-mcp](https://github.com/Anil-matcha/kling-5-mcp) ★1 · Python · MIT — MCP server for Kling video generation (Kling 5.0 watchlist; works today with live Kling 4.0 text, keyframe and reference to video via Mua...
+- [Anil-matcha/Magi-2.5-API](https://github.com/Anil-matcha/Magi-2.5-API) ★1 · — · MIT — Magi 2.5 API: Python guide for text, image and reference to video via MuAPI
+- [Anil-matcha/magi-2.5-comfyui](https://github.com/Anil-matcha/magi-2.5-comfyui) ★1 · Python · MIT — Magi 2.5 ComfyUI custom nodes via MuAPI, no GPU
+- [Anil-matcha/magi-2.5-mcp](https://github.com/Anil-matcha/magi-2.5-mcp) ★1 · Python · MIT — Magi 2.5 MCP server for Claude, Cursor and MCP clients via MuAPI
+- [Anil-matcha/minimax-h4-mcp](https://github.com/Anil-matcha/minimax-h4-mcp) ★1 · Python · MIT — MCP server for MiniMax video via Muapi: text, image and reference to video from Claude, Cursor and any MCP client. Runs on live MiniMax H...
+- [Anil-matcha/Muse-Video-API](https://github.com/Anil-matcha/Muse-Video-API) ★1 · Python · — — Meta Muse Video 2 API: text, image, reference to video, edit and extend with native audio. Python, JS and curl examples.
+- [Anil-matcha/n8n-nodes-happywan](https://github.com/Anil-matcha/n8n-nodes-happywan) ★1 · TypeScript · MIT — HappyWan 1.0 API (Happy-Wan 1.0 API), Uncensored HappyWan API & Spicy Happy-Wan API n8n node: Wan 3.0, HappyHorse 1.1 & Wan 3.0 Spicy vid...
+- [Anil-matcha/n8n-nodes-kling-45](https://github.com/Anil-matcha/n8n-nodes-kling-45) ★1 · TypeScript · MIT — n8n community node for Kling video generation (Kling 4.5 Preview watch; works today with live Kling 4.0 text, keyframe and reference to v...
+- [Anil-matcha/n8n-nodes-kling-5](https://github.com/Anil-matcha/n8n-nodes-kling-5) ★1 · TypeScript · MIT — n8n community node for Kling video generation (Kling 5.0 watchlist; works today with live Kling 4.0 text, keyframe and reference to video...
+- [Anil-matcha/n8n-nodes-magi25](https://github.com/Anil-matcha/n8n-nodes-magi25) ★1 · TypeScript · MIT — n8n community node for Magi 2.5 via MuAPI
+- [Anil-matcha/n8n-nodes-minimax-h4](https://github.com/Anil-matcha/n8n-nodes-minimax-h4) ★1 · TypeScript · MIT — n8n community node for MiniMax video generation via Muapi. Runs on the live MiniMax H3 endpoints today. MiniMax H4 is an unconfirmed watc...
+- [Anil-matcha/n8n-nodes-seedance26](https://github.com/Anil-matcha/n8n-nodes-seedance26) ★1 · TypeScript · MIT — n8n community node for Seedance 2.6 via MuAPI
+- [Anil-matcha/n8n-nodes-seedance26-flash](https://github.com/Anil-matcha/n8n-nodes-seedance26-flash) ★1 · TypeScript · MIT — Seedance 2.6 Flash n8n community node: text-to-video, image-to-video, first/last frame, reference, video edit and extend at 720p/1080p wi...
+- [Anil-matcha/n8n-nodes-seedance3](https://github.com/Anil-matcha/n8n-nodes-seedance3) ★1 · TypeScript · MIT — n8n community node for Seedance 3.0 (Seedance 3 API): automate text-to-video, image-to-video and reference-to-video in n8n workflows via ...
+- [Anil-matcha/n8n-nodes-wan-4](https://github.com/Anil-matcha/n8n-nodes-wan-4) ★1 · TypeScript · MIT — n8n community node for Wan video generation (Wan 4.0 watchlist; works today with live Wan 3.0 text, image and reference to video via Muapi).
+- [Anil-matcha/seedance-2.6-comfyui](https://github.com/Anil-matcha/seedance-2.6-comfyui) ★1 · Python · MIT — Seedance 2.6 ComfyUI custom nodes via MuAPI, no GPU
+- [Anil-matcha/seedance-2.6-flash-comfyui](https://github.com/Anil-matcha/seedance-2.6-flash-comfyui) ★1 · Python · MIT — Seedance 2.6 Flash ComfyUI custom nodes: text-to-video, image-to-video, first/last frame, reference-to-video, video edit and extend, Intl...
+- [Anil-matcha/seedance-2.6-flash-mcp](https://github.com/Anil-matcha/seedance-2.6-flash-mcp) ★1 · Python · MIT — Seedance 2.6 Flash MCP server for Claude, Cursor and any MCP client: text-to-video, image-to-video, first/last frame, reference, edit and...
+- [Anil-matcha/seedance-2.6-mcp](https://github.com/Anil-matcha/seedance-2.6-mcp) ★1 · Python · MIT — Seedance 2.6 MCP server for Claude, Cursor and MCP clients via MuAPI
+- [Anil-matcha/seedance3-comfyui](https://github.com/Anil-matcha/seedance3-comfyui) ★1 · Python · MIT — Seedance 3.0 ComfyUI custom nodes (Seedance 3 API): text-to-video, image-to-video and reference-to-video workflows via MuAPI, no GPU requ...
+- [Anil-matcha/Wan-4-API](https://github.com/Anil-matcha/Wan-4-API) ★1 · Python · MIT — Python client and examples for the Wan 4.0 API (Wan 4 API): use the latest Wan video API on Muapi today with Wan 3.0 text, image and refe...
+- [callumio/match-wrap](https://github.com/callumio/match-wrap) ★1 · Rust · MIT — Box incompatible match arms as trait objects.
+- [callumio/pleaseusemyram](https://github.com/callumio/pleaseusemyram) ★1 · HTML · WTFPL — Put your RAM to good use
+- [callumio/sieve](https://github.com/callumio/sieve) ★1 · Shell · — — Personal uBlock Origin filter list, aggregated daily.
+- [callumio/tmux-githop](https://github.com/callumio/tmux-githop) ★1 · Go · MIT — Fast tmux session hopping between git repos
+- [CordlessCoder/1brc](https://github.com/CordlessCoder/1brc) ★1 · Rust · —
+- [CordlessCoder/algorithms](https://github.com/CordlessCoder/algorithms) ★1 · Rust · — — A pile for me to throw any DSA problems I solve onto
+- [CordlessCoder/benchmarks](https://github.com/CordlessCoder/benchmarks) ★1 · Rust · MIT — A simple benchmark and system info utility with a GUI based on egui
+- [CordlessCoder/CordlessCoder](https://github.com/CordlessCoder/CordlessCoder) ★1 · — · —
+- [CordlessCoder/fontdue](https://github.com/CordlessCoder/fontdue) ★1 · Rust · Apache-2.0 — The fastest font renderer in the world, written in pure rust.
+- [CordlessCoder/fun_with_macros](https://github.com/CordlessCoder/fun_with_macros) ★1 · Rust · — — Some fun experiments with Rust macros
+- [CordlessCoder/Luma](https://github.com/CordlessCoder/Luma) ★1 · C · — — A modern, low-level compiled langauge
+- [CordlessCoder/matrix](https://github.com/CordlessCoder/matrix) ★1 · Java · MIT — Simple reimplementations of cmatrix in a couple of languages
+- [CordlessCoder/robotssh](https://github.com/CordlessCoder/robotssh) ★1 · Rust · MIT — A modern rewrite of autossh.
+- [CordlessCoder/zeronbt](https://github.com/CordlessCoder/zeronbt) ★1 · Rust · MIT — A no-std, minimal allocation, streaming NBT parser
+- [cyteon/cdn](https://github.com/cyteon/cdn) ★1 · TypeScript · GPL-3.0 — A CDN (not a network tho)
+- [cyteon/CylexPanel](https://github.com/cyteon/CylexPanel) ★1 · Svelte · MIT
+- [cyteon/Godot-Groq](https://github.com/cyteon/Godot-Groq) ★1 · GDScript · MIT — Adds the ability to use any model from Groq in godot, currently only as a built in chat
+- [cyteon/jungle-status](https://github.com/cyteon/jungle-status) ★1 · Svelte · AGPL-3.0
+- [cyteon/nephthys](https://github.com/cyteon/nephthys) ★1 · Python · MIT — Support bot for the Hack Club Slack
+- [cyteon/plausible-slackbot](https://github.com/cyteon/plausible-slackbot) ★1 · JavaScript · — — A slack bot that lets you get analytics for your domains right in slack
+- [cyteon/polyworld](https://github.com/cyteon/polyworld) ★1 · GDScript · — — A low-poly multiplayer open world game, currently in the prototype stage.
+- [cyteon/PolyWorld-Site](https://github.com/cyteon/PolyWorld-Site) ★1 · Svelte · AGPL-3.0
+- [cyteon/potato-docs](https://github.com/cyteon/potato-docs) ★1 · MDX · — — Docs for Potatobot
+- [cyteon/potatobot-lite](https://github.com/cyteon/potatobot-lite) ★1 · JavaScript · MIT — Lite version of PotatoBot
+- [cyteon/scrapyard-calculator](https://github.com/cyteon/scrapyard-calculator) ★1 · Svelte · — — Low-quality calculator that shouldnt exist
+- [cyteon/skerry](https://github.com/cyteon/skerry) ★1 · Rust · MIT — An x86-64 operating system written from scratch in rust
+- [cyteon/starchat-vscode](https://github.com/cyteon/starchat-vscode) ★1 · TypeScript · — — Silly AI vscode plugin or something, im not sure
+- [cyteon/towerdefense](https://github.com/cyteon/towerdefense) ★1 · GDScript · AGPL-3.0
+- [cyteon/yolks](https://github.com/cyteon/yolks) ★1 · Shell · — — Yolks for my ptero eggs
+- [elebumm/antlewis](https://github.com/elebumm/antlewis) ★1 · — · — — A demo Claude Code plugin marketplace by antlewis.
+- [elebumm/Assignment-6-Java](https://github.com/elebumm/Assignment-6-Java) ★1 · Java · —
+- [elebumm/CannonGameEnhanced](https://github.com/elebumm/CannonGameEnhanced) ★1 · Java · —
+- [elebumm/Code-Abbey-Python](https://github.com/elebumm/Code-Abbey-Python) ★1 · Python · — — Problems being solved from the site http://www.codeabbey.com/index/task_list
+- [elebumm/CPD4414-Assign2](https://github.com/elebumm/CPD4414-Assign2) ★1 · Java · —
+- [elebumm/FlipACoinForMe](https://github.com/elebumm/FlipACoinForMe) ★1 · Python · — — A reddit bot that flips a coin for you.
+- [elebumm/HeroPicker](https://github.com/elebumm/HeroPicker) ★1 · PHP · — — A random hero picker for DOTA 2
+- [elebumm/Java-Assignment-3](https://github.com/elebumm/Java-Assignment-3) ★1 · Java · —
+- [elebumm/JavaAssignment3](https://github.com/elebumm/JavaAssignment3) ★1 · CSS · — — CPD4414 - Assignment 3
+- [elebumm/jquery.easyPaginate](https://github.com/elebumm/jquery.easyPaginate) ★1 · — · MIT — jQuery plugin to paginate anything with cool effect (or not)
+- [elebumm/JSAPP](https://github.com/elebumm/JSAPP) ★1 · — · —
+- [elebumm/LewChatJavaTermProject](https://github.com/elebumm/LewChatJavaTermProject) ★1 · Java · — — A simple chat system.
+- [elebumm/login-signup-modal](https://github.com/elebumm/login-signup-modal) ★1 · JavaScript · — — A modal window to login/signup into your website
+- [elebumm/MidTermPractice](https://github.com/elebumm/MidTermPractice) ★1 · Java · —
+- [elebumm/MobileAssignment1](https://github.com/elebumm/MobileAssignment1) ★1 · Java · —
+- [elebumm/node-todo](https://github.com/elebumm/node-todo) ★1 · — · MIT — A simple Node/MongoDB/Angular todo app
+- [elebumm/phosphor-landing](https://github.com/elebumm/phosphor-landing) ★1 · JavaScript · — — Landing page for Phosphor, your AI editing crew on your own computer
+- [elebumm/phosphor-releases](https://github.com/elebumm/phosphor-releases) ★1 · — · — — Installers and update feed for the Phosphor desktop app
+- [elebumm/PHP-Final-Project](https://github.com/elebumm/PHP-Final-Project) ★1 · PHP · NOASSERTION — My final project using code igniter
+- [elebumm/Rock-Paper-Scissors-Python](https://github.com/elebumm/Rock-Paper-Scissors-Python) ★1 · Python · — — Your basic command line of Rock Paper Scissors. Feel free to go crazy with it!
+- [elebumm/socode](https://github.com/elebumm/socode) ★1 · Python · — — A Coding Social Experiment
+- [elebumm/TipCalculator](https://github.com/elebumm/TipCalculator) ★1 · Java · —
+- [elebumm/tomorrowmedia.github.io](https://github.com/elebumm/tomorrowmedia.github.io) ★1 · CSS · — — Website for Tomorrow Media.
+- [elebumm/TwitterSearchesApp](https://github.com/elebumm/TwitterSearchesApp) ★1 · Java · —
+- [elebumm/weathercat](https://github.com/elebumm/weathercat) ★1 · HTML · — — WeatherCat web app
+- [elebumm/Zen](https://github.com/elebumm/Zen) ★1 · CoffeeScript · MIT — Distraction free writing for Atom.
+- [electro199/Automatic-Youtube-Reddit-Text-To-Speech-Video-Generator-and-Uploader](https://github.com/electro199/Automatic-Youtube-Reddit-Text-To-Speech-Video-Generator-and-Uploader) ★1 · Python · MIT — A series of 3 programs that will automatically receive scripts from Reddit, allow the user to edit them, then be sent off to a video gene...
+- [electro199/Random-quotes-](https://github.com/electro199/Random-quotes-) ★1 · Python · MIT — Random quotes from websites
+- [elevenlabs/elevenlabs-dotnet](https://github.com/elevenlabs/elevenlabs-dotnet) ★1 · C# · MIT — The official .NET/C# SDK for the ElevenLabs API.
+- [elevenlabs/elevenlabs-ruby](https://github.com/elevenlabs/elevenlabs-ruby) ★1 · Ruby · MIT — The official Ruby SDK for the ElevenLabs API.
+- [honwee/pipecat-ai-mynah](https://github.com/honwee/pipecat-ai-mynah) ★1 · Python · Apache-2.0 — Pipecat video service for Mynah: open-source, self-hosted lip-synced avatars (MuseTalk/FlashHead) on your own GPU
+- [JasonLovesDoggo/anubis](https://github.com/JasonLovesDoggo/anubis) ★1 · Go · MIT — Weighs the soul of incoming HTTP requests using proof-of-work to stop AI crawlers
+- [JasonLovesDoggo/autofill-sprout](https://github.com/JasonLovesDoggo/autofill-sprout) ★1 · Swift · MIT — A tiny macOS AutoFill entitlement probe. Synthetic credentials, native Swift UI, no vault access.
+- [JasonLovesDoggo/etom](https://github.com/JasonLovesDoggo/etom) ★1 · Python · GPL-3.0 — A Python library for handling encrypted TOML files.
+- [JasonLovesDoggo/gitsocial](https://github.com/JasonLovesDoggo/gitsocial) ★1 · TypeScript · — — Generate beautiful social preview images for your GitHub repositories
+- [JasonLovesDoggo/GoLive](https://github.com/JasonLovesDoggo/GoLive) ★1 · Python · MIT
+- [JasonLovesDoggo/GopherText](https://github.com/JasonLovesDoggo/GopherText) ★1 · Go · — — A lightweight and efficient Go library for generating random text using Markov chains
+- [JasonLovesDoggo/hackai](https://github.com/JasonLovesDoggo/hackai) ★1 · Python · —
+- [JasonLovesDoggo/hackathons-forum](https://github.com/JasonLovesDoggo/hackathons-forum) ★1 · TypeScript · MIT
+- [JasonLovesDoggo/hush](https://github.com/JasonLovesDoggo/hush) ★1 · Swift · MIT — Close the lid, Bluetooth goes quiet. A tiny macOS menu bar app.
+- [JasonLovesDoggo/nextjs-forum](https://github.com/JasonLovesDoggo/nextjs-forum) ★1 · TypeScript · MIT — The Next.js Discord server indexed in the web
+- [JasonLovesDoggo/photo_manager](https://github.com/JasonLovesDoggo/photo_manager) ★1 · Python · —
+- [JasonLovesDoggo/Pinax](https://github.com/JasonLovesDoggo/Pinax) ★1 · TypeScript · —
+- [JasonLovesDoggo/put](https://github.com/JasonLovesDoggo/put) ★1 · Go · —
+- [JasonLovesDoggo/swift-xxhash](https://github.com/JasonLovesDoggo/swift-xxhash) ★1 · C++ · BSD-2-Clause — xxHash's XXH3 for Swift: the official C code, unmodified, as a Swift package
+- [JasonLovesDoggo/taut](https://github.com/JasonLovesDoggo/taut) ★1 · Rust · — — Tests, without the overhead
+- [JasonLovesDoggo/Yoyodyne](https://github.com/JasonLovesDoggo/Yoyodyne) ★1 · Rust · Apache-2.0 — Kafka-inspired event streaming platform built on object storage
+- [LukaHietala/cesp](https://github.com/LukaHietala/cesp) ★1 · Emacs Lisp · — — Simple cross-editor live sharing
+- [LukaHietala/katti](https://github.com/LukaHietala/katti) ★1 · Python · —
+- [LukaHietala/lipasto-py](https://github.com/LukaHietala/lipasto-py) ★1 · Python · — — Web interface for git. Using libgit2 (pygit2)
+- [LukaHietala/viittoen-liikuntapaivakirja](https://github.com/LukaHietala/viittoen-liikuntapaivakirja) ★1 · JavaScript · —
+- [OpenIPC/chrome-hevc-qa](https://github.com/OpenIPC/chrome-hevc-qa) ★1 · JavaScript · — — Google Chrome with hardware HEVC decode on a headless Intel GPU, packaged for browser QA of H.265 video and WebRTC
+- [OpenIPC/libsalvage](https://github.com/OpenIPC/libsalvage) ★1 · C · MIT — Reference receiver for RTP video expected to lose packets: FlexFEC (RFC 8627) recovery, RFC 6184/7798 depacketisation, and slice salvage ...
+- [OpenIPC/wbcam](https://github.com/OpenIPC/wbcam) ★1 · Go · Apache-2.0 — Publish IP cameras into a WebRTC conference room, one participant per camera. H.264/H.265 passthrough, no transcoding.
+- [OpenSourceSimon/BitTweet](https://github.com/OpenSourceSimon/BitTweet) ★1 · Python · MIT — BitTweet is a Twitter bot that tweets Bitcoin price data. It is written in Python and sends a Tweet when the price of Bitcoin changes by ...
+- [OpenSourceSimon/flask-admin](https://github.com/OpenSourceSimon/flask-admin) ★1 · — · BSD-3-Clause — Simple and extensible administrative interface framework for Flask
+- [OpenSourceSimon/n8n](https://github.com/OpenSourceSimon/n8n) ★1 · TypeScript · NOASSERTION — Free and source-available fair-code licensed workflow automation tool. Easily automate tasks across different services.
+- [OpenSourceSimon/RedditVideoMakerBot](https://github.com/OpenSourceSimon/RedditVideoMakerBot) ★1 · Python · GPL-3.0 — Create Reddit Videos with just✨ one command ✨
+- [stoatworks-labs/cosplay](https://github.com/stoatworks-labs/cosplay) ★1 · TypeScript · MIT — Compute Optimal Splay: open a d&b ArrayCalc project, pick a flown line array, and it finds the splay and frame angles for the most even l...
+- [stoatworks-labs/fax](https://github.com/stoatworks-labs/fax) ★1 · C++ · MIT — Your clip, faxed down a dodgy phone line: a Group 3 fax (ITU-T T.4) as an FFGL effect for Resolume, with a proper coder, a line that flip...
+- [stoatworks-labs/fiche](https://github.com/stoatworks-labs/fiche) ★1 · C++ · MIT — Your clip on a microfiche card, browsed on a reader by somebody in a hurry. An FFGL effect for Resolume with whip pans, overshoot and cor...
+- [stoatworks-labs/filament](https://github.com/stoatworks-labs/filament) ★1 · C++ · MIT — Your picture on a wall of incandescent bulbs, as an FFGL effect for Resolume. Each bulb is a tungsten wire with its own heat balance, so ...
+- [stoatworks-labs/gate](https://github.com/stoatworks-labs/gate) ★1 · C++ · MIT — A film projector's gate, shutter and print, as an FFGL effect for Resolume and an OpenFX effect for Resolve, Vegas, Nuke and Natron. Your...
+- [stoatworks-labs/holofoil](https://github.com/stoatworks-labs/holofoil) ★1 · C++ · MIT — Holographic trading-card foil for Resolume (FFGL effect): holo, reverse holo, full foil and sparkle, coloured by a real diffraction grati...
+- [stoatworks-labs/honeydew](https://github.com/stoatworks-labs/honeydew) ★1 · C++ · MIT — Oscillating and clock reactions in a dish on a lightbox, as an FFGL source and effect for Resolume: Belousov–Zhabotinsky waves and spiral...
+- [stoatworks-labs/hyacinth](https://github.com/stoatworks-labs/hyacinth) ★1 · C++ · MIT — Shallow depth of field, bokeh and lens flare for Resolume (FFGL effect): a depth map estimated or supplied, focus set, picked or tracked,...
+- [stoatworks-labs/instant](https://github.com/stoatworks-labs/instant) ★1 · C++ · MIT — Instant film developing in front of you, as an FFGL effect for Resolume. Press Take and a print comes up blue-cyan, warms as each dye arr...
+- [stoatworks-labs/jackpot](https://github.com/stoatworks-labs/jackpot) ★1 · C++ · MIT — A thoroughly rigged casino for Resolume (FFGL source and effect): slots, roulette, the money wheel, craps, the lottery drum and showers o...
+- [stoatworks-labs/jacquard](https://github.com/stoatworks-labs/jacquard) ★1 · C++ · MIT — Your clip woven on a jacquard loom, under the loom's own rules: one weft colour a pick, floats tied down, tone carried by the weave. An F...
+- [stoatworks-labs/lowband](https://github.com/stoatworks-labs/lowband) ★1 · C++ · MIT — A Hi8 tape on a Video8 deck, as an FFGL effect for Resolume. The luma is a real FM carrier written at 5.7-7.7 MHz and read by a deck buil...
+- [stoatworks-labs/patchwork](https://github.com/stoatworks-labs/patchwork) ★1 · C++ · MIT — A faulty LED wall for Resolume, as an FFGL effect. It builds the wall as a signal chain and lets bits of it fail: cabinets off calibratio...
+- [stoatworks-labs/pepper](https://github.com/stoatworks-labs/pepper) ★1 · C++ · MIT — Pepper's ghost for Resolume (FFGL mixer + effect): a glass pane, a Musion-style foil or a pyramid hologram reflecting a hidden screen ove...
+- [stoatworks-labs/polyhedral](https://github.com/stoatworks-labs/polyhedral) ★1 · C++ · MIT — Polyhedral dice for Resolume, as an FFGL source and effect. Press Roll and a d4 to d100 tumbles across the table and lands on a random nu...
+- [stoatworks-labs/pptx-exporter-addin](https://github.com/stoatworks-labs/pptx-exporter-addin) ★1 · TypeScript · MIT — PowerPoint add-in: export a deck to images at any size, PDFs and handouts, video and GIF, an HTML5 presentation, reveal.js, LaTeX Beamer,...
+- [stoatworks-labs/r1-views](https://github.com/stoatworks-labs/r1-views) ★1 · TypeScript · MIT — R1 Layout Builder: open a d&b R1 project and it adds remote views to a copy (overview, time alignment, EQ, faders, strips, a floorplan) w...
+- [stoatworks-labs/radar](https://github.com/stoatworks-labs/radar) ★1 · C++ · MIT — A radar scope for Resolume, as an FFGL source and effect: a turning beam paints a synthetic sea, or your clip, onto a long-persistence ph...
+- [stoatworks-labs/radial](https://github.com/stoatworks-labs/radial) ★1 · C++ · MIT — Slotted plates turning over a light, for Resolume: an FFGL source and an effect that keys your clip through them
+- [stoatworks-labs/scrawl](https://github.com/stoatworks-labs/scrawl) ★1 · C++ · MIT — Hand-drawn doodles to the music for Resolume (FFGL source and effect): rings on the kick, impact stars on the snare, zigzag bolts, curls ...
+- [stoatworks-labs/wetplate](https://github.com/stoatworks-labs/wetplate) ★1 · C++ · MIT — A wet collodion plate as an FFGL effect for Resolume: blue-sensitive, seconds long and poured by hand, so reds go black, skies go white a...
+- [Tencent-Hunyuan/AppCIF-Bench](https://github.com/Tencent-Hunyuan/AppCIF-Bench) ★1 · Python · NOASSERTION
+- [Tencent-Hunyuan/VisualNeedle](https://github.com/Tencent-Hunyuan/VisualNeedle) ★1 · Python · NOASSERTION — A benchmark for active visual search in high-information-density scenes
+- [unslothai/.github](https://github.com/unslothai/.github) ★1 · — · — — Organization-wide community health files for Unsloth
+- [unslothai/ruff](https://github.com/unslothai/ruff) ★1 · — · MIT — An extremely fast Python linter and code formatter, written in Rust.
+- [Anil-matcha/awesome-ai-video-tools](https://github.com/Anil-matcha/awesome-ai-video-tools) ★0 · — · — — Curated list of the best video tools for AI agents — 50+ repos sorted by stars across video generation, editing, transcription, streaming...
+- [Anil-matcha/awesome-text-to-video](https://github.com/Anil-matcha/awesome-text-to-video) ★0 · — · Apache-2.0 — A Survey on Text-to-Video Generation/Synthesis.
+- [Anil-matcha/HeyGen-Avatar-6-API](https://github.com/Anil-matcha/HeyGen-Avatar-6-API) ★0 · — · MIT — Muapi HeyGen Avatar 6 API guide: Avatar 6 vs Avatar 6 Turbo, photo, reference-video and public-avatar modes at 1080p/2K, per-second prici...
+- [AnubhavChaturvedi-GitHub/blink-scroll-android](https://github.com/AnubhavChaturvedi-GitHub/blink-scroll-android) ★0 · Kotlin · — — Android app in Kotlin: blink at the front camera and it swipes to the next Instagram Reel or YouTube Short. It can swipe, but it cannot r...
+- [AnubhavChaturvedi-GitHub/blink-scroll-extension](https://github.com/AnubhavChaturvedi-GitHub/blink-scroll-extension) ★0 · JavaScript · — — Chrome extension: blink, and the next Instagram Reel or YouTube Short comes. The camera picture is read on your own computer with MediaPipe.
+- [AnubhavChaturvedi-GitHub/insta-audio-extension](https://github.com/AnubhavChaturvedi-GitHub/insta-audio-extension) ★0 · JavaScript · — — Chrome extension that finds the audio file your Instagram tab just loaded, so you can save your own sound or copy its link. No server, 47...
+- [AnubhavChaturvedi-GitHub/Sketch2Motion](https://github.com/AnubhavChaturvedi-GitHub/Sketch2Motion) ★0 · Python · — — My colour mode for Sketch2Motion by leeyeel: a picture becomes a video in which its coloured shapes appear one by one. Merged into the or...
+- [callumio/.dotfiles](https://github.com/callumio/.dotfiles) ★0 · Shell · — — Collection of my dotfiles and configs for linux installations
+- [callumio/aoc-nim](https://github.com/callumio/aoc-nim) ★0 · Nim · MIT — AOC Solutions in Nim
+- [callumio/argh](https://github.com/callumio/argh) ★0 · — · BSD-3-Clause — Rust derive-based argument parsing optimized for code size
+- [callumio/asdf-bun](https://github.com/callumio/asdf-bun) ★0 · Shell · Apache-2.0 — Bun plugin for the asdf version manager
+- [callumio/callumio](https://github.com/callumio/callumio) ★0 · — · —
+- [callumio/codemirror-rs](https://github.com/callumio/codemirror-rs) ★0 · Rust · Apache-2.0 — A wasm-bingen wrapper for CodeMirror
+- [callumio/content](https://github.com/callumio/content) ★0 · — · NOASSERTION — The content behind MDN Web Docs
+- [callumio/dac-man](https://github.com/callumio/dac-man) ★0 · Clojure · AGPL-3.0 — My Dactyl Manuform 3D Print Files
+- [callumio/dac-man-qmk](https://github.com/callumio/dac-man-qmk) ★0 · C · GPL-2.0 — Open-source keyboard firmware for Atmel AVR and Arm USB families
+- [callumio/dots](https://github.com/callumio/dots) ★0 · Nix · — — dotfiles, now with a flake
+- [callumio/DoubleShulkerDrops](https://github.com/callumio/DoubleShulkerDrops) ★0 · Java · MIT — Spigot/Paper Plugin for Double Shulker Drops in Minecraft
+- [callumio/EpicSocket](https://github.com/callumio/EpicSocket) ★0 · C# · — — Transport for Mirage using Epic online services relay
+- [callumio/flashcards](https://github.com/callumio/flashcards) ★0 · — · MIT
+- [callumio/forge](https://github.com/callumio/forge) ★0 · Nix · —
+- [callumio/home-manager](https://github.com/callumio/home-manager) ★0 · Nix · MIT — Manage a user environment using Nix  [maintainer=@rycee]
+- [callumio/jswtf](https://github.com/callumio/jswtf) ★0 · C++ · — — wtf
+- [callumio/kcmd](https://github.com/callumio/kcmd) ★0 · C · GPL-3.0
+- [callumio/leetcode](https://github.com/callumio/leetcode) ★0 · Rust · —
+- [callumio/lely-core-minimal](https://github.com/callumio/lely-core-minimal) ★0 · C · —
+- [callumio/markdown-badges](https://github.com/callumio/markdown-badges) ★0 · — · MIT — Badges for your personal developer branding, profile, and projects.
+- [callumio/mWebSockets](https://github.com/callumio/mWebSockets) ★0 · C++ · MIT — WebSockets for microcontrollers
+- [callumio/nish](https://github.com/callumio/nish) ★0 · Nix · MIT
+- [callumio/nix-flake-templates](https://github.com/callumio/nix-flake-templates) ★0 · Nix · —
+- [callumio/nixfiles](https://github.com/callumio/nixfiles) ★0 · Nix · —
+- [callumio/nixinate](https://github.com/callumio/nixinate) ★0 · Nix · MIT — Another NixOS Deployment Tool - Nixinate your systems 🕶️
+- [callumio/nixpkgs](https://github.com/callumio/nixpkgs) ★0 · Nix · MIT — Nix Packages collection & NixOS
+- [callumio/nixvim](https://github.com/callumio/nixvim) ★0 · Nix · —
+- [callumio/nocodb](https://github.com/callumio/nocodb) ★0 · — · AGPL-3.0 — 🔥 🔥 🔥 Open Source Airtable Alternative
+- [callumio/nsbm](https://github.com/callumio/nsbm) ★0 · Nix · —
+- [callumio/nvf](https://github.com/callumio/nvf) ★0 · Nix · —
+- [callumio/Ogiroid](https://github.com/callumio/Ogiroid) ★0 · — · MIT
+- [callumio/olympia](https://github.com/callumio/olympia) ★0 · Nix · — — new nix infrastructure
+- [callumio/oneAPI-samples](https://github.com/callumio/oneAPI-samples) ★0 · — · MIT — Samples for Intel oneAPI toolkits
+- [callumio/push-to-registry](https://github.com/callumio/push-to-registry) ★0 · — · MIT — GitHub Action to push a container image to an image registry.
+- [callumio/rust](https://github.com/callumio/rust) ★0 · Rust · NOASSERTION — Empowering everyone to build reliable and efficient software.
+- [callumio/rust-blockchain](https://github.com/callumio/rust-blockchain) ★0 · Rust · MIT — A blockchain built in rust. Created to improve my understanding of both Rust and Blockchain
+- [callumio/rust-brainfuck-interpreter](https://github.com/callumio/rust-brainfuck-interpreter) ★0 · Rust · Apache-2.0 — An interpreter for the esoteric language 'Brainfuck' written in Rust.
+- [callumio/RustPython](https://github.com/callumio/RustPython) ★0 · Rust · MIT — A Python Interpreter written in Rust
+- [callumio/scc](https://github.com/callumio/scc) ★0 · — · MIT — Sloc, Cloc and Code: scc is a very fast accurate code counter with complexity calculations and COCOMO estimates written in pure Go
+- [callumio/scenics](https://github.com/callumio/scenics) ★0 · Nix · — — C's Nix Packages
+- [callumio/servo](https://github.com/callumio/servo) ★0 · Rust · MPL-2.0 — Servo, the embeddable, independent, memory-safe, modular, parallel web rendering engine
+- [callumio/tailscale-systray](https://github.com/callumio/tailscale-systray) ★0 · — · MIT — Linux port of tailscale system tray menu.
+- [callumio/THE-PRISM-V4](https://github.com/callumio/THE-PRISM-V4) ★0 · TypeScript · —
+- [callumio/Yacht-Docs](https://github.com/callumio/Yacht-Docs) ★0 · — · — — Yacht documentation built with mkdocs.
+- [CordlessCoder/AoC](https://github.com/CordlessCoder/AoC) ★0 · Rust · MIT — Advent of Code in Rust
+- [CordlessCoder/argwack](https://github.com/CordlessCoder/argwack) ★0 · Rust · — — Wacky no_std argument parsing library built with a focus on performance
+- [CordlessCoder/async-rtos-showdown](https://github.com/CordlessCoder/async-rtos-showdown) ★0 · C · Apache-2.0 — Git repository of the code for the async vs rtos showdown blogpost
+- [CordlessCoder/axion](https://github.com/CordlessCoder/axion) ★0 · — · —
+- [CordlessCoder/basic-udev](https://github.com/CordlessCoder/basic-udev) ★0 · — · — — Basic, no-dependency Rust crate to query udev on Linux
+- [CordlessCoder/basic_c_arena](https://github.com/CordlessCoder/basic_c_arena) ★0 · C · MIT — A simple arena allocator in C
+- [CordlessCoder/big_penny](https://github.com/CordlessCoder/big_penny) ★0 · Rust · — — A simple and bad bigint library
+- [CordlessCoder/cc](https://github.com/CordlessCoder/cc) ★0 · Rust · GPL-3.0 — A simple x86-64 compiler for a subset of C
+- [CordlessCoder/Cmem](https://github.com/CordlessCoder/Cmem) ★0 · C · MIT — C Memory Allocation Library
+- [CordlessCoder/cortex-m](https://github.com/CordlessCoder/cortex-m) ★0 · Rust · Apache-2.0 — Low level access to Cortex-M processors
+- [CordlessCoder/dipc](https://github.com/CordlessCoder/dipc) ★0 · Rust · Apache-2.0 — Convert your favorite images and wallpapers with your favorite color palettes/themes
+- [CordlessCoder/eclang](https://github.com/CordlessCoder/eclang) ★0 · Rust · GPL-3.0 — Eczbek's programming language idea, implemented by me
+- [CordlessCoder/ekv](https://github.com/CordlessCoder/ekv) ★0 · — · Apache-2.0 — Key-value store for embedded systems, for raw NOR flash, using an LSM-Tree.
+- [CordlessCoder/embassy](https://github.com/CordlessCoder/embassy) ★0 · Rust · Apache-2.0 — Modern embedded framework, using Rust and async.
+- [CordlessCoder/embassy_stm32_repro](https://github.com/CordlessCoder/embassy_stm32_repro) ★0 · Rust · — — A simple reproduction for an embassy STM32 thread scheduler timer bug
+- [CordlessCoder/embedded-bitmap-fonts](https://github.com/CordlessCoder/embedded-bitmap-fonts) ★0 · Rust · — — A comprehensive collection of bitmap fonts no_std environments, with pixel-doubling support
+- [CordlessCoder/enticies_AOC](https://github.com/CordlessCoder/enticies_AOC) ★0 · — · —
+- [CordlessCoder/esp-hal](https://github.com/CordlessCoder/esp-hal) ★0 · Rust · Apache-2.0 — no_std Hardware Abstraction Layers for ESP32 microcontrollers
+- [CordlessCoder/ferrumc](https://github.com/CordlessCoder/ferrumc) ★0 · Rust · MIT — A reimplementation of the minecraft server in rust.
+- [CordlessCoder/file-mst](https://github.com/CordlessCoder/file-mst) ★0 · Rust · —
+- [CordlessCoder/fiona-rs](https://github.com/CordlessCoder/fiona-rs) ★0 · Rust · BSL-1.0
+- [CordlessCoder/knitlang](https://github.com/CordlessCoder/knitlang) ★0 · Rust · MIT — V2
+- [CordlessCoder/llbench](https://github.com/CordlessCoder/llbench) ★0 · Rust · — — A benchmark of linked lists and vectors at different element sizes
+- [CordlessCoder/lox](https://github.com/CordlessCoder/lox) ★0 · Rust · — — A Lox implementation in Rust.
+- [CordlessCoder/LumaBench](https://github.com/CordlessCoder/LumaBench) ★0 · — · MIT — Benchmarking the C and Rust implementations of Luma
+- [CordlessCoder/MicroCVM-rs](https://github.com/CordlessCoder/MicroCVM-rs) ★0 · Rust · MIT — A rust port of my retro-styled virtual machine MicroCVM. The original MicroCVM repo is now deprecated.
+- [CordlessCoder/mlcalc](https://github.com/CordlessCoder/mlcalc) ★0 · — · —
+- [CordlessCoder/mlog_parse](https://github.com/CordlessCoder/mlog_parse) ★0 · Rust · —
+- [CordlessCoder/mspm0-data](https://github.com/CordlessCoder/mspm0-data) ★0 · Rust · Apache-2.0
+- [CordlessCoder/mspm0-data-generated](https://github.com/CordlessCoder/mspm0-data-generated) ★0 · Rust · — — Output from generating https://github.com/CordlessCoder/mspm0-data
+- [CordlessCoder/mspm0-flash-algorithm](https://github.com/CordlessCoder/mspm0-flash-algorithm) ★0 · Rust · Apache-2.0 — probe-rs flash algorithm for TI MSPM0L211X / MSPM0L112X
+- [CordlessCoder/paru](https://github.com/CordlessCoder/paru) ★0 · Rust · GPL-3.0 — Feature packed AUR helper
+- [CordlessCoder/passchecker](https://github.com/CordlessCoder/passchecker) ★0 · Rust · MIT — A small and fairly useless password checker written in Rust
+- [CordlessCoder/probe-rs](https://github.com/CordlessCoder/probe-rs) ★0 · Rust · Apache-2.0 — A debugging toolset and library for debugging embedded ARM and RISC-V targets on a separate host
+- [CordlessCoder/qmk_config](https://github.com/CordlessCoder/qmk_config) ★0 · C · GPL-2.0 — Open-source keyboard firmware for Atmel AVR and Arm USB families
+- [CordlessCoder/radix_sort](https://github.com/CordlessCoder/radix_sort) ★0 · Rust · —
+- [CordlessCoder/rc-zip](https://github.com/CordlessCoder/rc-zip) ★0 · — · Apache-2.0 — ZIP format implementation in Rust, sans-io
+- [CordlessCoder/redis-from-scratch](https://github.com/CordlessCoder/redis-from-scratch) ★0 · Rust · — — A very simple implementation of redis built for educational purposes
+- [CordlessCoder/renderer](https://github.com/CordlessCoder/renderer) ★0 · Rust · MIT — A tiny, simple raycasting Rust renderer.
+- [CordlessCoder/rtic](https://github.com/CordlessCoder/rtic) ★0 · — · Apache-2.0 — Real-Time Interrupt-driven Concurrency (RTIC) framework for ARM Cortex-M microcontrollers
+- [CordlessCoder/sand](https://github.com/CordlessCoder/sand) ★0 · C++ · — — I don’t like sand. It’s coarse and rough and irritating… and it gets everywhere. Not like here. Here everything is soft and smooth.
+- [CordlessCoder/semihosting](https://github.com/CordlessCoder/semihosting) ★0 · Rust · Apache-2.0 — Semihosting for AArch64, ARM, RISC-V, LoongArch, MIPS, and Xtensa.
+- [CordlessCoder/sizef](https://github.com/CordlessCoder/sizef) ★0 · Rust · — — #[no_std] file size formatting, the simple way.
+- [CordlessCoder/tca9554-rs](https://github.com/CordlessCoder/tca9554-rs) ★0 · Rust · MIT — Rust driver for the TCA9554(A) I/O expander.
+- [CordlessCoder/tetris](https://github.com/CordlessCoder/tetris) ★0 · Rust · — — Rust TUI Tetris
+- [CordlessCoder/tinyusb](https://github.com/CordlessCoder/tinyusb) ★0 · — · MIT — An open source  cross-platform USB stack for embedded system
+- [CordlessCoder/tokei](https://github.com/CordlessCoder/tokei) ★0 · Rust · NOASSERTION — Count your code, quickly.
+- [CordlessCoder/u8g2-fonts](https://github.com/CordlessCoder/u8g2-fonts) ★0 · Rust · NOASSERTION — A text renderer for Rust's embedded-graphics crate, based on U8g2
+- [CordlessCoder/waveshare-watch-rs](https://github.com/CordlessCoder/waveshare-watch-rs) ★0 · Rust · NOASSERTION — 100% Rust `no_std` smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-2.06
+- [CordlessCoder/WideCrypt](https://github.com/CordlessCoder/WideCrypt) ★0 · Java · —
+- [CordlessCoder/zmk-keyboard-toucan](https://github.com/CordlessCoder/zmk-keyboard-toucan) ★0 · C · MIT — ZMK firmware config for ToucanKeyboard by beekeeb
+- [CordlessCoder/zmk-keyboard-toucan2](https://github.com/CordlessCoder/zmk-keyboard-toucan2) ★0 · — · MIT
+- [CordlessCoder/Zork](https://github.com/CordlessCoder/Zork) ★0 · Java · — — A small text adventure game for CS4431
+- [cyteon/aatc](https://github.com/cyteon/aatc) ★0 · TypeScript · — — advanced atc for msfs20
+- [cyteon/accord-docs](https://github.com/cyteon/accord-docs) ★0 · TypeScript · MIT — Docs for AccordChat
+- [cyteon/aoc25](https://github.com/cyteon/aoc25) ★0 · Python · —
+- [cyteon/assets](https://github.com/cyteon/assets) ★0 · CSS · —
+- [cyteon/battery-invaders](https://github.com/cyteon/battery-invaders) ★0 · GDScript · AGPL-3.0 — silly game cause why not
+- [cyteon/cached_db](https://github.com/cyteon/cached_db) ★0 · Rust · MIT — A rust DB, with built-in caching
+- [cyteon/cleartext](https://github.com/cyteon/cleartext) ★0 · TypeScript · —
+- [cyteon/convoke-godot](https://github.com/cyteon/convoke-godot) ★0 · GDScript · GPL-3.0 — The godot addon for Convoke
+- [cyteon/CylexDaemon](https://github.com/cyteon/CylexDaemon) ★0 · JavaScript · MIT
+- [cyteon/cyteon.github.io](https://github.com/cyteon/cyteon.github.io) ★0 · Svelte · NOASSERTION
+- [cyteon/dns](https://github.com/cyteon/dns) ★0 · YAML · — — 🕹 Manage Hack Club's DNS through a GitHub repository
+- [cyteon/forge-serverlogger](https://github.com/cyteon/forge-serverlogger) ★0 · Java · MIT
+- [cyteon/hextui](https://github.com/cyteon/hextui) ★0 · Rust · —
+- [cyteon/kontrl](https://github.com/cyteon/kontrl) ★0 · TypeScript · AGPL-3.0 — An open source user managment platform like clerk/auth0
+- [cyteon/nest](https://github.com/cyteon/nest) ★0 · — · MIT — Free, powerful, and versatile compute infrastructure for all high school hackers!
+- [cyteon/romskip-spill](https://github.com/cyteon/romskip-spill) ★0 · Python · — — Romskip Spill
+- [cyteon/star](https://github.com/cyteon/star) ★0 · JavaScript · AGPL-3.0 — A simple discord bot with leveling, reaction roles and a starboard
+- [cyteon/tree-sitter-modu](https://github.com/cyteon/tree-sitter-modu) ★0 · C · — — Tree-Sitter grammar for modu
+- [cyteon/v86_64](https://github.com/cyteon/v86_64) ★0 · JavaScript · BSD-2-Clause — x86-64 PC emulator and x86-to-wasm JIT: boot 64-bit Linux ISOs in the browser from a VirtualBox-style VM manager (64-bit fork of v86)
+- [cyteon/Vestby-Prove](https://github.com/cyteon/Vestby-Prove) ★0 · — · NOASSERTION — Minimalist, secure, and privacy-focused writing tool for school assignments. Designed for Safe Exam Browser (SEB).
+- [elebumm/hex](https://github.com/elebumm/hex) ★0 · — · MIT — Local-first voice dictation for macOS. Hold a shortcut, speak, and paste into any app. Native Rust, on-device speech recognition, and a L...
+- [elebumm/lewis-demo-marketplace](https://github.com/elebumm/lewis-demo-marketplace) ★0 · — · —
+- [electro199/better-ffmpeg-python](https://github.com/electro199/better-ffmpeg-python) ★0 · — · Apache-2.0 — Python bindings for FFmpeg - with complex filtering support
+- [electro199/electro199](https://github.com/electro199/electro199) ★0 · — · — — Config files for my GitHub profile.
+- [electro199/electro199.github.io](https://github.com/electro199/electro199.github.io) ★0 · Astro · —
+- [electro199/FastApi-Complete-Template](https://github.com/electro199/FastApi-Complete-Template) ★0 · Python · — — Fast API Template
+- [electro199/imTagger](https://github.com/electro199/imTagger) ★0 · Python · — — Python-based Image Classification App
+- [electro199/Practice-website](https://github.com/electro199/Practice-website) ★0 · HTML · —
+- [electro199/reddit-bot-enhanced](https://github.com/electro199/reddit-bot-enhanced) ★0 · — · —
+- [electro199/RedditVideoMakerBot-website](https://github.com/electro199/RedditVideoMakerBot-website) ★0 · JavaScript · —
+- [electro199/zappy](https://github.com/electro199/zappy) ★0 · Python · MIT — zaapy is a multipurpose Discord Bot
+- [FreebieII/arduino-songs](https://github.com/FreebieII/arduino-songs) ★0 · — · —
+- [FreebieII/Bas950](https://github.com/FreebieII/Bas950) ★0 · — · —
+- [FreebieII/Create-pfp-jolt](https://github.com/FreebieII/Create-pfp-jolt) ★0 · — · — — Create pfp in JB Style
+- [FreebieII/discord-together](https://github.com/FreebieII/discord-together) ★0 · — · MIT — An unofficial module that allows the use of the Discord's BETA feature, Party Games - like YouTube together or Poker Night.
+- [FreebieII/discord.py](https://github.com/FreebieII/discord.py) ★0 · — · MIT — An API wrapper for Discord written in Python.
+- [FreebieII/eggs](https://github.com/FreebieII/eggs) ★0 · Lua · MIT — Service eggs for the pterodactyl panel
+- [FreebieII/FreebieII](https://github.com/FreebieII/FreebieII) ★0 · — · —
+- [FreebieII/learn-rust](https://github.com/FreebieII/learn-rust) ★0 · Rust · —
+- [FreebieII/markitdown](https://github.com/FreebieII/markitdown) ★0 · — · MIT — Python tool for converting files and office documents to Markdown.
+- [FreebieII/NORD-Network](https://github.com/FreebieII/NORD-Network) ★0 · — · GPL-3.0 — Connect your various devices to an endpoint.
+- [FreebieII/Opus](https://github.com/FreebieII/Opus) ★0 · — · — — 100 self-contained HTML pages made with Claude Opus 5.5 — gallery with screenshots and the exact prompts
+- [FreebieII/pbp](https://github.com/FreebieII/pbp) ★0 · — · MIT — -
+- [FreebieII/pcpartpicker](https://github.com/FreebieII/pcpartpicker) ★0 · — · GPL-3.0 — This is an unofficial API for the website pcpartpicker.com.
+- [FreebieII/rbxfpsunlocker](https://github.com/FreebieII/rbxfpsunlocker) ★0 · — · MIT — FPS Unlocker for Roblox
+- [FreebieII/RecreatedApps](https://github.com/FreebieII/RecreatedApps) ★0 · — · —
+- [FreebieII/simplystudios](https://github.com/FreebieII/simplystudios) ★0 · — · —
+- [FreebieII/TechStruck-Bot](https://github.com/FreebieII/TechStruck-Bot) ★0 · — · MIT — The TechStruck discord bot made for developers
+- [FreebieII/Together-Bot](https://github.com/FreebieII/Together-Bot) ★0 · Python · —
+- [JasonLovesDoggo/alyze](https://github.com/JasonLovesDoggo/alyze) ★0 · Rust · MIT — Tokenization and analysis pipeline for full-text search
+- [JasonLovesDoggo/badappleinrtp](https://github.com/JasonLovesDoggo/badappleinrtp) ★0 · Java · MIT — Bad Apple in Ready to Program.
+- [JasonLovesDoggo/bitwarden-clients](https://github.com/JasonLovesDoggo/bitwarden-clients) ★0 · — · NOASSERTION — Bitwarden client apps (web, browser extension, desktop, and cli).
+- [JasonLovesDoggo/browseinsights](https://github.com/JasonLovesDoggo/browseinsights) ★0 · TypeScript · —
+- [JasonLovesDoggo/caddy](https://github.com/JasonLovesDoggo/caddy) ★0 · Go · Apache-2.0 — Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS
+- [JasonLovesDoggo/Cap](https://github.com/JasonLovesDoggo/Cap) ★0 · Rust · NOASSERTION — Open source Loom alternative. Beautiful, shareable screen recordings.
+- [JasonLovesDoggo/cli](https://github.com/JasonLovesDoggo/cli) ★0 · — · MIT — GitHub’s official command line tool
+- [JasonLovesDoggo/codex-brake](https://github.com/JasonLovesDoggo/codex-brake) ★0 · JavaScript · MIT — Stop Codex when your weekly allowance resets.
+- [JasonLovesDoggo/cp](https://github.com/JasonLovesDoggo/cp) ★0 · Python · —
+- [JasonLovesDoggo/cracksina.xyz](https://github.com/JasonLovesDoggo/cracksina.xyz) ★0 · — · —
+- [JasonLovesDoggo/dorker](https://github.com/JasonLovesDoggo/dorker) ★0 · Go · — — UNMAINTAINED
+- [JasonLovesDoggo/godis](https://github.com/JasonLovesDoggo/godis) ★0 · Go · —
+- [JasonLovesDoggo/highlight.md](https://github.com/JasonLovesDoggo/highlight.md) ★0 · TypeScript · —
+- [JasonLovesDoggo/ics2](https://github.com/JasonLovesDoggo/ics2) ★0 · C · GPL-3.0 — My culminating for my ICD201 class
+- [JasonLovesDoggo/Ics3](https://github.com/JasonLovesDoggo/Ics3) ★0 · Java · —
+- [JasonLovesDoggo/ics3-bioinformatics](https://github.com/JasonLovesDoggo/ics3-bioinformatics) ★0 · HTML · —
+- [JasonLovesDoggo/ics4u](https://github.com/JasonLovesDoggo/ics4u) ★0 · Java · — — Random class work
+- [JasonLovesDoggo/jamhacks](https://github.com/JasonLovesDoggo/jamhacks) ★0 · CSS · — — PhysioQuest -  A way to make physiotherapy fun and rewarding!
+- [JasonLovesDoggo/Juliet-Lee-Franzini](https://github.com/JasonLovesDoggo/Juliet-Lee-Franzini) ★0 · HTML · —
+- [JasonLovesDoggo/laner](https://github.com/JasonLovesDoggo/laner) ★0 · Rust · — — Compile-target SIMD lane-count suggestions for Rust
+- [JasonLovesDoggo/lyonhacksiii](https://github.com/JasonLovesDoggo/lyonhacksiii) ★0 · Python · MIT
+- [JasonLovesDoggo/mcp-remote](https://github.com/JasonLovesDoggo/mcp-remote) ★0 · — · MIT
+- [JasonLovesDoggo/MCR3UMonomials](https://github.com/JasonLovesDoggo/MCR3UMonomials) ★0 · HTML · Unlicense — Random site that I made for a assignement.
+- [JasonLovesDoggo/netsky](https://github.com/JasonLovesDoggo/netsky) ★0 · HTML · —
+- [JasonLovesDoggo/old-site](https://github.com/JasonLovesDoggo/old-site) ★0 · HTML · MIT
+- [JasonLovesDoggo/online-judge](https://github.com/JasonLovesDoggo/online-judge) ★0 · Python · AGPL-3.0 — A modern open-source online judge and contest platform system.
+- [JasonLovesDoggo/pgvid](https://github.com/JasonLovesDoggo/pgvid) ★0 · Python · MIT — Postgres in a video
+- [JasonLovesDoggo/posthog](https://github.com/JasonLovesDoggo/posthog) ★0 · — · NOASSERTION — 🦔 PostHog is an all-in-one developer platform for building successful products. We offer product analytics, web analytics, session replay...
+- [JasonLovesDoggo/posthog-python](https://github.com/JasonLovesDoggo/posthog-python) ★0 · Python · NOASSERTION — Send usage data from your Python code to PostHog.
+- [JasonLovesDoggo/random-color](https://github.com/JasonLovesDoggo/random-color) ★0 · JavaScript · —
+- [JasonLovesDoggo/RandomStuff](https://github.com/JasonLovesDoggo/RandomStuff) ★0 · Jupyter Notebook · GPL-2.0 — Random collections of stuff (not scripts go to JasonLovesDoggo/RandomScripts for that)
+- [JasonLovesDoggo/recall](https://github.com/JasonLovesDoggo/recall) ★0 · Swift · —
+- [JasonLovesDoggo/Rubric](https://github.com/JasonLovesDoggo/Rubric) ★0 · TypeScript · AGPL-3.0
+- [JasonLovesDoggo/sch4u1](https://github.com/JasonLovesDoggo/sch4u1) ★0 · HTML · —
+- [JasonLovesDoggo/sentry-python](https://github.com/JasonLovesDoggo/sentry-python) ★0 · — · MIT — The official Python SDK for Sentry.io
+- [JasonLovesDoggo/skyfence](https://github.com/JasonLovesDoggo/skyfence) ★0 · Go · —
+- [JasonLovesDoggo/socials](https://github.com/JasonLovesDoggo/socials) ★0 · TypeScript · MIT — A linktree for my stuff
+- [JasonLovesDoggo/staticsite](https://github.com/JasonLovesDoggo/staticsite) ★0 · CSS · —
+- [JasonLovesDoggo/status](https://github.com/JasonLovesDoggo/status) ★0 · Markdown · MIT
+- [JasonLovesDoggo/t3code](https://github.com/JasonLovesDoggo/t3code) ★0 · — · MIT — The best way to control Claude Code, Codex and more from any computer or phone
+- [JasonLovesDoggo/tej3m](https://github.com/JasonLovesDoggo/tej3m) ★0 · Rust · MIT
+- [JasonLovesDoggo/terminalcraft](https://github.com/JasonLovesDoggo/terminalcraft) ★0 · Python · — — A new terminal YSWS
+- [JasonLovesDoggo/the-bends](https://github.com/JasonLovesDoggo/the-bends) ★0 · TypeScript · —
+- [JasonLovesDoggo/uofthacks-12](https://github.com/JasonLovesDoggo/uofthacks-12) ★0 · TypeScript · —
+- [JasonLovesDoggo/uptrace](https://github.com/JasonLovesDoggo/uptrace) ★0 · — · AGPL-3.0 — Open source APM: OpenTelemetry traces, metrics, and logs
+- [JasonLovesDoggo/visualizations](https://github.com/JasonLovesDoggo/visualizations) ★0 · — · GPL-3.0 — Random visualizations that i've made (generally with manim)
+- [JasonLovesDoggo/warp](https://github.com/JasonLovesDoggo/warp) ★0 · — · AGPL-3.0 — Warp is an agentic development environment, born out of the terminal.
+- [LukaHietala/canvas](https://github.com/LukaHietala/canvas) ★0 · JavaScript · —
+- [LukaHietala/diffing](https://github.com/LukaHietala/diffing) ★0 · Python · —
+- [LukaHietala/git-webview](https://github.com/LukaHietala/git-webview) ★0 · Python · —
+- [LukaHietala/go-lua-vm](https://github.com/LukaHietala/go-lua-vm) ★0 · — · MIT
+- [LukaHietala/kaavakanta](https://github.com/LukaHietala/kaavakanta) ★0 · PHP · — — Taitaja 2026 semifinaali
+- [LukaHietala/kiuru](https://github.com/LukaHietala/kiuru) ★0 · Go · — — Lightweight text editor
+- [LukaHietala/koivuhaka](https://github.com/LukaHietala/koivuhaka) ★0 · Lua · —
+- [LukaHietala/lipasto](https://github.com/LukaHietala/lipasto) ★0 · Go · Apache-2.0 — Web interface for Git repositories
+- [LukaHietala/lipasto-cgi](https://github.com/LukaHietala/lipasto-cgi) ★0 · C · GPL-2.0 — Git browser (cgi). Using libgit2
+- [LukaHietala/mfrc522-periph](https://github.com/LukaHietala/mfrc522-periph) ★0 · Go · — — MF-RC522 reader
+- [LukaHietala/mkdoc](https://github.com/LukaHietala/mkdoc) ★0 · C · — — Quick docs gen
+- [LukaHietala/nsjail](https://github.com/LukaHietala/nsjail) ★0 · C++ · Apache-2.0 — A lightweight process isolation tool that utilizes Linux namespaces, cgroups, rlimits and seccomp-bpf syscall filters, leveraging the Kaf...
+- [LukaHietala/nvim-conf](https://github.com/LukaHietala/nvim-conf) ★0 · Lua · — — Sateenkaaria ja kissanpentuja
+- [LukaHietala/nvim-config](https://github.com/LukaHietala/nvim-config) ★0 · Lua · — — Neovim config files
+- [LukaHietala/nvim-share](https://github.com/LukaHietala/nvim-share) ★0 · Lua · —
+- [LukaHietala/password](https://github.com/LukaHietala/password) ★0 · C · —
+- [LukaHietala/sway-config](https://github.com/LukaHietala/sway-config) ★0 · Shell · — — Sway config and scripts
+- [LukaHietala/tcp-nvim](https://github.com/LukaHietala/tcp-nvim) ★0 · Go · — — Very bare TCP server and nvim plugin for single file collaboration
+- [LukaHietala/testaus-palvelu](https://github.com/LukaHietala/testaus-palvelu) ★0 · JavaScript · —
+- [LukaHietala/todo](https://github.com/LukaHietala/todo) ★0 · HTML · —
+- [LukaHietala/uutissivusto](https://github.com/LukaHietala/uutissivusto) ★0 · Go · —
+- [LukaHietala/venlelu](https://github.com/LukaHietala/venlelu) ★0 · Python · —
+- [OpenSourceSimon/Bob-the-Bot](https://github.com/OpenSourceSimon/Bob-the-Bot) ★0 · Python · —
+- [OpenSourceSimon/higherorlower-spotify](https://github.com/OpenSourceSimon/higherorlower-spotify) ★0 · CSS · MIT — A higher or lower game with your favourite Spotify artists!
+- [OpenSourceSimon/home_assistant_custom_envoy](https://github.com/OpenSourceSimon/home_assistant_custom_envoy) ★0 · — · —
+- [OpenSourceSimon/n8n-docs](https://github.com/OpenSourceSimon/n8n-docs) ★0 · — · NOASSERTION — n8n Documentation
+- [OpenSourceSimon/Ogiroid](https://github.com/OpenSourceSimon/Ogiroid) ★0 · — · MIT — Ogiroid is a multipurpose Discord Bot developed for the YouTuber, Lewis Menelaws' Discord Server.
+- [OpenSourceSimon/OpenSourceSimon](https://github.com/OpenSourceSimon/OpenSourceSimon) ★0 · — · — — Config files for my GitHub profile
+- [OpenSourceSimon/parser](https://github.com/OpenSourceSimon/parser) ★0 · JavaScript · —
+- [OpenSourceSimon/Quote](https://github.com/OpenSourceSimon/Quote) ★0 · Python · —
+- [OpenSourceSimon/Random-Quadratic-Formula-Generator](https://github.com/OpenSourceSimon/Random-Quadratic-Formula-Generator) ★0 · Python · MIT — This is a simple Flask web application that generates random quadratic formulas, provides their answers, and displays a graph.
+- [OpenSourceSimon/topo](https://github.com/OpenSourceSimon/topo) ★0 · Python · MIT — Private Content Extractor and TTS for levelup.com
+- [rasonyang/asterisk-voicefingerprint](https://github.com/rasonyang/asterisk-voicefingerprint) ★0 · — · MIT — Dejavu(Audio fingerprinting and recognition) wrapper for the Asterisk
+- [rasonyang/ChatTTS](https://github.com/rasonyang/ChatTTS) ★0 · — · NOASSERTION — ChatTTS is a generative speech model for daily dialogue.
+- [rasonyang/mod_audio_stream](https://github.com/rasonyang/mod_audio_stream) ★0 · C++ · MIT — FreeSWITCH module to stream audio to websocket and receive response
+- [rasonyang/mod_ipp_g729](https://github.com/rasonyang/mod_ipp_g729) ★0 · C · — — Hacked FreeSWITCH-G729 speech codec using Intel® Integrated Performance Primitive.
+- [rasonyang/speech-demo](https://github.com/rasonyang/speech-demo) ★0 · Java · — — 语音api示例
+- [rasonyang/stt-server](https://github.com/rasonyang/stt-server) ★0 · — · Apache-2.0 — Real-time speech-to-text WebSocket server with pluggable ASR backends, energy-based VAD, streaming partial results, and Prometheus   obse...
+- [rasonyang/tts-server](https://github.com/rasonyang/tts-server) ★0 · Python · Apache-2.0 — A TTS server project
+- [stoatworks-labs/autoplayer](https://github.com/stoatworks-labs/autoplayer) ★0 · JavaScript · MIT — Puts Mitti, and QLab 5, on switchers Mitti has never heard of: a Roland V-160HD or an Analog Way Pulse 4K, LiveCore or Midra drives it li...
+- [stoatworks-labs/bluebook](https://github.com/stoatworks-labs/bluebook) ★0 · C++ · MIT — A 1990s paranormal title sequence for Resolume (FFGL effect): stuttering step-printed footage, a zoom into a photograph down to its grain...
+- [stoatworks-labs/bolometer](https://github.com/stoatworks-labs/bolometer) ★0 · C++ · MIT — A thermal camera for Resolume, as an FFGL effect: the clip seen through an uncooled microbolometer core, with its 9 Hz readout, the shutt...
+- [stoatworks-labs/bubble](https://github.com/stoatworks-labs/bubble) ★0 · C++ · MIT — A soap film for Resolume (FFGL effect): the clip reflected in a draining film whose colour is its thickness, Newton's colours sliding dow...
+- [stoatworks-labs/canary](https://github.com/stoatworks-labs/canary) ★0 · Python · NOASSERTION — Open-hardware IP-to-CAN converter compatible with the d&b R70 Ethernet-to-CAN protocol. ESP32-S3, W5500, isolated CAN, 3D-printed case. N...
+- [stoatworks-labs/carousel](https://github.com/stoatworks-labs/carousel) ★0 · C++ · MIT — Two Kodak slide projectors on a dissolve unit, for Resolume (FFGL mixer): tungsten lamps that sag and warm through a dissolve, a one-seco...
+- [stoatworks-labs/companion-module-mitti-cues](https://github.com/stoatworks-labs/companion-module-mitti-cues) ★0 · JavaScript · MIT — Learns Mitti's playlist and builds Select / Jump / Play buttons for every cue: a Bitfocus Companion module. Details: https://stoatworks-l...
+- [stoatworks-labs/companion-module-qlab-cues](https://github.com/stoatworks-labs/companion-module-qlab-cues) ★0 · JavaScript · MIT — Reads a QLab workspace's cue lists, folders and cues and builds Select / Load / Arm / Play buttons for each: a Bitfocus Companion module....
+- [stoatworks-labs/companion-module-superrack](https://github.com/stoatworks-labs/companion-module-superrack) ★0 · JavaScript · MIT — Run Waves SuperRack from a Stream Deck: a Bitfocus Companion module, directly over ProLink or through Remora. Not affiliated with Waves.
+- [stoatworks-labs/convergence](https://github.com/stoatworks-labs/convergence) ★0 · C++ · MIT — A three-tube CRT projector for Resolume (FFGL effect): red and blue converged onto green zone by zone, never quite exactly, so white text...
+- [stoatworks-labs/coralline](https://github.com/stoatworks-labs/coralline) ★0 · C++ · MIT — Gray–Scott reaction-diffusion for Resolume, as an FFGL source and an effect: Pearson's named patterns (mitosis, coral, fingerprints, worm...
+- [stoatworks-labs/delayline](https://github.com/stoatworks-labs/delayline) ★0 · C++ · MIT — Slit-scan time displacement for Resolume, as an FFGL effect: every pixel shows your clip as it was a moment ago, on a delay map of its ow...
+- [stoatworks-labs/earshot](https://github.com/stoatworks-labs/earshot) ★0 · C++ · MIT — The shared live-audio front end for the Stoatworks Resolume FFGL plugins: capture by device name with a Silent state, plus pitch, onsets,...
+- [stoatworks-labs/eddy](https://github.com/stoatworks-labs/eddy) ★0 · C++ · MIT — Ink carried by a curl-noise flow, for Resolume: an FFGL source and an effect your clip paints and stirs
+- [stoatworks-labs/eidophone](https://github.com/stoatworks-labs/eidophone) ★0 · C++ · MIT — A Chladni plate with sand on it, sounded by the music, for Resolume, as an FFGL source and effect: a free plate's modes driven by pitch a...
+- [stoatworks-labs/fanfold](https://github.com/stoatworks-labs/fanfold) ★0 · C++ · MIT — Folded paper for Resolume, as an FFGL source and an effect: strips scored into spirals, fans, rings, waves and terraces under one raking ...
+- [stoatworks-labs/ferrofluid](https://github.com/stoatworks-labs/ferrofluid) ★0 · C++ · MIT — Ferrofluid spikes on the beat for Resolume, as an FFGL source and an effect: a dish of ferrofluid in a photographer's studio, each spike ...
+- [stoatworks-labs/filings](https://github.com/stoatworks-labs/filings) ★0 · C++ · MIT — Iron filings on a sheet over your clip, magnets under it, and the music tapping the sheet: each tap turns the filings part way into the f...
+- [stoatworks-labs/flasher](https://github.com/stoatworks-labs/flasher) ★0 · TypeScript · MIT — Flashes firmware onto Stoatworks hardware (CANary, nanODE, Cuckoo), or your own image onto any ESP32, over USB from a browser tab. Downlo...
+- [stoatworks-labs/fountain](https://github.com/stoatworks-labs/fountain) ★0 · C++ · MIT — A musical fountain for Resolume, as an FFGL source and effect: the music opens valves, the water flies ballistic and breaks into Rayleigh...
+- [stoatworks-labs/gauge](https://github.com/stoatworks-labs/gauge) ★0 · C++ · MIT — The film strip itself for Resolume (FFGL effect and source): your clip printed onto 35 mm, 16 mm or Super 8 with the holes, frame lines a...
+- [stoatworks-labs/handleman](https://github.com/stoatworks-labs/handleman) ★0 · C++ · MIT — A hand-cranked camera and projector, for Resolume (FFGL effect): two unsteady hands on two cranks, orthochromatic or panchromatic silver ...
+- [stoatworks-labs/haze](https://github.com/stoatworks-labs/haze) ★0 · C++ · MIT — Moving heads in a hazed room, for Resolume, as an FFGL source and effect: beams ray-marched through stirred stage haze, the clip as the g...
+- [stoatworks-labs/intensifier](https://github.com/stoatworks-labs/intensifier) ★0 · C++ · MIT — Night vision for Resolume (FFGL effect): an image intensifier tube that counts photons, so the clip scintillates at starlight, halos ring...
+- [stoatworks-labs/isohypse](https://github.com/stoatworks-labs/isohypse) ★0 · C++ · MIT — Contour sweeps over real worlds for Resolume, as an FFGL source and an effect: the Moon, Mars, Earth and the rest from their missions' he...
+- [stoatworks-labs/knockout](https://github.com/stoatworks-labs/knockout) ★0 · C++ · MIT — Your words as a mask over the clip, for Resolume (FFGL effect): any installed font, drawn from its own curves every frame, so the letters...
+- [stoatworks-labs/langton](https://github.com/stoatworks-labs/langton) ★0 · C++ · MIT — Langton's ant for Resolume, as an FFGL source and an effect: ten thousand steps of chaos, then the highway, from one rule run exactly and...
+- [stoatworks-labs/lenticular](https://github.com/stoatworks-labs/lenticular) ★0 · C++ · MIT — A printed lenticular card that shows one layer or the other, as an FFGL mixer for Resolume and an OpenFX transition for Resolve and Vegas...
+- [stoatworks-labs/lithophane](https://github.com/stoatworks-labs/lithophane) ★0 · C++ · MIT — A lithophane for Resolume, as an FFGL effect: the clip carved into a plate of unglazed porcelain, thick where it is dark, and lit from be...
+- [stoatworks-labs/lorenz](https://github.com/stoatworks-labs/lorenz) ★0 · C++ · MIT — Strange attractors as clouds of points, for Resolume: an FFGL source and an effect your clip paints
+- [stoatworks-labs/marbling](https://github.com/stoatworks-labs/marbling) ★0 · C++ · MIT — Paper marbling for Resolume, as an FFGL effect: the clip's colours dropped as ink on water and combed into stone, nonpareil, chevron, bou...
+- [stoatworks-labs/mirrorball](https://github.com/stoatworks-labs/mirrorball) ★0 · C++ · MIT — A mirror ball and its pin spot, for Resolume, as an FFGL source and effect: thousands of flat facets reflecting one narrow lamp by the la...
+- [stoatworks-labs/nipkow](https://github.com/stoatworks-labs/nipkow) ★0 · C++ · MIT — Baird's 30-line mechanical television looking at your clip: a mirror drum, a neon lamp, a Nipkow disc, and a phonic wheel that hunts. An ...
+- [stoatworks-labs/penumbra](https://github.com/stoatworks-labs/penumbra) ★0 · C++ · MIT — Coloured shadows for Resolume (FFGL mixer): three coloured lamps light the clip on a white screen and the layer above stands in their way...
+- [stoatworks-labs/pinhole](https://github.com/stoatworks-labs/pinhole) ★0 · C++ · MIT — A pinhole camera for Resolume (FFGL effect): the hole makes the picture by Fresnel diffraction, so it is sharpest at one hole size, red s...
+- [stoatworks-labs/pumpkin](https://github.com/stoatworks-labs/pumpkin) ★0 · C++ · MIT — The Test Card's pumpkin patch for Resolume: a jack-o'-lantern on every LED tile, six carved faces, flickering candles and blinks, winks a...
+- [stoatworks-labs/ramdac](https://github.com/stoatworks-labs/ramdac) ★0 · C++ · MIT — Indexed colour for Resolume (FFGL effect): a clip forced into 8 or 16 colours from real 8-bit palettes, with ordered, blue-noise and erro...
+- [stoatworks-labs/relay](https://github.com/stoatworks-labs/relay) ★0 · C++ · MIT — An A/B cut made by a relay, bounce and all: an FFGL mixer for Resolume and an OpenFX transition for DaVinci Resolve and Vegas. Bands of A...
+- [stoatworks-labs/resolume-omt](https://github.com/stoatworks-labs/resolume-omt) ★0 · C++ · MIT — Open Media Transport (OMT) for Resolume Arena and Avenue: an FFGL source that receives any OMT stream as a clip, and an effect that sends...
+- [stoatworks-labs/ridgeline](https://github.com/stoatworks-labs/ridgeline) ★0 · C++ · MIT — Sound drawn as a landscape of ridges, for Resolume: an FFGL source and an effect that can read a line of your clip
+- [stoatworks-labs/rubens](https://github.com/stoatworks-labs/rubens) ★0 · C++ · MIT — Rubens' flame tube for Resolume, as an FFGL source and effect: a propane-filled duct driven by the music's waveform at 16 kHz, Bernoulli ...
+- [stoatworks-labs/schlieren](https://github.com/stoatworks-labs/schlieren) ★0 · C++ · MIT — Pressure waves on the beat for Resolume (FFGL effect): a loudspeaker fires a pulse on every beat or hit, and you watch your clip through ...
+- [stoatworks-labs/scrim](https://github.com/stoatworks-labs/scrim) ★0 · C++ · MIT — A theatre gauze for Resolume (FFGL mixer): a projection on the gauze, a scene behind it, and the light that decides which one the audienc...
+- [stoatworks-labs/sidereal](https://github.com/stoatworks-labs/sidereal) ★0 · C++ · MIT — The sky as the space telescopes photograph it, for Resolume: nebulae, galaxies, starfields, meteors and supernovae lit by their own stars...
+- [stoatworks-labs/slipstream](https://github.com/stoatworks-labs/slipstream) ★0 · C++ · MIT — Hyperspace, warp jumps, a wormhole and a black hole for Resolume, as an FFGL source and an effect: a camera flying through space with its...
+- [stoatworks-labs/slitscan](https://github.com/stoatworks-labs/slitscan) ★0 · C++ · MIT — Slit-scan and strip photography for Resolume (FFGL effect): the phone filter's moving slit, Trumbull's Stargate corridor, Lodge's shaped-...
+- [stoatworks-labs/snowglobe](https://github.com/stoatworks-labs/snowglobe) ★0 · C++ · MIT — A snow globe for Resolume, as an FFGL effect: the clip on a card inside a refracting water-glycerol sphere, with flakes falling at their ...
+- [stoatworks-labs/stencil](https://github.com/stoatworks-labs/stencil) ★0 · C++ · MIT — Spray paint through a cut stencil, as an FFGL effect for Resolume. It bridges every island so the middle of the O doesn't fall out, then ...
+- [stoatworks-labs/stoatworks-myspace](https://github.com/stoatworks-labs/stoatworks-myspace) ★0 · HTML · MIT — Stoatworks Labs as a 2007 scene kid's profile page: zebra print, glitter, blinkies and a Top 8. rawr xD
+- [stoatworks-labs/throw](https://github.com/stoatworks-labs/throw) ★0 · C++ · MIT — A projector for Resolume: your clip thrown onto brick, corrugated iron, tread plate or drapes, lit and shadowed by their relief and seen ...
+- [stoatworks-labs/woofer](https://github.com/stoatworks-labs/woofer) ★0 · C++ · MIT — The clip printed on a loudspeaker cone that the music drives, for Resolume, as an FFGL effect: a real driver's Thiele-Small parameters in...
+- [stoatworks-labs/xenon](https://github.com/stoatworks-labs/xenon) ★0 · C++ · MIT — Every slice of your Resolume Advanced Output a xenon strobe head, fired by a lighting desk's chase: capacitor banks that recharge between...
+- [stoatworks-labs/zoetrope](https://github.com/stoatworks-labs/zoetrope) ★0 · C++ · MIT — Your clip on a strobed disc, for Resolume (FFGL effect): the clip printed onto the cards of a spinning disc and seen only in the light of...
 
-### Mobile & Clients (9)
+## Voice & Call Center (58)
 
-- [stablyai/orca](https://github.com/stablyai/orca) ★216,179 · TypeScript — Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile…
-- [omnivore-app/omnivore](https://github.com/omnivore-app/omnivore) ★16,466 · TypeScript — Omnivore is a complete, open source read-it-later solution for people who like reading.
-- [siteboon/claudecodeui](https://github.com/siteboon/claudecodeui) ★15,149 · TypeScript — Use Claude Code, OpenCode, Cursor CLI, and Codex on mobile and web with CloudCLI (aka Claude Code UI). CloudCLI is a free open…
-- [a-ghorbani/pocketpal-ai](https://github.com/a-ghorbani/pocketpal-ai) ★10,773 · TypeScript — An app that brings language models directly to your phone.
-- [alyssaxuu/omni](https://github.com/alyssaxuu/omni) ★7,907 · JavaScript — The all-in-one tool to supercharge your productivity ⌨️
-- [anshpay/simbox](https://github.com/anshpay/simbox) ★3,793 · Python — Open-source execution fabric for mobile & Apple development: Linux x86sim/KVM/Android, outbound Mac/device mesh, policy routing,…
-- [google/automotive-design-compose](https://github.com/google/automotive-design-compose) ★211 · Rust — Automotive Design for Compose is an extension to Jetpack Compose that allows every screen, component, and overlay of your…
-- [SPICExLAB/MobilePoser](https://github.com/SPICExLAB/MobilePoser) ★154 · Python — Open-source implementation of MobilePoser: Real-Time Full-Body Pose Estimation and 3D Human Translation from IMUs in Mobile…
-- [alexcaselli/Federated-Learning-for-Human-Mobility-Models](https://github.com/alexcaselli/Federated-Learning-for-Human-Mobility-Models) ★46 · Jupyter Notebook — Thanks to the proliferation of smart devices, such as smartphones and wearables, which are equipped with computation,…
+- [sohzm/cheating-daddy](https://github.com/sohzm/cheating-daddy) ★5765 · JavaScript · GPL-3.0 — Cheating Daddy: free, open-source alternative to Cluely, Final Round AI, Interview Coder, Parakeet AI and LockedIn AI. Real-time AI answe...
+- [UsefulSoftwareCo/executor](https://github.com/UsefulSoftwareCo/executor) ★4981 · TypeScript · MIT — The missing integration layer for AI agents. Let them call any OpenAPI / MCP / GraphQL / custom js functions in secure environment.
+- [yoanbernabeu/grepai](https://github.com/yoanbernabeu/grepai) ★1983 · C · MIT — Semantic Search & Call Graphs for AI Agents (100% Local)
+- [jofizcd/Soul-of-Waifu](https://github.com/jofizcd/Soul-of-Waifu) ★1548 · TypeScript · NOASSERTION — 🌌 Soul of Waifu is a desktop roleplay & AI companion app. Create characters, chat and call them, bring them together in group rooms, play...
+- [StarCycle/Awesome-Embodied-AI-Job](https://github.com/StarCycle/Awesome-Embodied-AI-Job) ★1485 · — · NOASSERTION — Lumina Robotics Talent Call | Lumina社区具身智能招贤榜 | A list for Embodied AI / Robotics Jobs (PhD, RA, intern, etc
+- [jiahaoli57/Call-for-Reviewers](https://github.com/jiahaoli57/Call-for-Reviewers) ★1176 · — · MIT — This project aims to collect the latest "call for reviewers" links from various top CS/ML/AI conferences/journals
+- [rasonyang/ai-native-callcenter](https://github.com/rasonyang/ai-native-callcenter) ★1080 · Go · Apache-2.0 — Open-source AI call center. Your coding agent can install and run it. AI answers every call; a human can take over without dropping it.
+- [perrypixel/10x-Tool-Calls](https://github.com/perrypixel/10x-Tool-Calls) ★848 · Python · — — 10x-Tool-Calls is a lightweight rules file designed to help you maximize the value of your monthly AI coding tool calls, enabling you to ...
+- [akshayaggarwal99/jarvis-ai-assistant](https://github.com/akshayaggarwal99/jarvis-ai-assistant) ★693 · TypeScript · MIT — Jarvis AI Assistant - Voice-powered AI assistant for Mac
+- [newfpv/YaJarvis](https://github.com/newfpv/YaJarvis) ★622 · Rust · MIT — Живой ИИ (Gemini, ChatGPT, Grok, ElevenLabs), музыка без Алисы и умный дом прямо на Яндекс Станции. Чистый Rust, без ПК и сервера 24/7.
+- [twilio-labs/call-gpt](https://github.com/twilio-labs/call-gpt) ★499 · JavaScript · MIT — Generative AI phone call toolkit using Twilio Media Streams.
+- [amulchapla/AI-Powered-Call-Center-Intelligence](https://github.com/amulchapla/AI-Powered-Call-Center-Intelligence) ★270 · JavaScript · MIT — AI-Powered-Call-Center-Intelligence powered by Azure AI (including Azure OpenAI GPT-3)
+- [FlowShift-in/IRIS-AI](https://github.com/FlowShift-in/IRIS-AI) ★239 · TypeScript · NOASSERTION — 💻 Desktop AI assistant built for real productivity. Voice, automation, memory, vision, web search, and workflow tools in one experience.
+- [codewithbro95/J.A.R.V.I.S](https://github.com/codewithbro95/J.A.R.V.I.S) ★194 · Jupyter Notebook · MIT — Jarvis from the marvel universe
+- [Avinashb722/jarvis-ai-assistant](https://github.com/Avinashb722/jarvis-ai-assistant) ★154 · Python · MIT — 🤖 Advanced AI-powered virtual assistant with voice recognition, face authentication, phone integration, and intelligent automation capabi...
+- [aerele/jarvis](https://github.com/aerele/jarvis) ★122 · Python · AGPL-3.0 — Jarvis - The AI teammate inside ERPNext.
+- [kevindestian0-byte/AI-Voice-Assistant-Collection-2026](https://github.com/kevindestian0-byte/AI-Voice-Assistant-Collection-2026) ★105 · — · MIT — Ai Voice assistant. Jarvis, Horny anime girls, anime boys, Trump etc.
+- [JashanMaan28/Zorin](https://github.com/JashanMaan28/Zorin) ★82 · Python · MIT — A smart desktop assistant powered by AI. Includes voice and text chat, system monitoring, weather, calendar, and more — all in a clean, a...
+- [pratit989/JARVIS](https://github.com/pratit989/JARVIS) ★50 · Python · — — JARVIS — A Virtual Assistant For PC Users
+- [AnubhavMadhav/J.A.R.V.I.S](https://github.com/AnubhavMadhav/J.A.R.V.I.S) ★34 · JavaScript · MIT — Just A Rather Very Intelligent System. This is a group Summer Design Project for our Semester 5. This is an Augmented Reailty and AI Powe...
+- [Th-Shivam/VYOM](https://github.com/Th-Shivam/VYOM) ★34 · Python · MIT — VYOM (Virtual Yet Omnipotent Machine) is a futuristic AI-powered personal assistant , inspired by J.A.R.V.I.S. from Iron Man.  Designed t...
+- [BlackTechX011/JARVIS](https://github.com/BlackTechX011/JARVIS) ★31 · HTML · — — JARVIS is an advanced virtual assistant .
+- [rasonyang/SIP.js](https://github.com/rasonyang/SIP.js) ★1 · TypeScript · MIT — A simple, intuitive, and powerful JavaScript signaling library
+- [rasonyang/aicc-api-demo](https://github.com/rasonyang/aicc-api-demo) ★0 · Java · Apache-2.0
+- [rasonyang/aicc-knowledge](https://github.com/rasonyang/aicc-knowledge) ★0 · Go · Apache-2.0
+- [rasonyang/avayaJtapi](https://github.com/rasonyang/avayaJtapi) ★0 · — · — — My try to understand and modify Avaya JTAPI implementation
+- [rasonyang/awesome-freeswitch](https://github.com/rasonyang/awesome-freeswitch) ★0 · — · CC0-1.0 — A curated list of awesome FreeSWITCH resources, modules, libraries and software. FreeSWITCH资源精选。
+- [rasonyang/awesome-freeswitch-ict](https://github.com/rasonyang/awesome-freeswitch-ict) ★0 · — · NOASSERTION — A curated list of open source tools, libraries and resources for FreeSWITCH.
+- [rasonyang/awesome-go](https://github.com/rasonyang/awesome-go) ★0 · — · MIT — A curated list of awesome Go frameworks, libraries and software
+- [rasonyang/awesome-rtc](https://github.com/rasonyang/awesome-rtc) ★0 · — · CC0-1.0 — :satellite: A curated list of awesome Real Time Communications resources
+- [rasonyang/bcg729](https://github.com/rasonyang/bcg729) ★0 · C · GPL-2.0 — Linphone.org mirror for bcg729 (git://git.linphone.org/bcg729.git)
+- [rasonyang/bcg729-deb](https://github.com/rasonyang/bcg729-deb) ★0 · Dockerfile · NOASSERTION — Debian package for the Bcg729 G.729 codec library
+- [rasonyang/district](https://github.com/rasonyang/district) ★0 · — · Apache-2.0 — 中国省/自治区/直辖市、市/自治州、区/县/旗数据，包含名称、拼音、拼音首字母、行政代码、区号
+- [rasonyang/esl-client](https://github.com/rasonyang/esl-client) ★0 · Java · Apache-2.0 — Modern FreeSWITCH Event Socket Library for Java Virtual Threads. Zero Netty dependency, pure Java sockets. Automatically reconnects and h...
+- [rasonyang/federated-sip](https://github.com/rasonyang/federated-sip) ★0 · — · — — Federated SIP deployment
+- [rasonyang/freeswitch](https://github.com/rasonyang/freeswitch) ★0 · C · NOASSERTION — FreeSWITCH is a Software Defined Telecom Stack enabling the digital transformation from proprietary telecom switches to a versatile softw...
+- [rasonyang/janus_gateway](https://github.com/rasonyang/janus_gateway) ★0 · Dockerfile · —
+- [rasonyang/java-lame](https://github.com/rasonyang/java-lame) ★0 · Java · LGPL-3.0 — Native Java port of the LAME library.
+- [rasonyang/jtapi](https://github.com/rasonyang/jtapi) ★0 · — · — — Simple repo for building http://download.oracle.com/otndocs/jcp/jtapi-1.4-fr3-spec-oth-JSpec/
+- [rasonyang/Kamailio-HA](https://github.com/rasonyang/Kamailio-HA) ★0 · — · GPL-2.0 — This repository contains Ansible playbooks and related files for an Active-Passive Kamailio auto-deployment using Pacemaker and Corosync.
+- [rasonyang/kong-plugin-route-by-selector](https://github.com/rasonyang/kong-plugin-route-by-selector) ★0 · — · MIT — kong route by selector(eg: header, queryparams)
+- [rasonyang/leaked-claude-code](https://github.com/rasonyang/leaked-claude-code) ★0 · — · Apache-2.0 — [ LEAKED | LEAK ] Claude Code source code. full claude code opensource. | claw code |
+- [rasonyang/libwsc](https://github.com/rasonyang/libwsc) ★0 · — · MIT — A lightweight, high-performance and fully-compliant WebSocket client written in C++11.
+- [rasonyang/licensius](https://github.com/rasonyang/licensius) ★0 · Java · — — Tiny License Framework for Java
+- [rasonyang/lua-style-guide](https://github.com/rasonyang/lua-style-guide) ★0 · — · — — Lua Style Guide, as used by LuaRocks
+- [rasonyang/mod_bcg729](https://github.com/rasonyang/mod_bcg729) ★0 · C · NOASSERTION — FreeSWITCH G.729 module using the opensource bcg729 implementation by Belledonne Communications
+- [rasonyang/mod_prometheus](https://github.com/rasonyang/mod_prometheus) ★0 · Rust · — — FreeSWITCH Prometheus Instrumentation Module in Rust
+- [rasonyang/NAMO-Turn-Detector-v1](https://github.com/rasonyang/NAMO-Turn-Detector-v1) ★0 · — · — — High-performance, semantic turn detection for conversational AI
+- [rasonyang/opensips_exporter](https://github.com/rasonyang/opensips_exporter) ★0 · — · Apache-2.0 — Simple server that scrapes OpenSIPS stats and exports them via HTTP for Prometheus consumption
+- [rasonyang/pipecat](https://github.com/rasonyang/pipecat) ★0 · Python · BSD-2-Clause — Open Source framework for voice and multimodal conversational AI
+- [rasonyang/rasonyang.github.io](https://github.com/rasonyang/rasonyang.github.io) ★0 · HTML · — — mypage
+- [rasonyang/reactive-pg-client](https://github.com/rasonyang/reactive-pg-client) ★0 · Java · Apache-2.0 — High performance reactive Postgres Client written in Java
+- [rasonyang/SMSGate](https://github.com/rasonyang/SMSGate) ★0 · — · Apache-2.0 — 这是一个在netty4框架下实现的三网合一短信网关核心框架，支持(cmpp/smpp3.4/sgip1.2/smgp3) 短信协议解析，支持长短信合并和拆分，也支持wap短信和闪信。
+- [rasonyang/squirrel](https://github.com/rasonyang/squirrel) ★0 · Java · NOASSERTION — squirrel-foundation is a State Machine library, which provided a lightweight, easy use, type safe and programmable state machine implemen...
+- [rasonyang/talkover](https://github.com/rasonyang/talkover) ★0 · Python · Apache-2.0
+- [rasonyang/visual-ivr](https://github.com/rasonyang/visual-ivr) ★0 · JavaScript · — — 可视化IVR编辑器, 由于bootcdn挂了。所以里面的外链js可能无法访问，导致demo无法运行，各位自行换用其他cdn.
+- [rasonyang/vllm](https://github.com/rasonyang/vllm) ★0 · Python · Apache-2.0 — A high-throughput and memory-efficient inference and serving engine for LLMs
+- [rasonyang/wetext](https://github.com/rasonyang/wetext) ★0 · — · Apache-2.0 — Python runtime for WeTextProcessing (does not depend on Pynini)
 
-### Music & Audio (17)
+## HTTP / SMS / Voice (43)
 
-- [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) ★136,324 · Python — VoiceStudio is the open-source, fully-local ElevenLabs alternative — voice cloning, voice design, video dubbing, dictation,…
-- [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) ★82,287 · Python — Use Claude Code, Codex, Antigravity, VSCode, Pi, and OpenCode (and 6 other harnesses) for free (1.3B+ free tokens) from your…
-- [LibreChat-AI/LibreChat](https://github.com/LibreChat-AI/LibreChat) ★48,645 · TypeScript — The open-source, self-hosted AI platform. Unified access to OpenAI, Claude, Gemini, DeepSeek, local models & more. Features…
-- [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) ★44,980 · Python — The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
-- [zhouxiaoka/autoclip](https://github.com/zhouxiaoka/autoclip) ★25,376 · Python — AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI…
-- [tonhowtf/omniget](https://github.com/tonhowtf/omniget) ★15,115 · Rust — The original OmniGet. Free downloader for YouTube, music and the courses you bought (Hotmart, Udemy, Kiwify), and a local MCP…
-- [altic-dev/FluidVoice](https://github.com/altic-dev/FluidVoice) ★13,838 · Swift — Fastest and only macOS Dictation app with most accurate on-device STT and custom trained AI cleanup model. Windows, iOS,…
-- [Osmantic/ODS](https://github.com/Osmantic/ODS) ★8,334 · Python — Local AI on your own hardware: models, chat, agents, and workflows for Linux, Apple Silicon macOS, and Windows
-- [PunithVT/ai-avatar-system](https://github.com/PunithVT/ai-avatar-system) ★617 · Python — 🎭 AI Avatar / digital human platform — upload a photo, clone a voice, talk to any face in real time with lip-sync video.…
-- [Curated-Awesome-Lists/awesome-ai-music-generation](https://github.com/Curated-Awesome-Lists/awesome-ai-music-generation) ★519 — A curated compilation of AI-driven generative music resources and projects. Explore the blend of machine learning algorithms and…
-- [AceDataCloud/Nexior](https://github.com/AceDataCloud/Nexior) ★407 · Vue — Consumer AI app for chat, image generation, video generation, and music creation powered by Ace Data Cloud APIs.
-- [honwee/mynah](https://github.com/honwee/mynah) ★358 · Go — Mynah — self-hosted realtime digital human. One GPU, full admin console, Apache-2.0. 自己服务器上的实时数字人系统
-- [0perationPrivacy/VoIP](https://github.com/0perationPrivacy/VoIP) ★303 · JavaScript — Web Base Telnyx/Twilio VoIP Interface enabling SMS, MMS and Voice calls using the providers API Keys and self-hosting the…
-- [Mininglamp-OSS/octo-speech](https://github.com/Mininglamp-OSS/octo-speech) ★26 · Go — Intelligent speech-to-text microservice for OCTO — multi-engine ASR (Gemini, GPT, Qwen) with context-aware correction,…
-- [shahnitav/Real-Time-Emotion-Recognition-Based-Music-Player](https://github.com/shahnitav/Real-Time-Emotion-Recognition-Based-Music-Player) ★15 · Python — Uses a CNN Model of 63.2% Accuracy to recognize emotion of a human from a live feed of a webcam and then using the result from…
-- [SesameAILabs/ClearerVoice-Studio](https://github.com/SesameAILabs/ClearerVoice-Studio) ★7 · Python — An AI-Powered Speech Processing Toolkit and Open Source SOTA Pretrained Models, Supporting Speech Enhancement, Separation, and…
-- [AnubhavChaturvedi-GitHub/enhance-speech](https://github.com/AnubhavChaturvedi-GitHub/enhance-speech) ★1 · Python — Clean up speech in audio and video on your own computer: remove noise and echo, split voice, music and background, and mix them…
+- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib) ★17063 · C++ · MIT — A C++ header-only HTTP/HTTPS server and client library
+- [capcom6/android-sms-gateway](https://github.com/capcom6/android-sms-gateway) ★6310 · Kotlin · Apache-2.0 — The SMS Gateway for Android™ app enables sending and receiving SMS messages through an API that can be accessed directly on the device or...
+- [SteveLTN/https-portal](https://github.com/SteveLTN/https-portal) ★4681 · Ruby · MIT — A fully automated HTTPS server powered by Nginx, Let's Encrypt and Docker.
+- [AgentPhone-AI/skills](https://github.com/AgentPhone-AI/skills) ★1202 · — · — — AgentPhone plugin for Claude Code — phone calls, SMS, and voice for AI agents
+- [rasonyang/freesbc](https://github.com/rasonyang/freesbc) ★494 · Go · Apache-2.0 — One binary. One YAML. No DB, Redis or media daemon. SIP/WebRTC SBC with built-in RTP relay that keeps FreeSWITCH/Asterisk off the public ...
+- [daslearning-org/OpenSMS](https://github.com/daslearning-org/OpenSMS) ★408 · Python · Apache-2.0 — An open-source solution for a SMS API Server hosted locally
+- [BolisettySujith/J.A.R.V.I.S](https://github.com/BolisettySujith/J.A.R.V.I.S) ★401 · Python · MIT — A voice assistant 🗣️ which can be used to interact with your computer 💻 and controls your pc operations 🎛️
+- [rasonyang/cascade-realtime-gateway](https://github.com/rasonyang/cascade-realtime-gateway) ★52 · Go · Apache-2.0 — Self-hosted voice gateway in Go that speaks the OpenAI Realtime (GA) WebSocket protocol and runs a cascaded ASR → LLM → TTS pipeline behi...
+- [amjiddader/opensms](https://github.com/amjiddader/opensms) ★10 · Kotlin · Apache-2.0 — Free SMS gateway api - Verify using SMS/WhatsApp
+- [nocobase/NocoSupport](https://github.com/nocobase/NocoSupport) ★8 · TypeScript · NOASSERTION — NocoSupport is a B2B customer support ticketing system built on NocoBase, with AI agents that triage tickets, investigate them and draft ...
+- [OpenSMSG/OpenSMSG](https://github.com/OpenSMSG/OpenSMSG) ★8 · — · GPL-3.0 — Open source re-implementation of Sid Meier's Sim Golf ⛳️
+- [jmateusousa/OpenSMS](https://github.com/jmateusousa/OpenSMS) ★6 · Python · — — SMS sending system through boots (Khomp, Goip)
+- [OpenSms/opensms](https://github.com/OpenSms/opensms) ★6 · JavaScript · — — Open Source Sales Managment System
+- [Mobile-Innowise-Group/opensmsforwarder](https://github.com/Mobile-Innowise-Group/opensmsforwarder) ★4 · Kotlin · — — App for SMS forwarding
+- [opensms-io/opensms-sdks](https://github.com/opensms-io/opensms-sdks) ★4 · C# · MIT — Official opensms client libraries: TypeScript, Python, Go, .NET, Java, Rust, Ruby, PHP and Swift
+- [weiny2/opensm-llnl](https://github.com/weiny2/opensm-llnl) ★4 · C · NOASSERTION — Former OpenSM for LLNL environment.
+- [weiny2/libopensmskummeeplugin](https://github.com/weiny2/libopensmskummeeplugin) ★3 · C · GPL-2.0 — libopensmskummeeplugin provides a plugin to access the data collected by the OpenSM Infiniband performance manager.
+- [brown-sussy/OpenSMSBoomPHP](https://github.com/brown-sussy/OpenSMSBoomPHP) ★2 · PHP · —
+- [ChristianKniep/QNIBng](https://github.com/ChristianKniep/QNIBng) ★2 · Python · — — QNIB NextGeneration. OpenSM plugin that pushes stats to graphite (plain or via statsd)
+- [llnl/OMSClient](https://github.com/llnl/OMSClient) ★2 · Java · — — Tool to read network traffic data output by OpenSM Monitoring Service
+- [meier/opensm-client-server](https://github.com/meier/opensm-client-server) ★2 · Java · GPL-2.0 — A service for monitoring OpenSM ( the open source Infiniband Subnet Manager)
+- [Pinaplast/opensmsbomber](https://github.com/Pinaplast/opensmsbomber) ★2 · Smali · NOASSERTION — OpenSMSBomber - open-source SMS bomber: no ads, no OTA, no telemetry, hot-updated service list
+- [ChristianKniep/opensm-qnibng](https://github.com/ChristianKniep/opensm-qnibng) ★1 · C · GPL-2.0 — OpenSM fork to add eent-plugin that forwards metrics to StatsD and Graphite
+- [dhzdhd/OpenSMS](https://github.com/dhzdhd/OpenSMS) ★1 · TypeScript · — — Open source and opinionated Student Management System built with Next.js, PayloadCMS and Tauri
+- [iaz33m/OpenSMSGateway](https://github.com/iaz33m/OpenSMSGateway) ★1 · Java · —
+- [mindgoner/OpenSMS](https://github.com/mindgoner/OpenSMS) ★1 · — · MIT
+- [opensms-io/opensms-php](https://github.com/opensms-io/opensms-php) ★1 · PHP · MIT — Official PHP client for opensms: prepaid SMS for Africa. Mirror of packages/php in opensms-io/opensms-sdks.
+- [pld-linux/opensm](https://github.com/pld-linux/opensm) ★1 · — · — — OpenSM - InfiniBand Subnet Manager and Administrator
+- [rasonyang/full-voip-on-k8s](https://github.com/rasonyang/full-voip-on-k8s) ★1 · — · — — Complete VoIP Solution on kubernetes based on Kamailio/freeSWITCH
+- [sdq-sts/opensms](https://github.com/sdq-sts/opensms) ★1 · — · — — Open-source solution to programmatically send SMS using your own SIM cards
+- [TheFrozenFire/OpenSMSC](https://github.com/TheFrozenFire/OpenSMSC) ★1 · JavaScript · — — Open-source SMSC for SMPP SMS delivery
+- [Znet12345678/openSM-apple-bin](https://github.com/Znet12345678/openSM-apple-bin) ★1 · — · — — Apple port of openSM
+- [Znet12345678/openSM-MacOSX](https://github.com/Znet12345678/openSM-MacOSX) ★1 · C · — — A mac os x port of openSM
+- [bdstefan/opensms](https://github.com/bdstefan/opensms) ★0 · PHP · — — OpenSMS
+- [CERIT-SC/puppet-opensm](https://github.com/CERIT-SC/puppet-opensm) ★0 · Puppet · MIT — Puppet module for OpenSM
+- [CopilotKit/matterbridge](https://github.com/CopilotKit/matterbridge) ★0 · — · Apache-2.0 — bridge between mattermost, IRC, gitter, xmpp, slack, discord, telegram, rocketchat, twitch, ssh-chat, zulip, whatsapp, keybase, matrix, m...
+- [lipis/sendgrid-python](https://github.com/lipis/sendgrid-python) ★0 · Python · MIT — The Official Twilio SendGrid Led, Community Driven Python API Library
+- [mohammadqd/OpenSMS](https://github.com/mohammadqd/OpenSMS) ★0 · C# · — — OpenSMS Project
+- [OpenIPC/sip-tt](https://github.com/OpenIPC/sip-tt) ★0 · Python · MIT — Open-source, headless, CI- and AI-friendly SIP conformance test tool
+- [opensms-io/opensms-swift](https://github.com/opensms-io/opensms-swift) ★0 · Swift · MIT — Official Swift client for opensms: prepaid SMS for Africa. Mirror of packages/swift in opensms-io/opensms-sdks.
+- [rasonyang/awesome-voip-rtc](https://github.com/rasonyang/awesome-voip-rtc) ★0 · — · — — A curated list of awesome projects, libraries, tools, etc. related to VoIP and RTC
+- [rasonyang/mlx-realtime](https://github.com/rasonyang/mlx-realtime) ★0 · Python · Apache-2.0 — Local OpenAI Realtime API (GA) voice server for Apple Silicon: a cascaded VAD → turn detection → ASR → LLM → TTS pipeline on MLX, for Chi...
+- [rasonyang/sip-to-ai](https://github.com/rasonyang/sip-to-ai) ★0 · Python · Apache-2.0 — A lightweight SIP-to-AI voice bridge connecting telephony calls to AI   voice agents (OpenAI Realtime GA, Deepgram). Built with  asyncio.
 
-### Server, Infra & HTTP (7)
+## EMAIL (20)
 
-- [caddyserver/caddy](https://github.com/caddyserver/caddy) ★80,510 · Go — Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS
-- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib) ★17,062 · C++ — A C++ header-only HTTP/HTTPS server and client library
-- [yogeshojha/rengine](https://github.com/yogeshojha/rengine) ★9,035 · Python — reNgine is an automated reconnaissance framework for web applications with a focus on highly configurable streamlined recon…
-- [SteveLTN/https-portal](https://github.com/SteveLTN/https-portal) ★4,681 · Ruby — A fully automated HTTPS server powered by Nginx, Let's Encrypt and Docker.
-- [huggingface/Mongoku](https://github.com/huggingface/Mongoku) ★1,428 · Svelte — 🔥The Web-scale GUI for MongoDB
-- [huggingface/xet-core](https://github.com/huggingface/xet-core) ★661 · Rust — xet client tech, used in huggingface_hub
-- [ystemsrx/sql-to-ER](https://github.com/ystemsrx/sql-to-ER) ★196 · JavaScript — 【在线免费使用】 简单快速将SQL或DBML转换为美观的ER图（支持 Agent Skill）/ The best SQL to ER Diagram converter (Support Agent Skill).
+- [maillab/cloud-mail](https://github.com/maillab/cloud-mail) ★17295 · JavaScript · MIT — An all-in-one email service platform powered by Cloudflare  | 基于 Cloudflare 的一站式邮箱服务平台  | Cloudflare Email 邮箱 Mail
+- [elie222/inbox-zero](https://github.com/elie222/inbox-zero) ★13459 · TypeScript · NOASSERTION — The world's best AI personal assistant for email. Open source app to help you reach inbox zero fast.
+- [reacherhq/check-if-email-exists](https://github.com/reacherhq/check-if-email-exists) ★10694 · Rust · MIT — Check if an email address exists without sending any email, written in Rust. Comes with a ⚙️ HTTP backend.
+- [macro-inc/macro](https://github.com/macro-inc/macro) ★7230 · Rust · AGPL-3.0 — Macro is a unified workspace for teams: email, chat, docs, tasks, agents, calls, and CRM — @-linked together with shared AI memory.
+- [unlayer/react-email-editor](https://github.com/unlayer/react-email-editor) ★5269 · TypeScript · MIT — Drag-n-Drop Email Editor Component for React.js
+- [M66B/FairEmail](https://github.com/M66B/FairEmail) ★4927 · Java · GPL-3.0 — Fully featured, open source, privacy friendly email app for Android
+- [nyllon-software/SignuDoc](https://github.com/nyllon-software/SignuDoc) ★4415 · TypeScript · MIT — Open-source document signature platform. Not affiliated with DocuSign.
+- [firecrawl/open-scouts](https://github.com/firecrawl/open-scouts) ★1382 · TypeScript · — — 🔥 AI-powered web monitoring platform. Create automated scouts that search the web and send email alerts when they find what you're lookin...
+- [postmill-ai/postmill-app](https://github.com/postmill-ai/postmill-app) ★380 · TypeScript · AGPL-3.0 — Open-source social media management platform with an integrated Creative Suite. Design, publish, schedule, and engage across 45+ channels...
+- [0perationPrivacy/VoIP](https://github.com/0perationPrivacy/VoIP) ★301 · JavaScript · GPL-3.0 — Web Base Telnyx/Twilio VoIP Interface enabling SMS, MMS and Voice calls using the providers API Keys and self-hosting the application.
+- [nodejs/email](https://github.com/nodejs/email) ★66 · JavaScript · MIT — MX server management for iojs.org (and eventually nodejs.org)
+- [EricTechPro/lead-outreach-skills](https://github.com/EricTechPro/lead-outreach-skills) ★5 · Python · MIT — Turn a CRM CSV into personalized outreach from your coding agent: plan your offer, research each lead (Firecrawl + YouTube + web, source-...
+- [Mininglamp-OSS/octo-mail](https://github.com/Mininglamp-OSS/octo-mail) ★4 · Go · Apache-2.0 — Change-log-centric, multi-tenant, horizontally-scalable mail server kernel in Go — IMAP4rev2 · JMAP · SMTP · REST, on PostgreSQL + S3, wi...
+- [temporalio/email-drip-campaign-project-java](https://github.com/temporalio/email-drip-campaign-project-java) ★4 · Java · MIT — Build an email drip campaign with Java
+- [EricTechPro/ops-brain](https://github.com/EricTechPro/ops-brain) ★3 · Python · — — Project operations plugin for Claude Code — daily briefings, conversation logging, email responses, Gmail sync, and project onboarding
+- [elie222/grokbot-wall](https://github.com/elie222/grokbot-wall) ★2 · — · — — Grok Bot meetup check-in wall: Three.js ASCII bot, live Luma check-ins, Cursor credit codes by email
+- [cyteon/fractal](https://github.com/cyteon/fractal) ★1 · Svelte · AGPL-3.0 — A loops.so alternative, currently in early development
+- [electro199/GoodMorningTech](https://github.com/electro199/GoodMorningTech) ★0 · HTML · MIT — Get a daily dose of tech news in your mailbox!
+- [FreebieII/GoodMorningTech](https://github.com/FreebieII/GoodMorningTech) ★0 · — · MIT — Get a daily dose of tech news in your mailbox!
+- [nexusrun/plunk](https://github.com/nexusrun/plunk) ★0 · TypeScript · AGPL-3.0 — The Open-Source Email Platform
 
-### Video, Image & 3D (14)
+## Mobile (26)
 
-- [tt-a1i/archify](https://github.com/tt-a1i/archify) ★114,523 · JavaScript — Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types, Architecture Diagnosis, Story…
-- [storytold/photocraft](https://github.com/storytold/photocraft) ★86,243 · Rust — PhotoCraft: An open-source photo editor written from scratch in pure Rust
-- [hypit-ai/hypit](https://github.com/hypit-ai/hypit) ★33,637 · TypeScript — Clone any viral video with AI agents. Not just a script, the whole workflow: swap the face, the words, the B-roll, ship 100…
-- [mutonby/openshorts](https://github.com/mutonby/openshorts) ★10,884 · Python — Open source AI clip generator: turns long videos into viral 9:16 shorts with AI moment detection, face tracking, subtitles and…
-- [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) ★7,773 · Python — Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR,…
-- [Vibha-Ramprakash/claude-video-effects](https://github.com/Vibha-Ramprakash/claude-video-effects) ★1,745 · Python — 56 free video effects for Claude Code: drop in a talking-head clip, type /effects orbit. Face tracking, behind-your-head layers.…
-- [itsdecodingai/building-a-coding-agent-from-scratch-course](https://github.com/itsdecodingai/building-a-coding-agent-from-scratch-course) ★1,434 · Python — Learn harness engineering by building Claude Code from scratch. Free, open-source course: 8 articles, 6 videos, 1 codebase.
-- [agentnativeinc/v2](https://github.com/agentnativeinc/v2) ★848 · Go — Version control for video projects made with coding agents
-- [DirtyRacer1337/Jellyfin.Plugin.PhoenixAdult](https://github.com/DirtyRacer1337/Jellyfin.Plugin.PhoenixAdult) ★455 · C# — Jellyfin/Emby Metadata Provider for videos from multiple adult sites
-- [yangtiming/Fast-SAM-3D-Body](https://github.com/yangtiming/Fast-SAM-3D-Body) ★444 · Python — [ECCV 2026] Fast SAM 3D Body: Accelerating SAM 3D Body for Real-Time Full-Body Human Mesh Recovery
-- [OpenIPC/coupler](https://github.com/OpenIPC/coupler) ★126 — Seamless transition between video cameras firmware
-- [videosdk-live/videosdk-rtc-react-native-sdk-example](https://github.com/videosdk-live/videosdk-rtc-react-native-sdk-example) ★34 · JavaScript — WebRTC based video conferencing SDK for React Native (Android / iOS)
-- [AlbertPi-Git/Semantic-Recognized-Realtime-Camera-Style-Transfer](https://github.com/AlbertPi-Git/Semantic-Recognized-Realtime-Camera-Style-Transfer) ★7 · Python — Integration of human segmentation and real-time arbitrary style transfer to achieve real-time camera multi-style transfer
-- [stoatworks-labs/receipt](https://github.com/stoatworks-labs/receipt) ★2 · C++ — Your clip printed on a thermal till roll, as an FFGL effect for Resolume: dithered, smeared with heat, pale where the supply…
+- [hypit-ai/hypit](https://github.com/hypit-ai/hypit) ★33654 · TypeScript · NOASSERTION — Clone any viral video with AI agents. Not just a script, the whole workflow: swap the face, the words, the B-roll, ship 100 variants in o...
+- [a-ghorbani/pocketpal-ai](https://github.com/a-ghorbani/pocketpal-ai) ★10783 · TypeScript · MIT — An app that brings language models directly to your phone.
+- [Mininglamp-OSS/octo-ios](https://github.com/Mininglamp-OSS/octo-ios) ★958 · Objective-C · Apache-2.0 — OCTO iOS Client — Open-source enterprise IM
+- [Mininglamp-OSS/octo-android](https://github.com/Mininglamp-OSS/octo-android) ★934 · Java · Apache-2.0 — OCTO Android Client — Open-source enterprise IM
+- [google/automotive-design-compose](https://github.com/google/automotive-design-compose) ★211 · Rust · Apache-2.0 — Automotive Design for Compose is an extension to Jetpack Compose that allows every screen, component, and overlay of your Android App to ...
+- [Aryan-0001/Jarvis-AI](https://github.com/Aryan-0001/Jarvis-AI) ★179 · Dart · MIT — JARVIS AI APP FOR ANDROID AND WINDOWS (2K+ Downloads!)
+- [elevenlabs/packages](https://github.com/elevenlabs/packages) ★126 · TypeScript · MIT — The ElevenLabs Agents SDK for TypeScript.
+- [AnaaySampat/jarvis](https://github.com/AnaaySampat/jarvis) ★110 · TypeScript · MIT — Voice assistant that operates any Android app for you. Say "Hey Jarvis" and it drives your phone, PC and TV. No server, runs on free API ...
+- [elevenlabs/elevenlabs-flutter](https://github.com/elevenlabs/elevenlabs-flutter) ★42 · Dart · MIT — Official ElevenLabs Flutter SDK
+- [elevenlabs/elevenlabs-android](https://github.com/elevenlabs/elevenlabs-android) ★32 · Kotlin · MIT — Official ElevenLabs Kotlin SDK
+- [ruvnet/rvQR](https://github.com/ruvnet/rvQR) ★17 · JavaScript · MIT — Move files between devices with a screen and a camera — offline optical transfer of RVF cognitive containers and WASM artifacts over anim...
+- [OpenIPC/decoder](https://github.com/OpenIPC/decoder) ★7 · Java · NOASSERTION — Miniature and universal H.264 and H.265 decoder for Android devices
+- [cyteon/PlenApp](https://github.com/cyteon/PlenApp) ★1 · Svelte · — — A free flight tracking (and more) app for android
+- [OpenIPC/HanReader](https://github.com/OpenIPC/HanReader) ★1 · Swift · MIT — A reader for Chinese texts, for macOS and iOS: tap any word to see its pinyin above the characters and its meaning below, and hear it spo...
+- [OpenSms/opensms-android-sales-person](https://github.com/OpenSms/opensms-android-sales-person) ★1 · Java · —
+- [elie222/AWESOME-REACT-NATIVE-WEB](https://github.com/elie222/AWESOME-REACT-NATIVE-WEB) ★0 · — · MIT — 💙 React Native Web patterns, techniques, tips, and tricks ✨
+- [elie222/ex-navigation](https://github.com/elie222/ex-navigation) ★0 · JavaScript · — — Route-centric navigation for React Native
+- [elie222/kittenTricks](https://github.com/elie222/kittenTricks) ★0 · TypeScript · MIT — React Native starter kit with over 40 screens and modern Light and Dark theme for creating stunning cross-platform mobile applications.
+- [elie222/upgrade-helper](https://github.com/elie222/upgrade-helper) ★0 · — · MIT — ⚛️ A web tool to support React Native developers in upgrading their apps.
+- [FreebieII/nasawds](https://github.com/FreebieII/nasawds) ★0 · — · — — The NASA Web Design System helps NASA build fast, accessible, mobile-friendly websites.
+- [lipis/react-native-firebase](https://github.com/lipis/react-native-firebase) ★0 · JavaScript · NOASSERTION — A well tested feature rich Firebase implementation for React Native, supporting both iOS & Android platforms for 10+ Firebase modules (in...
+- [lipis/react-native-firebase-docs](https://github.com/lipis/react-native-firebase-docs) ★0 · — · — — React Native Firebase Documentation
+- [OpenIPC/android-emulator-qa](https://github.com/OpenIPC/android-emulator-qa) ★0 · Python · MIT — Android emulator QA harness for reproducing client-side ONVIF/RTSP bug reports against IP cameras
+- [OpenSourceSimon/Argo-App](https://github.com/OpenSourceSimon/Argo-App) ★0 · Dart · Apache-2.0 — De Android en IOS versie van Argo.
+- [OpenSourceSimon/findroid](https://github.com/OpenSourceSimon/findroid) ★0 · — · GPL-3.0 — Third-party native Jellyfin Android app
+- [rasonyang/ChinaMobilePhoneNumberRegex](https://github.com/rasonyang/ChinaMobilePhoneNumberRegex) ★0 · — · MIT — Regular expressions that match the mobile phone number in mainland China. / 一组匹配中国大陆手机号码的正则表达式。
 
-## Annex — non-repo links from the source list
+## Web UI & Dashboards (64)
 
-Organisation/profile pages, searches, documentation sites and apps referenced but not single repos (deduplicated).
+- [obra/superpowers](https://github.com/obra/superpowers) ★344451 · Shell · MIT · **TRENDING** — An agentic skills framework & software development methodology that works.
+- [stablyai/orca](https://github.com/stablyai/orca) ★216804 · TypeScript · MIT · **TRENDING** — Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remot...
+- [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) ★136480 · Python · AGPL-3.0 — VoiceStudio is the open-source, fully-local ElevenLabs alternative — voice cloning, voice design, video dubbing, dictation, transcription...
+- [tt-a1i/archify](https://github.com/tt-a1i/archify) ★114614 · JavaScript · Apache-2.0 — Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types, Architecture Diagnosis, Story video an...
+- [odysseus-dev/odysseus](https://github.com/odysseus-dev/odysseus) ★96574 · Python · AGPL-3.0 — Self-hosted AI workspace.
+- [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) ★88086 · Python · MIT — The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sou...
+- [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) ★55407 · Python · MIT — 3,978+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selecti...
+- [Dokploy/dokploy](https://github.com/Dokploy/dokploy) ★39234 · TypeScript · NOASSERTION — Open Source Alternative to Vercel, Netlify and Heroku.
+- [google/skills](https://github.com/google/skills) ★27787 · Python · Apache-2.0 — Agent Skills for Google products and technologies
+- [zhouxiaoka/autoclip](https://github.com/zhouxiaoka/autoclip) ★25402 · Python · MIT — AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈...
+- [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) ★24015 · TypeScript · MIT — AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.
+- [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) ★21052 · Python · Apache-2.0 — Auto Ontology is a Python framework for building semantic, graph-based reasoning layers over data. It enables deterministic query generat...
+- [mutonby/openshorts](https://github.com/mutonby/openshorts) ★10895 · Python · MIT — Open source AI clip generator: turns long videos into viral 9:16 shorts with AI moment detection, face tracking, subtitles and dubbing. S...
+- [coworkinc/mailflare](https://github.com/coworkinc/mailflare) ★9540 · TypeScript · AGPL-3.0 — Email and Workspace, open-source for Professionals and Teams
+- [oegedijk/explainerdashboard](https://github.com/oegedijk/explainerdashboard) ★2522 · Python · MIT — Quickly build Explainable AI dashboards that show the inner workings of so-called "blackbox" machine learning models.
+- [ChrisCompton/omniroute](https://github.com/ChrisCompton/omniroute) ★1869 · — · MIT — OmniRoute is an AI gateway for multi-provider LLMs: an OpenAI-compatible endpoint with smart routing, load balancing, retries, and fallba...
+- [higurashi-ai/Haru](https://github.com/higurashi-ai/Haru) ★1503 · Python · Apache-2.0 — Haru: a low-latency, multilingual, full-duplex spoken dialogue model
+- [huggingface/Mongoku](https://github.com/huggingface/Mongoku) ★1428 · Svelte · MIT — 🔥The Web-scale GUI for MongoDB
+- [y5ez3g/facadecode](https://github.com/y5ez3g/facadecode) ★1033 · Rust · MIT — A high-performance agent collaboration framework with a minimalist agent panel for IDEs.
+- [titechprabhasolutions/Brahma-AI---Lite](https://github.com/titechprabhasolutions/Brahma-AI---Lite) ★78 · Python · NOASSERTION — Brahma AI is a AI assistant with voice control, local task automation, with an cool dashboard. It supports multi‑step commands, browser a...
+- [titechprabhasolutions/Brahma-AI](https://github.com/titechprabhasolutions/Brahma-AI) ★64 · Python · MIT — Brahma AI is a Windows‑first personal AI assistant with voice control, local task automation, and an Electron UI. It supports multi‑step ...
+- [nocobase/awesome-nocobase](https://github.com/nocobase/awesome-nocobase) ★60 · — · — — A curated list of awesome NocoBase plugins and resources.
+- [Mininglamp-OSS/octo-admin](https://github.com/Mininglamp-OSS/octo-admin) ★41 · TypeScript · Apache-2.0 — 🐙 Admin console for the OCTO platform — manage tenants, users, spaces, channels, and Lobster agents. Built with React, TypeScript, Vite &...
+- [didvc/opencode-bwrap](https://github.com/didvc/opencode-bwrap) ★29 · Shell · MIT — Run opencode inside a bubblewrap sandbox — confine AI file access to your current working directory
+- [CopilotKit/adk-generative-dashboard](https://github.com/CopilotKit/adk-generative-dashboard) ★26 · TypeScript · MIT
+- [nocobase/docs](https://github.com/nocobase/docs) ★24 · TypeScript · MIT
+- [OpenIPC/dashboard](https://github.com/OpenIPC/dashboard) ★19 · C · — — Dashboard is a cross-platform (Lin/Mac/Win) desktop application for convenient management and monitoring of cameras based on OpenIPC firm...
+- [firecrawl/fireround](https://github.com/firecrawl/fireround) ★16 · TypeScript · MIT — Who raised today, in one place. Open-source funding feed built on Firecrawl: verified rounds with a dashboard, Slack, feeds, an API, and ...
+- [nocobase/nocobase3](https://github.com/nocobase/nocobase3) ★15 · TypeScript · —
+- [OpenIPC/osd](https://github.com/OpenIPC/osd) ★14 · C · MIT — An all-in-one daemon that exposes an HTTP frontend to adjust settings, manage OSD regions and stream AV content on supported IP cameras
+- [nocobase/plugin-samples](https://github.com/nocobase/plugin-samples) ★13 · TypeScript · —
+- [nocobase/NocoITAM](https://github.com/nocobase/NocoITAM) ★12 · TypeScript · Apache-2.0 — NocoITAM is an IT asset management built on NocoBase: devices, stock and software licences from purchase to disposal, joiners and leavers...
+- [nocobase/mcp-server-nocobase](https://github.com/nocobase/mcp-server-nocobase) ★11 · JavaScript · —
+- [nodejs/llparse-frontend](https://github.com/nodejs/llparse-frontend) ★9 · TypeScript · — — Frontend for LLParse (WIP)
+- [ruvnet/tribe-knowledgegraph](https://github.com/ruvnet/tribe-knowledgegraph) ★9 · — · — — Public repo frontend for ontology
+- [nocobase/dumi-theme-nocobase](https://github.com/nocobase/dumi-theme-nocobase) ★7 · TypeScript · MIT — dumi theme for nocobase fork from https://github.com/KuangPF/dumi-theme-antd
+- [SesameAILabs/ClearerVoice-Studio](https://github.com/SesameAILabs/ClearerVoice-Studio) ★7 · Python · Apache-2.0 — An AI-Powered Speech Processing Toolkit and Open Source SOTA Pretrained Models, Supporting Speech Enhancement, Separation, and Target Spe...
+- [nocobase/website](https://github.com/nocobase/website) ★5 · Astro · —
+- [EricTechPro/ai-influencers-tracker](https://github.com/EricTechPro/ai-influencers-tracker) ★4 · TypeScript · — — Ingests what the AI niche publishes, synthesizes it into a knowledge base, and serves it as a dashboard.
+- [EricTechPro/steal-my-design-system](https://github.com/EricTechPro/steal-my-design-system) ★4 · HTML · MIT — Turn websites you like into one design system you can build everything with. Not a mood board, a spec with numbers measured off real pages.
+- [nocobase/portal-template-default](https://github.com/nocobase/portal-template-default) ★3 · TypeScript · —
+- [nocobase/website-v3](https://github.com/nocobase/website-v3) ★2 · HTML · —
+- [lipis/frontend-bootcamp](https://github.com/lipis/frontend-bootcamp) ★1 · TypeScript · CC-BY-4.0 — Frontend Workshop from HTML/CSS/JS to TypeScript/React/Redux
+- [nocobase/app-example-multi-portal](https://github.com/nocobase/app-example-multi-portal) ★1 · TypeScript · — — NocoBase multi-portal example: ServiceHub demonstrates shared business data, role-based permissions, and collaboration across customer, d...
+- [nocobase/esm-server](https://github.com/nocobase/esm-server) ★1 · — · —
+- [nocobase/helm-charts](https://github.com/nocobase/helm-charts) ★1 · Smarty · —
+- [titechprabhasolutions/titechprabhasolutions](https://github.com/titechprabhasolutions/titechprabhasolutions) ★1 · — · — — 💫 Official GitHub Profile of Suryaansh Tiwari (Buildonaut) — Creator of Brahma Sol & Embodied AI Ecosystem.
+- [CopilotKit/frontend-take-home-test](https://github.com/CopilotKit/frontend-take-home-test) ★0 · TypeScript · —
+- [JasonLovesDoggo/Daedalus](https://github.com/JasonLovesDoggo/Daedalus) ★0 · TypeScript · GPL-3.0 — The ultimate hackathon dashboard for hacker applications, schedule, logistics, and minigames. Built with Next.js by Hackathons Canada.
+- [nocobase/ai-employee-avatars](https://github.com/nocobase/ai-employee-avatars) ★0 · TypeScript · NOASSERTION
+- [nocobase/app-tutorials](https://github.com/nocobase/app-tutorials) ★0 · TypeScript · — — Runnable NocoBase application tutorials with chapter tags and English examples
+- [nocobase/demo-portal-car-rental](https://github.com/nocobase/demo-portal-car-rental) ★0 · TypeScript · —
+- [nocobase/demo-portal-hub](https://github.com/nocobase/demo-portal-hub) ★0 · TypeScript · — — AI-built all-in-one enterprise hub portal — 9 modules unified (all-in-one demo)
+- [nocobase/demo-portal-it](https://github.com/nocobase/demo-portal-it) ★0 · TypeScript · — — AI-built IT asset & requests portal (all-in-one demo)
+- [nocobase/demo-portal-sc](https://github.com/nocobase/demo-portal-sc) ★0 · TypeScript · —
+- [nocobase/demo-portal-scm](https://github.com/nocobase/demo-portal-scm) ★0 · TypeScript · —
+- [nocobase/demo-portal-tasks](https://github.com/nocobase/demo-portal-tasks) ★0 · TypeScript · —
+- [nocobase/demo-srm](https://github.com/nocobase/demo-srm) ★0 · TypeScript · NOASSERTION
+- [nocobase/docs-examples-v3](https://github.com/nocobase/docs-examples-v3) ★0 · TypeScript · — — Companion example projects for the NocoBase 3 documentation.
+- [nocobase/e2e-example](https://github.com/nocobase/e2e-example) ★0 · TypeScript · MIT
+- [nocobase/locales](https://github.com/nocobase/locales) ★0 · — · —
+- [nocobase/NocoQuality](https://github.com/nocobase/NocoQuality) ★0 · TypeScript · — — NocoQuality: the NocoBase 3 quality center
+- [nocobase/NocoSRM-demo](https://github.com/nocobase/NocoSRM-demo) ★0 · TypeScript · — — NocoSRM-demo (Studio)
+- [nocobase/plugin-organization-demo](https://github.com/nocobase/plugin-organization-demo) ★0 · TypeScript · —
 
-- https://brahma-evo.netlify.app
-- https://github.com/search?q=HunyuanVideo&type=repositories&p=1
-- https://github.com/orgs/Tencent-Hunyuan/repositories
-- https://github.com/orgs/unslothai/repositories
-- https://github.com/orgs/firecrawl/repositories
-- https://docs.videosdk.live
-- https://github.com/honwee?tab=repositories
-- https://lmstudio.ai
-- https://github.com/ruvnet?tab=repositories
-- https://github.com/orgs/LibreChat-AI/repositories
-- https://github.com/orgs/monid-ai/repositories
-- https://rengine.wiki/install/quick
-- https://github.com/jonathantompson?tab=repositories
-- https://github.com/orgs/nodejs/repositories
-- https://github.com/AnubhavChaturvedi-GitHub?tab=repositories
-- https://github.com/orgs/temporalio/repositories
-- https://freemodel.in
-- https://chantan.studio
-- https://github.com/orgs/elevenlabs/repositories
-- https://github.com/orgs/Mininglamp-OSS/repositories
-- https://sms-api.domovina.ai/index.html
-- https://github.com/search?q=opensms&type=repositories
-- https://github.com/orgs/OpenIPC/repositories
-- https://github.com/lipis?tab=repositories
-- https://github.com/orgs/javinizer/repositories
-- https://github.com/DirtyRacer1337?tab=repositories
-- https://github.com/orgs/ThePornDatabase/repositories
-- https://github.com/stoatworks-labs?tab=repositories
-- https://stoatworks-labs.com
-- https://rengine.wiki/getting-started/
-- https://github.com/orgs/temporalio/repositor
-- https://github.com/orgs/huggingface/repositories
-- https://huggingface.co
-- https://fmhy.net
-- https://github.com/orgs/CopilotKit/repositories
-- https://github.com/orgs/nocobase/repositories
-- https://github.com/titechprabhasolutions?tab=repositories
-- https://invent.kde.org/multimedia/haruna.git
-- https://agensi.io/skills/sci-fi-ai-fa
-- https://github.com/topics/agent-ide
+## SERVER & Hosting (180)
+
+- [fmhy/edit](https://github.com/fmhy/edit) ★13441 · JavaScript · — — Make changes to FMHY
+- [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots) ★6970 · TypeScript · MIT — Your always-on AI coworkers that move between text, calls, and Slack.
+- [CopilotKit/open-mcp-client](https://github.com/CopilotKit/open-mcp-client) ★1652 · TypeScript · —
+- [CopilotKit/aimock](https://github.com/CopilotKit/aimock) ★1069 · TypeScript · MIT — Mock everything your AI app talks to — LLM APIs, MCP, A2A, AG-UI, vector DBs, search. One package, one port, zero dependencies.
+- [CopilotKit/generative-ui](https://github.com/CopilotKit/generative-ui) ★924 · — · — — Generative UI examples for: AG-UI, A2UI/Open-JSON-UI, and MCP Apps.
+- [huggingface/safeagents](https://github.com/huggingface/safeagents) ★474 · Python · Apache-2.0 — Safely run your agents using any coding harness
+- [huggingface/nanowhale](https://github.com/huggingface/nanowhale) ★394 · Python · —
+- [huggingface/lerobot-humanoid](https://github.com/huggingface/lerobot-humanoid) ★285 · — · —
+- [CopilotKit/shadify](https://github.com/CopilotKit/shadify) ★280 · TypeScript · MIT — Stream AI generated Shadcn components, not just text.
+- [huggingface/carbon](https://github.com/huggingface/carbon) ★270 · Python · Apache-2.0 — The home of Carbon Genomic Foundation Model 🧬
+- [huggingface/leLab](https://github.com/huggingface/leLab) ★218 · TypeScript · Apache-2.0 — 🤗 LeLab: A web UI interface on top of LeRobot
+- [ystemsrx/sql-to-ER](https://github.com/ystemsrx/sql-to-ER) ★196 · JavaScript · AGPL-3.0 — 【在线免费使用】 简单快速将SQL或DBML转换为美观的ER图（支持 Agent Skill）/ The best SQL to ER Diagram converter (Support Agent Skill).
+- [huggingface/legion](https://github.com/huggingface/legion) ★187 · Python · —
+- [Dokploy/cli](https://github.com/Dokploy/cli) ★181 · TypeScript · MIT — Dokploy CLI
+- [huggingface/cadgenbench](https://github.com/huggingface/cadgenbench) ★166 · Python · Apache-2.0 — A benchmark for AI-driven CAD generation and editing
+- [ruvnet/rvm](https://github.com/ruvnet/rvm) ★166 · Rust · — — RVM — The Virtual Machine Built for the Agentic Age, in Rust.
+- [huggingface/hf-sandbox](https://github.com/huggingface/hf-sandbox) ★159 · Python · — — Modal-style sandbox API on top of Hugging Face Jobs
+- [huggingface/msgboard](https://github.com/huggingface/msgboard) ★158 · Python · Apache-2.0
+- [CopilotKit/open-gemini-canvas](https://github.com/CopilotKit/open-gemini-canvas) ★155 · TypeScript · —
+- [CopilotKit/generative-ui-playground](https://github.com/CopilotKit/generative-ui-playground) ★134 · HTML · — — Interact with all three types of generative UI, all in one interface
+- [huggingface/grout](https://github.com/huggingface/grout) ★118 · Rust · Apache-2.0 — Testbed for LLM inference with cutile-rs.
+- [CopilotKit/copilotkit-mcp-demo](https://github.com/CopilotKit/copilotkit-mcp-demo) ★115 · TypeScript · —
+- [Dokploy/examples](https://github.com/Dokploy/examples) ★107 · TypeScript · — — Examples to deploy on Dokploy
+- [CopilotKit/with-adk](https://github.com/CopilotKit/with-adk) ★87 · TypeScript · MIT — Demo for using copilotkit with the ada-middleware from ag-ui
+- [CopilotKit/demo-banking](https://github.com/CopilotKit/demo-banking) ★78 · TypeScript · —
+- [huggingface/relore](https://github.com/huggingface/relore) ★75 · Python · Apache-2.0 — Search the decisions behind the code.
+- [CopilotKit/with-a2a-a2ui](https://github.com/CopilotKit/with-a2a-a2ui) ★70 · Python · —
+- [CopilotKit/excalidraw-studio](https://github.com/CopilotKit/excalidraw-studio) ★63 · TypeScript · MIT — Generate, edit and export Excalidraw diagrams from chat with live streaming and persistent workspaces
+- [huggingface/atif-scan](https://github.com/huggingface/atif-scan) ★61 · Python · MIT
+- [CopilotKit/canvas-with-mastra](https://github.com/CopilotKit/canvas-with-mastra) ★58 · TypeScript · MIT
+- [CopilotKit/pathfinder](https://github.com/CopilotKit/pathfinder) ★58 · TypeScript · NOASSERTION — Self-hosted MCP server for docs, code search, and conversational sources
+- [Mininglamp-OSS/octo-deployment](https://github.com/Mininglamp-OSS/octo-deployment) ★57 · Shell · Apache-2.0 — Production-ready Kubernetes deployment manifests for the OCTO platform — Kustomize bases, environment overlays, and secret templates for ...
+- [CopilotKit/mastra-pm-canvas](https://github.com/CopilotKit/mastra-pm-canvas) ★54 · TypeScript · MIT
+- [huggingface/hf-discover](https://github.com/huggingface/hf-discover) ★54 · Python · MIT — Agentic Resource Discovery Client/Server
+- [huggingface/post-training-takehome](https://github.com/huggingface/post-training-takehome) ★53 · — · — — Hugging Face's take home challenge for post-training internships, now open for you to try!
+- [CopilotKit/a2a-travel](https://github.com/CopilotKit/a2a-travel) ★52 · TypeScript · —
+- [CopilotKit/example-todos-app](https://github.com/CopilotKit/example-todos-app) ★52 · TypeScript · —
+- [CopilotKit/canvas-with-llamaindex-composio](https://github.com/CopilotKit/canvas-with-llamaindex-composio) ★50 · TypeScript · MIT
+- [huggingface/lerobot-humanoid-hardware](https://github.com/huggingface/lerobot-humanoid-hardware) ★45 · Python · Apache-2.0
+- [huggingface/agentcap](https://github.com/huggingface/agentcap) ★42 · Rust · Apache-2.0 — A framework to capture, analyse and export agentic sessions
+- [CopilotKit/ollama-deep-researcher](https://github.com/CopilotKit/ollama-deep-researcher) ★38 · Python · — — Fully local web research and report writing assistant
+- [CopilotKit/with-mastra](https://github.com/CopilotKit/with-mastra) ★38 · TypeScript · MIT — Starter for building with CopilotKit and Mastra via AG-UI
+- [huggingface/physics-intern](https://github.com/huggingface/physics-intern) ★36 · Shell · — — Agentic framework for physics
+- [nodejs/devcontainer](https://github.com/nodejs/devcontainer) ★35 · Dockerfile · MIT — developer environment for Node.js core
+- [CopilotKit/mcp-apps-demo](https://github.com/CopilotKit/mcp-apps-demo) ★32 · HTML · — — Interactivity at a new level - MCP apps
+- [CopilotKit/deep-agents-demo](https://github.com/CopilotKit/deep-agents-demo) ★31 · TypeScript · —
+- [ruvnet/chatgpt-dev-mode](https://github.com/ruvnet/chatgpt-dev-mode) ★29 · — · MIT — Scaffold and launch ChatGPT Developer Mode MCP servers in minutes. Runs via npx, generates OAuth or non-OAuth servers, required search/fe...
+- [huggingface/hf-claude](https://github.com/huggingface/hf-claude) ★27 · Shell · — — Launch Claude Code with Hugging Face Inference Providers
+- [huggingface/is-it-agentic-enough](https://github.com/huggingface/is-it-agentic-enough) ★26 · Python · Apache-2.0
+- [CopilotKit/agents-everywhere-starter-kit](https://github.com/CopilotKit/agents-everywhere-starter-kit) ★25 · TypeScript · MIT
+- [huggingface/hf-containers](https://github.com/huggingface/hf-containers) ★25 · Rust · Apache-2.0 — Fast build, push, pull and run of container images on the Hugging Face registry (cr.hf.co), as an hf CLI extension
+- [huggingface/huggingface_hub_rust](https://github.com/huggingface/huggingface_hub_rust) ★24 · Rust · Apache-2.0 — Comprehensive Hugging Face Hub Library for rust
+- [huggingface/jobs-actions](https://github.com/huggingface/jobs-actions) ★20 · Python · NOASSERTION — Run GitHub Actions on Hugging Face Jobs
+- [CopilotKit/outpost](https://github.com/CopilotKit/outpost) ★19 · TypeScript · NOASSERTION — AI-powered customer support operations platform
+- [CopilotKit/with-agno](https://github.com/CopilotKit/with-agno) ★19 · TypeScript · MIT
+- [Dokploy/docker-compose-test](https://github.com/Dokploy/docker-compose-test) ★17 · Dockerfile · —
+- [huggingface/sandbox-server](https://github.com/huggingface/sandbox-server) ★17 · Rust · Apache-2.0 — Static in-sandbox server for 'hf sandbox' — command exec, file transfer and port forwarding on Hugging Face Jobs
+- [Mininglamp-OSS/octo-version-sync](https://github.com/Mininglamp-OSS/octo-version-sync) ★17 · Go · Apache-2.0 — 🔄 Upstream version aggregator for the OCTO platform — periodically scans GitHub Releases and npm registry, normalizes to version.json on ...
+- [huggingface/tokbench](https://github.com/huggingface/tokbench) ★16 · Rust · Apache-2.0
+- [CopilotKit/example-textarea](https://github.com/CopilotKit/example-textarea) ★15 · TypeScript · —
+- [CopilotKit/sdk-python](https://github.com/CopilotKit/sdk-python) ★15 · Python · —
+- [CopilotKit/A2UI](https://github.com/CopilotKit/A2UI) ★14 · TypeScript · Apache-2.0
+- [huggingface/AIFS-single-2.0-on-all-GPUs](https://github.com/huggingface/AIFS-single-2.0-on-all-GPUs) ★14 · Jupyter Notebook · — — Patch and tutorial to run AIFS single 2.0 using Hugging Face jobs or locally.
+- [huggingface/lerobot-humanoid-runtime](https://github.com/huggingface/lerobot-humanoid-runtime) ★14 · Python · Apache-2.0
+- [CopilotKit/mcp-client](https://github.com/CopilotKit/mcp-client) ★13 · TypeScript · —
+- [nodejs/official-images](https://github.com/nodejs/official-images) ★13 · Shell · Apache-2.0 — Primary source of truth for the Docker "Official Images" program
+- [CopilotKit/with-pydantic-ai](https://github.com/CopilotKit/with-pydantic-ai) ★12 · TypeScript · MIT
+- [huggingface/harbor-hf](https://github.com/huggingface/harbor-hf) ★12 · TypeScript · Apache-2.0 — Run reproducible Harbor benchmarks on Hugging Face infrastructure.
+- [huggingface/mlclaw](https://github.com/huggingface/mlclaw) ★12 · TypeScript · MIT — ML Claw: deploy OpenClaw agents on Hugging Face
+- [huggingface/mlintern-plugin](https://github.com/huggingface/mlintern-plugin) ★12 · JavaScript · —
+- [huggingface/transformers-mlinter](https://github.com/huggingface/transformers-mlinter) ★12 · Python · Apache-2.0 — Lint modeling, modular, and configuration files for structural conventions
+- [huggingface/Megatron-LM-Carbon](https://github.com/huggingface/Megatron-LM-Carbon) ★11 · Python · —
+- [huggingface/paperswithcode-feedback](https://github.com/huggingface/paperswithcode-feedback) ★11 · — · MIT — A repository to let people list feedback on paperswithcode.
+- [CopilotKit/examples](https://github.com/CopilotKit/examples) ★10 · TypeScript · —
+- [CopilotKit/vscode-extension](https://github.com/CopilotKit/vscode-extension) ★10 · TypeScript · MIT — Landing page for the CopilotKit VS Code Extension
+- [Dokploy/sdk](https://github.com/Dokploy/sdk) ★10 · TypeScript · MIT — The Official SDK package for Dokploy
+- [huggingface/transformers-mic](https://github.com/huggingface/transformers-mic) ★10 · Python · Apache-2.0 — Executable model integration contracts published on the Hub, run from framework CI
+- [CopilotKit/vnext_experimental](https://github.com/CopilotKit/vnext_experimental) ★9 · TypeScript · NOASSERTION
+- [huggingface/lerobot-humanoid-identification](https://github.com/huggingface/lerobot-humanoid-identification) ★9 · Python · Apache-2.0 — how to identify lreobot humanoid
+- [huggingface/open-defense](https://github.com/huggingface/open-defense) ★9 · Python · Apache-2.0 — Open Defense at Home: audit and protect your own setup with open-source tools and open-weight models
+- [Anil-matcha/open-spaces](https://github.com/Anil-matcha/open-spaces) ★8 · JavaScript · MIT — Free, open-source alternative to ChatGPT Spaces: a self-hostable AI workspace for shared pages and conversations.
+- [CopilotKit/Generative-UI-Global-Hackathon-Starter-Kit](https://github.com/CopilotKit/Generative-UI-Global-Hackathon-Starter-Kit) ★7 · TypeScript · —
+- [CopilotKit/strands-file-analyzer-demo](https://github.com/CopilotKit/strands-file-analyzer-demo) ★7 · TypeScript · MIT
+- [CopilotKit/with-a2a-middleware](https://github.com/CopilotKit/with-a2a-middleware) ★7 · TypeScript · —
+- [CopilotKit/agui-demo](https://github.com/CopilotKit/agui-demo) ★6 · Python · —
+- [CopilotKit/canvas-with-llamaindex](https://github.com/CopilotKit/canvas-with-llamaindex) ★6 · TypeScript · MIT
+- [CopilotKit/coagents-starter-crewai-flows](https://github.com/CopilotKit/coagents-starter-crewai-flows) ★6 · TypeScript · — — Start for building with CrewAI flows + CopilotKit
+- [CopilotKit/with-mcp-apps](https://github.com/CopilotKit/with-mcp-apps) ★6 · TypeScript · MIT
+- [huggingface/ipython-harness](https://github.com/huggingface/ipython-harness) ★6 · Python · —
+- [jumanjihouse/docker-opensm](https://github.com/jumanjihouse/docker-opensm) ★6 · Shell · GPL-3.0 — OpenSM infiniband subnet manager in a container
+- [CopilotKit/agentcore-cli](https://github.com/CopilotKit/agentcore-cli) ★5 · TypeScript · Apache-2.0 — The new terminal experience for AgentCore!
+- [CopilotKit/fullstack-agents-generative-ui-talk](https://github.com/CopilotKit/fullstack-agents-generative-ui-talk) ★5 · TypeScript · MIT
+- [CopilotKit/pydantic-ai-todos](https://github.com/CopilotKit/pydantic-ai-todos) ★5 · TypeScript · MIT
+- [CopilotKit/with-llamaindex](https://github.com/CopilotKit/with-llamaindex) ★5 · TypeScript · MIT
+- [elie222/bolt.new](https://github.com/elie222/bolt.new) ★5 · — · MIT — Prompt, run, edit, and deploy full-stack web applications
+- [huggingface/aokit](https://github.com/huggingface/aokit) ★5 · Python · Apache-2.0 — Lightweight ahead-of-time compilation toolkit for PyTorch. Used heavily in demos with ZeroGPU on HF Spaces.
+- [huggingface/kernel-builder-job](https://github.com/huggingface/kernel-builder-job) ★5 · JavaScript · —
+- [huggingface/physics-intern-claude-plugin](https://github.com/huggingface/physics-intern-claude-plugin) ★5 · Python · — — Claude Code plugin to bootstrap a PhysicsIntern research workspace
+- [Dokploy/terraform-provider-dokploy](https://github.com/Dokploy/terraform-provider-dokploy) ★4 · Go · Apache-2.0 — Official Terraform and OpenTofu provider for Dokploy
+- [elie222/quicky](https://github.com/elie222/quicky) ★4 · — · MIT — A simple CLI tool to self-host Next.js applications.
+- [huggingface/hf-inference](https://github.com/huggingface/hf-inference) ★4 · Python · Apache-2.0 — CLI extension for `hf` to run inference with Hugging Face Inference Providers.
+- [CopilotKit/changesets-bot](https://github.com/CopilotKit/changesets-bot) ★3 · TypeScript · —
+- [CopilotKit/experimental-agui-middleware-placeholder](https://github.com/CopilotKit/experimental-agui-middleware-placeholder) ★3 · TypeScript · MIT
+- [CopilotKit/find-the-bug](https://github.com/CopilotKit/find-the-bug) ★3 · TypeScript · —
+- [CopilotKit/llamaindex-composio-hackathon-sample](https://github.com/CopilotKit/llamaindex-composio-hackathon-sample) ★3 · TypeScript · MIT — LlamaIndex + Composio Hackathon - Sample Submission
+- [CopilotKit/semantic-kernel-docs](https://github.com/CopilotKit/semantic-kernel-docs) ★3 · Mermaid · MIT — Semantic Kernel (SK) is a lightweight SDK enabling integration of AI Large Language Models (LLMs) with conventional programming languages.
+- [huggingface/fuser](https://github.com/huggingface/fuser) ★3 · Rust · MIT
+- [huggingface/physics-intern-opencode-plugin](https://github.com/huggingface/physics-intern-opencode-plugin) ★3 · Python · — — Installer for Physics Intern inside Opencode
+- [huggingface/tasksmith](https://github.com/huggingface/tasksmith) ★3 · Python · Apache-2.0
+- [nodejs/wasm-builder](https://github.com/nodejs/wasm-builder) ★3 · Dockerfile · MIT — Repository used to create docker images used to build wasm blogs used in Node.js
+- [temporalio/cloud-operator](https://github.com/temporalio/cloud-operator) ★3 · Go · Apache-2.0 — Kubernetes operator for managing Temporal Cloud resources with Kubernetes CRDs
+- [callumio/visual-paradigm-ce-container](https://github.com/callumio/visual-paradigm-ce-container) ★2 · Dockerfile · — — Visual Paradigm CE running in a container
+- [CopilotKit/ag2-feature-viewer](https://github.com/CopilotKit/ag2-feature-viewer) ★2 · TypeScript · —
+- [CopilotKit/antigravity-slack-demo](https://github.com/CopilotKit/antigravity-slack-demo) ★2 · TypeScript · —
+- [CopilotKit/frenchfry](https://github.com/CopilotKit/frenchfry) ★2 · TypeScript · —
+- [CopilotKit/fullstack-solution-template-for-agentcore](https://github.com/CopilotKit/fullstack-solution-template-for-agentcore) ★2 · Python · Apache-2.0 — Flexible Fullstack solution template for production-ready deployments of any use case on Amazon Bedrock AgentCore.
+- [CopilotKit/llamaindex-hitl-guide-example](https://github.com/CopilotKit/llamaindex-hitl-guide-example) ★2 · TypeScript · MIT — LlamaIndex HITL Guide Example - CopilotKit integration example
+- [CopilotKit/mcp-apps-demo-night-talk](https://github.com/CopilotKit/mcp-apps-demo-night-talk) ★2 · TypeScript · —
+- [CopilotKit/vnext-with-pydantic](https://github.com/CopilotKit/vnext-with-pydantic) ★2 · TypeScript · — — Demo Playground with CopilotKit vNext
+- [CopilotKit/with-crewai-flows](https://github.com/CopilotKit/with-crewai-flows) ★2 · TypeScript · MIT — Starter for building with CrewAI flows and CopilotKit
+- [elebumm/wordmove](https://github.com/elebumm/wordmove) ★2 · Ruby · — — Multi-stage command line deploy/mirroring and task runner for Wordpress
+- [huggingface/arxiv-robotics-sustainability-classification](https://github.com/huggingface/arxiv-robotics-sustainability-classification) ★2 · Python · — — Automated pipeline for classifying ArXiv robotics papers with respect to their sustainability awareness
+- [huggingface/cuda-toolkit](https://github.com/huggingface/cuda-toolkit) ★2 · TypeScript · MIT — GitHub Action to install CUDA
+- [huggingface/harnesses](https://github.com/huggingface/harnesses) ★2 · Python · —
+- [huggingface/hf-aws](https://github.com/huggingface/hf-aws) ★2 · Python · MIT — Hugging Face CLI extension to deploy open-models from the Hub on AWS
+- [huggingface/hf-jobs-action](https://github.com/huggingface/hf-jobs-action) ★2 · JavaScript · —
+- [huggingface/physics-intern-codex-plugin](https://github.com/huggingface/physics-intern-codex-plugin) ★2 · Python · — — A Codex plugin for Physics Intern
+- [huggingface/transformers-perf](https://github.com/huggingface/transformers-perf) ★2 · Python · — — Low-noise benchmark for transformers
+- [JasonLovesDoggo/dockemstats](https://github.com/JasonLovesDoggo/dockemstats) ★2 · Go · MIT — A lightweight tool for simulating Docker registry pulls. Benchmark your registry's performance or just see how many images you can pull b...
+- [wb14123/gluster-kubernetes](https://github.com/wb14123/gluster-kubernetes) ★2 · Shell · Apache-2.0 — GlusterFS Native Storage Service for Kubernetes
+- [CopilotKit/renovate](https://github.com/CopilotKit/renovate) ★1 · — · — — Shared Renovate config for CopilotKit + ag-ui-protocol orgs (GitHub Actions ecosystem)
+- [CopilotKit/sample-FAST-applications](https://github.com/CopilotKit/sample-FAST-applications) ★1 · — · Apache-2.0 — Fullstack AgentCore Solution Template samples repository. See what others have built with FAST!
+- [CopilotKit/vnext_experimental_angular_demo](https://github.com/CopilotKit/vnext_experimental_angular_demo) ★1 · TypeScript · NOASSERTION
+- [Dokploy/pulumi-dokploy](https://github.com/Dokploy/pulumi-dokploy) ★1 · Makefile · Apache-2.0 — Official Pulumi provider for Dokploy (TypeScript, Python, Go, .NET)
+- [GongRzhe/remote-mcp-server-with-auth](https://github.com/GongRzhe/remote-mcp-server-with-auth) ★1 · TypeScript · MIT — Template for a remote MCP server with GitHub OAuth - following best practices for building MCP servers so you can take this as a starting...
+- [huggingface/Amazon-Web-Services](https://github.com/huggingface/Amazon-Web-Services) ★1 · Jupyter Notebook · —
+- [huggingface/Automodel](https://github.com/huggingface/Automodel) ★1 · Python · Apache-2.0 — 🚀 Pytorch Distributed native training library for LLMs/VLMs with OOTB Hugging Face support
+- [huggingface/cuda-bindings-prebuilt](https://github.com/huggingface/cuda-bindings-prebuilt) ★1 · Rust · Apache-2.0 — NVIDIA cuda-rust cuda-bindings with the bindgen output checked in
+- [huggingface/demo-storage-buckets](https://github.com/huggingface/demo-storage-buckets) ★1 · Shell · — — Demo scripts for Storage Buckets presentations
+- [huggingface/deny-actions-registry](https://github.com/huggingface/deny-actions-registry) ★1 · Shell · — — Org-wide GitHub Actions denylist + reusable validation workflow
+- [huggingface/gms-alpha](https://github.com/huggingface/gms-alpha) ★1 · HTML · — — Generative Media Spec (GMS) — draft HTTP API standard for serving media generation models
+- [huggingface/hlh-server](https://github.com/huggingface/hlh-server) ★1 · Python · —
+- [huggingface/kernels-community-rs](https://github.com/huggingface/kernels-community-rs) ★1 · Rust · —
+- [huggingface/kernels-test](https://github.com/huggingface/kernels-test) ★1 · Python · — — Sources for test kernels at https://huggingface.co/kernels-test
+- [huggingface/space-demo-kit](https://github.com/huggingface/space-demo-kit) ★1 · HTML · — — Render polished Gradio-style demo videos for Hugging Face Spaces
+- [huggingface/traj2envs](https://github.com/huggingface/traj2envs) ★1 · Python · Apache-2.0
+- [huggingface/transformers-ci](https://github.com/huggingface/transformers-ci) ★1 · Python · — — CI tools for Transformers
+- [temporalio/kube-temporal](https://github.com/temporalio/kube-temporal) ★1 · Go · Apache-2.0 — Custom Resource Definitions and common Go code for Kubernetes controllers managing Temporal resources
+- [wb14123/docker-shadowsocks](https://github.com/wb14123/docker-shadowsocks) ★1 · — · — — Docker container for shadowsocks
+- [wb14123/gitlab-ci-multi-runner-docker](https://github.com/wb14123/gitlab-ci-multi-runner-docker) ★1 · Go · — — gitlab-ci-multi-runner with docker client built in. https://gitlab.com/gitlab-org/gitlab-ci-multi-runner
+- [wb14123/kubernetes](https://github.com/wb14123/kubernetes) ★1 · Go · Apache-2.0 — Container Cluster Manager from Google
+- [CopilotKit/cpk-1.50.0-testing](https://github.com/CopilotKit/cpk-1.50.0-testing) ★0 · TypeScript · MIT
+- [CopilotKit/jamcp](https://github.com/CopilotKit/jamcp) ★0 · HTML · —
+- [CopilotKit/llama_index](https://github.com/CopilotKit/llama_index) ★0 · Python · MIT — LlamaIndex is the leading framework for building LLM-powered agents over your data.
+- [CopilotKit/orca-CopilotKit-demo](https://github.com/CopilotKit/orca-CopilotKit-demo) ★0 · TypeScript · —
+- [CopilotKit/phoenix-channels](https://github.com/CopilotKit/phoenix-channels) ★0 · TypeScript · MIT — Phoenix Channels protocol server for Node.js
+- [CopilotKit/theagentawards](https://github.com/CopilotKit/theagentawards) ★0 · TypeScript · —
+- [CopilotKit/with-strands-python](https://github.com/CopilotKit/with-strands-python) ★0 · TypeScript · MIT
+- [CordlessCoder/OxHost](https://github.com/CordlessCoder/OxHost) ★0 · Rust · — — A small static file hosting utility with extreme performance and modern optimizations.
+- [elie222/netlify-functions-workshop](https://github.com/elie222/netlify-functions-workshop) ★0 · JavaScript · — — Netlify Serverless Functions Workshop
+- [elie222/serverless-chrome](https://github.com/elie222/serverless-chrome) ★0 · — · MIT — 🌐 Run headless Chrome/Chromium on AWS Lambda
+- [EricTechPro/getting-started-app](https://github.com/EricTechPro/getting-started-app) ★0 · JavaScript · — — A simple application for the getting started guide in Docker's documentation
+- [GongRzhe/servers](https://github.com/GongRzhe/servers) ★0 · JavaScript · MIT — Model Context Protocol Servers
+- [huggingface/AReaL](https://github.com/huggingface/AReaL) ★0 · Python · Apache-2.0 — Lightning-Fast RL for LLM Reasoning and Agents. Made Simple & Flexible.
+- [huggingface/ipyh-optimization](https://github.com/huggingface/ipyh-optimization) ★0 · Python · —
+- [huggingface/manylinux-nix](https://github.com/huggingface/manylinux-nix) ★0 · Nix · MIT — Build manylinux binaries using Nix
+- [huggingface/migrate-to-kernel-repo-tool](https://github.com/huggingface/migrate-to-kernel-repo-tool) ★0 · Python · — — A small cli tool to migrate a kernels in model type repo to kernel type repos
+- [huggingface/nemo-rl](https://github.com/huggingface/nemo-rl) ★0 · Python · Apache-2.0 — Scalable toolkit for efficient model reinforcement
+- [huggingface/nix-ninja](https://github.com/huggingface/nix-ninja) ★0 · Rust · MIT — Ninja-compatible incremental build system for Nix
+- [huggingface/prime-rl](https://github.com/huggingface/prime-rl) ★0 · Python · Apache-2.0 — Async RL Training at Scale
+- [huggingface/terminal-bench-lite-verified](https://github.com/huggingface/terminal-bench-lite-verified) ★0 · Kotlin · — — A Difficulty-Calibrated Benchmark for Building Terminal Agents
+- [huggingface/wiz-image-action](https://github.com/huggingface/wiz-image-action) ★0 · Python · Apache-2.0 — GitHub Actions to scan a container image with the Wiz CLI and register its digest with Wiz image trust
+- [JasonLovesDoggo/agents](https://github.com/JasonLovesDoggo/agents) ★0 · — · MIT — Build and deploy AI Agents on Cloudflare
+- [nocobase/deploy-certificate-to-aliyun](https://github.com/nocobase/deploy-certificate-to-aliyun) ★0 · Python · MIT
+- [rasonyang/docker-opensips](https://github.com/rasonyang/docker-opensips) ★0 · Dockerfile · — — Docker Image Repository for OpenSIPS
+- [rasonyang/docker-unimrcp](https://github.com/rasonyang/docker-unimrcp) ★0 · — · —
+- [temporalio/netshoot](https://github.com/temporalio/netshoot) ★0 · Shell · Apache-2.0 — A Docker + Kubernetes network trouble-shooting swiss-army container
+- [wb14123/comfy-docker](https://github.com/wb14123/comfy-docker) ★0 · Shell · — — Comfy UI in Docker
+- [wb14123/patroni](https://github.com/wb14123/patroni) ★0 · — · MIT — A template for PostgreSQL High Availability with Etcd, Consul, ZooKeeper, or Kubernetes
+- [wb14123/rook](https://github.com/wb14123/rook) ★0 · — · Apache-2.0 — Storage Orchestration for Kubernetes
+
+## CRM & Business (35)
+
+- [gravitational/teleport](https://github.com/gravitational/teleport) ★21229 · Go · AGPL-3.0 — The easiest, and most secure way to access and protect all of your infrastructure.
+- [trycompai/crm](https://github.com/trycompai/crm) ★12528 · TypeScript · MIT — Comp AI CRM is an open source, CRM designed for AI agents. Agentic-first CRM.
+- [crmeb/CRMEB](https://github.com/crmeb/CRMEB) ★9530 · PHP · Apache-2.0 — 🔥CRMEB开源商城免费开源多语言商城系统，Tp6框架商城，系统可商用；包含小程序商城、H5商城、公众号商城、PC商城、App，支持分销、拼团、砍价、秒杀、优惠券、积分、会员等级、小程序直播、页面DIY，前后端分离，方便二开，更有详细使用文档、接口文档、数据字典、二开文档/...
+- [idurar/idurar-erp-crm](https://github.com/idurar/idurar-erp-crm) ★9027 · TypeScript · AGPL-3.0 — Free Open Source ERP CRM Software Accounting Invoicing | Node.Js React
+- [NdoleStudio/httpsms](https://github.com/NdoleStudio/httpsms) ★7412 · Go · AGPL-3.0 — Send and receive SMS messages using your Android phone programmatically via a simple HTTP API with end to end encryption supported.
+- [melgarafael/DeskcommCRM](https://github.com/melgarafael/DeskcommCRM) ★5842 · TypeScript · MIT — Open-source AI sales OS — self-hosted CRM with native AI agents + WhatsApp (WAHA). Open alternative to Kommo, Octadesk & Intercom for any...
+- [ArnasDon/wacrm](https://github.com/ArnasDon/wacrm) ★5241 · TypeScript · MIT — Self-hostable CRM template for WhatsApp — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations. Fork it, brand it...
+- [frappe/crm](https://github.com/frappe/crm) ★4185 · JavaScript · AGPL-3.0 — Fully featured, open source CRM
+- [fatfreecrm/fat_free_crm](https://github.com/fatfreecrm/fat_free_crm) ★3634 · Ruby · NOASSERTION — Ruby on Rails CRM platform
+- [Django-CRM/Django-CRM](https://github.com/Django-CRM/Django-CRM) ★2493 · Python · MIT — BottleCRM: free, open-source (MIT) Django CRM with sales, support tickets and invoicing in one app. Unlimited users; self-host or use the...
+- [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) ★1029 · PHP · MIT — Free, open-source church management software for people, families, groups, events, attendance, giving, volunteers, and more. No subscript...
+- [oroinc/crm-application](https://github.com/oroinc/crm-application) ★1015 · PHP · NOASSERTION — OroCRM - an open-source Customer Relationship Management application.
+- [thu-ml/CRM](https://github.com/thu-ml/CRM) ★706 · Python · MIT — [ECCV 2024] Single Image to 3D Textured Mesh in 10 seconds with Convolutional Reconstruction Model.
+- [oroinc/crm](https://github.com/oroinc/crm) ★688 · PHP · NOASSERTION — Main OroCRM package with core functionality.
+- [firecrawl/firegeo](https://github.com/firecrawl/firegeo) ★675 · TypeScript · MIT — 🔥 GEO-powered SaaS starter built with Firecrawl for brand monitoring, auth, and billing
+- [BelledonneCommunications/linphone-iphone](https://github.com/BelledonneCommunications/linphone-iphone) ★669 · Swift · GPL-3.0 — Linphone is a free VoIP and video softphone based on the SIP protocol. Mirror of linphone-iphone (git://git.linphone.org/linphone-iphone....
+- [dennisivy/crash-course-CRM](https://github.com/dennisivy/crash-course-CRM) ★578 · Python · — — Django customer management platform
+- [YutaroHayakawa/ipftrace2](https://github.com/YutaroHayakawa/ipftrace2) ★410 · C · NOASSERTION — A packet oriented Linux kernel function call tracer
+- [HM-RunningHub/ComfyUI_RH_APICall](https://github.com/HM-RunningHub/ComfyUI_RH_APICall) ★309 · Python · — — This is a ComfyUI plugin that makes it easier to call and run workflows from RunningHub in your local ComfyUI setup.
+- [Odoo-mobile/crm](https://github.com/Odoo-mobile/crm) ★148 · Java · — — Odoo CRM
+- [sibnerian/electron-promise-ipc](https://github.com/sibnerian/electron-promise-ipc) ★69 · TypeScript · MIT — Promise-flavored IPC calls in Electron. 100% test coverage.
+- [NdoleStudio/httpsms-node](https://github.com/NdoleStudio/httpsms-node) ★35 · TypeScript · MIT — Node client for the httpSMS API https://httpsms.com
+- [MerlinStacks/socaliseit](https://github.com/MerlinStacks/socaliseit) ★33 · TypeScript · MIT — A powerful social media management platform with multi-track video editing (Remotion), unified publishing across Instagram, TikTok, YouTu...
+- [developerspace-samples/VoIP-Call-Sample](https://github.com/developerspace-samples/VoIP-Call-Sample) ★32 · Java · Apache-2.0 — An android application that includes ConnectionService binding to handle incoming & outgoing calls. It helps to know the use ConnectionSe...
+- [MerlinStacks/overseek](https://github.com/MerlinStacks/overseek) ★29 · TypeScript · MIT — OverSeek is your open-source command center—a self-hosted, privacy-first platform that unifies analytics, automation, inventory, and cust...
+- [CopilotKit/atomic-crm](https://github.com/CopilotKit/atomic-crm) ★25 · TypeScript · MIT — A full-featured CRM built with React, shadcn/ui, and Supabase.
+- [rasonyang/web-sip-phone](https://github.com/rasonyang/web-sip-phone) ★11 · TypeScript · Apache-2.0 — Open-source Chrome extension for persistent WebRTC SIP connectivity, designed for AI-native call centers, CRM integration, and browser-ba...
+- [CopilotKit/highwater](https://github.com/CopilotKit/highwater) ★3 · TypeScript · NOASSERTION — Catch a runaway bill the day it starts: hourly spend collection across your engineering vendors, anomaly checks and Slack alerts.
+- [MerlinStacks/personaliseit](https://github.com/MerlinStacks/personaliseit) ★3 · PHP · GPL-2.0 — A high-performance WooCommerce plugin that enables customers to personalize products with text and images, featuring a live visual preview.
+- [elie222/retail-crm](https://github.com/elie222/retail-crm) ★1 · TypeScript · NOASSERTION
+- [EricTechPro/CRM-App](https://github.com/EricTechPro/CRM-App) ★1 · — · —
+- [MerlinStacks/true-video-product-gallery](https://github.com/MerlinStacks/true-video-product-gallery) ★0 · PHP · — — Replace the default WooCommerce product gallery with a powerful video-capable slider supporting YouTube, Vimeo, TikTok, Instagram Reels, ...
+- [nocobase/demo-portal-crm](https://github.com/nocobase/demo-portal-crm) ★0 · TypeScript · — — AI-built CRM portal (all-in-one demo)
+- [nocobase/demo-portal-helpdesk](https://github.com/nocobase/demo-portal-helpdesk) ★0 · TypeScript · — — AI-built helpdesk/tickets portal (all-in-one demo)
+- [nocobase/doc-demo-crm](https://github.com/nocobase/doc-demo-crm) ★0 · TypeScript · NOASSERTION
+
+## Research & Learning (36)
+
+- [unslothai/hyperlearn](https://github.com/unslothai/hyperlearn) ★2543 · Jupyter Notebook · Apache-2.0 — 2-2000x faster ML algos, 50% less memory usage, works on all hardware - new and old.
+- [Tencent-Hunyuan/MixGRPO](https://github.com/Tencent-Hunyuan/MixGRPO) ★1193 · Python · NOASSERTION — [ECCV 2026] MixGRPO: Unlocking Flow-based GRPO Efficiency with Mixed ODE-SDE
+- [huggingface/Repo2RLEnv](https://github.com/huggingface/Repo2RLEnv) ★915 · Python · Apache-2.0 — Turn any repository into verifiable RL environments for coding agents - Harbor tasks you can train on, evaluate and share on the Hugging ...
+- [Tencent-Hunyuan/CL-bench](https://github.com/Tencent-Hunyuan/CL-bench) ★602 · Python · NOASSERTION — CL-bench: A Benchmark for Context Learning
+- [ruvnet/ruv-FANN](https://github.com/ruvnet/ruv-FANN) ★399 · Rust · MIT — Neural networks and weight-space programming in Rust, JavaScript and WebAssembly. Inspect activations, edit weights, evaluate candidates,...
+- [MiniMax-AI/One-RL-to-See-Them-All](https://github.com/MiniMax-AI/One-RL-to-See-Them-All) ★335 · Python · MIT — The official repo of One RL to See Them All: Visual Triple Unified Reinforcement Learning
+- [Tencent-Hunyuan/Hy-Embodied-0.5-VLA](https://github.com/Tencent-Hunyuan/Hy-Embodied-0.5-VLA) ★320 · Python · NOASSERTION — From Vision-Language-Action Models to a Real-World Robot Learning Stack
+- [MiniMax-AI/SynLogic](https://github.com/MiniMax-AI/SynLogic) ★214 · Python · MIT — [NeurIPS 2025] The official repo of SynLogic: Synthesizing Verifiable Reasoning Data at Scale for Learning Logical Reasoning and Beyond
+- [huggingface/context-course](https://github.com/huggingface/context-course) ★139 · Python · — — A course on context engineering with code agents.
+- [huggingface/training-agents-course](https://github.com/huggingface/training-agents-course) ★86 · MDX · Apache-2.0 — A free course on how language models are post-trained to work as agents
+- [Krish-Depani/Virtual-Voice-Assistant](https://github.com/Krish-Depani/Virtual-Voice-Assistant) ★85 · Python · MIT — Virtual Voice Assistant is a project that utilizes machine learning and natural language processing to enable users to control their devi...
+- [Tencent-Hunyuan/FlashTopK](https://github.com/Tencent-Hunyuan/FlashTopK) ★74 · Python · Apache-2.0 — Fast, exact fused top-k selection for learned sparse attention training and inference, from HyScale (Tencent Hy & University of Edinburgh).
+- [nathan237/TrustOS](https://github.com/nathan237/TrustOS) ★50 · Rust · Apache-2.0 — 🦀 TrustOS — 264K lines of bare-metal Rust. Zero C, zero blobs. Desktop, native x86_64 compiler, browser, emulators, TLS 1.3, PXE self-rep...
+- [nodejs/learn](https://github.com/nodejs/learn) ★47 · JavaScript · MIT — This repository contains the Node.js learning guides
+- [unslothai/transformers](https://github.com/unslothai/transformers) ★17 · Python · Apache-2.0 — 🤗 Transformers: State-of-the-art Machine Learning for Pytorch, TensorFlow, and JAX.
+- [CopilotKit/learning-sdk](https://github.com/CopilotKit/learning-sdk) ★13 · TypeScript · MIT — Teach your agents from what your users already do.
+- [titechprabhasolutions/Brahma-AI---Modular-Chrome-OS](https://github.com/titechprabhasolutions/Brahma-AI---Modular-Chrome-OS) ★12 · TypeScript · MIT — Transform your browser into an intelligent command center. Brahma - Modular Chrome OS brings Gemini AI assistance, mode-based productivit...
+- [JasonLovesDoggo/hdbscan-rs](https://github.com/JasonLovesDoggo/hdbscan-rs) ★7 · Rust · — — High-performance HDBSCAN clustering in Rust
+- [ruvnet/RuForecast](https://github.com/ruvnet/RuForecast) ★5 · Rust · Apache-2.0 — Independent, privacy-governed multivariate time-series forecasting in Rust — Burn-based CPU/CUDA/WGPU model, cryptographically-verified h...
+- [AnubhavChaturvedi-GitHub/holo-clone](https://github.com/AnubhavChaturvedi-GitHub/holo-clone) ★1 · JavaScript · — — A glowing hologram instrument you can turn with the mouse, drawn on a flat 2D canvas with a hand-written 3D camera. 845 lines, no library...
+- [CordlessCoder/ISE-CS4422-Linux-Driver](https://github.com/CordlessCoder/ISE-CS4422-Linux-Driver) ★1 · Python · MIT — ISE course project, the cryptographic vault format is insecure as implemented.
+- [huggingface/sagemaker-python-sdk](https://github.com/huggingface/sagemaker-python-sdk) ★1 · Python · Apache-2.0 — A library for training and deploying machine learning models on Amazon SageMaker
+- [jonathantompson/torch7-distro](https://github.com/jonathantompson/torch7-distro) ★1 · C · NOASSERTION — Torch7: state-of-the-art machine learning algorithms
+- [lipis/Become-A-Full-Stack-Web-Developer](https://github.com/lipis/Become-A-Full-Stack-Web-Developer) ★1 · — · MIT — Free resources for learning Full Stack Web Development
+- [OpenSourceSimon/quenti](https://github.com/OpenSourceSimon/quenti) ★1 · — · AGPL-3.0 — A free, batteries included Quizlet alternative and study tool
+- [temporalio/edu-why-temporal-exercises](https://github.com/temporalio/edu-why-temporal-exercises) ★1 · Python · MIT — This repository contains the code used to build the application that we demonstrate in the Why Temporal course from Temporal Education.
+- [wb14123/gym](https://github.com/wb14123/gym) ★1 · Python · MIT — A toolkit for developing and comparing reinforcement learning algorithms.
+- [wb14123/keras](https://github.com/wb14123/keras) ★1 · Python · NOASSERTION — Deep Learning library for Python. Convnets, recurrent neural networks, and more. Runs on Theano and TensorFlow.
+- [wb14123/tensorflow](https://github.com/wb14123/tensorflow) ★1 · C++ · Apache-2.0 — Computation using data flow graphs for scalable machine learning
+- [JasonLovesDoggo/gogooo](https://github.com/JasonLovesDoggo/gogooo) ★0 · Go · — — A little repo to track my progress in learning golang
+- [JasonLovesDoggo/k2i](https://github.com/JasonLovesDoggo/k2i) ★0 · Python · — — Addressing challenges and promoting inclusivity in computing education, recruitment, and professional environments.
+- [JasonLovesDoggo/PartnerEdu](https://github.com/JasonLovesDoggo/PartnerEdu) ★0 · CSS · NOASSERTION — Submission for FBLA 2024 Coding & Programming Event - by Jason Cameron, Chelsea Wong, and Nirvan Rabbani (Canadian National Finalists!)
+- [jonathantompson/bullet3](https://github.com/jonathantompson/bullet3) ★0 · C++ · NOASSERTION — Bullet Physics SDK: real-time collision detection and multi-physics simulation for VR, games, visual effects, robotics, machine learning ...
+- [jonathantompson/ravens](https://github.com/jonathantompson/ravens) ★0 · — · Apache-2.0 — Train robotic agents to learn pick and place with deep learning for vision-based manipulation in PyBullet. Transporter Nets, CoRL 2020.
+- [OpenSourceSimon/Study-Tools](https://github.com/OpenSourceSimon/Study-Tools) ★0 · — · MIT
+- [wb14123/lectures](https://github.com/wb14123/lectures) ★0 · — · — — Oxford Deep NLP 2017 course
+
+## REA (Recon & Security) (5)
+
+- [yogeshojha/rengine](https://github.com/yogeshojha/rengine) ★9036 · Python · GPL-3.0 — reNgine is an automated reconnaissance framework for web applications with a focus on highly configurable streamlined recon process via E...
+- [ruvnet/hackerone](https://github.com/ruvnet/hackerone) ★20 · TypeScript · MIT — 🛡️ HackerOne meta-harness for AI agents — defender-side triage (dedupe, CVSS scoring, scope-check) AND researcher-side recon (scope analy...
+- [Anil-matcha/awesome-gemini-4-carbon](https://github.com/Anil-matcha/awesome-gemini-4-carbon) ★2 · — · MIT — Curated, source-linked list for Gemini 4 Carbon: benchmarks, pricing, access, safety, official sources
+- [honwee/dsh-plugin-mynah](https://github.com/honwee/dsh-plugin-mynah) ★2 · TypeScript · MIT — Give your DeepSeek Harness agent a talking face: drive a Mynah realtime digital human (speak, interrupt, sessions, channels, knowledge ba...
+- [Anil-matcha/Gemini-4-Carbon-API](https://github.com/Anil-matcha/Gemini-4-Carbon-API) ★1 · — · MIT — Muapi Gemini 4 Carbon API guide: Carbon vs Argon comparison, reasoning_effort, pricing, and runnable curl, Python and JavaScript examples.
+
+## Harness Engineering (45)
+
+- [itsdecodingai/building-a-coding-agent-from-scratch-course](https://github.com/itsdecodingai/building-a-coding-agent-from-scratch-course) ★1439 · Python · Apache-2.0 — Learn harness engineering by building Claude Code from scratch. Free, open-source course: 8 articles, 6 videos, 1 codebase.
+- [jonathantompson/ModelFit](https://github.com/jonathantompson/ModelFit) ★125 · C++ · GPL-3.0 — This is the offline fitting portion of my paper: "Real-Time Continuous Pose Recovery of Human Hands Using Convolutional Networks"
+- [jonathantompson/jtorch](https://github.com/jonathantompson/jtorch) ★59 · C++ · BSD-2-Clause — An OpenCL Torch Utility Library
+- [jonathantompson/torchzlib](https://github.com/jonathantompson/torchzlib) ★29 · C · — — A utility library for zlib compression / decompression of Torch7 tensors.
+- [Mininglamp-OSS/octo-speech](https://github.com/Mininglamp-OSS/octo-speech) ★26 · Go · Apache-2.0 — Intelligent speech-to-text microservice for OCTO — multi-engine ASR (Gemini, GPT, Qwen) with context-aware correction, vocabulary managem...
+- [Kushaal-k/Tessera](https://github.com/Kushaal-k/Tessera) ★23 · TypeScript · MIT — An open-source collaborative developer sandbox. Features real-time CRDT synchronization and secure remote code execution for human-AI pai...
+- [jonathantompson/icp](https://github.com/jonathantompson/icp) ★21 · C++ · GPL-3.0 — An ICP library with Matlab bindings
+- [jonathantompson/ik](https://github.com/jonathantompson/ik) ★12 · C++ · — — A inverse kinematics library
+- [jonathantompson/KinectHands](https://github.com/jonathantompson/KinectHands) ★9 · C++ · —
+- [jonathantompson/drlim_example](https://github.com/jonathantompson/drlim_example) ★7 · Lua · — — A very simple DRLIM torch example
+- [jonathantompson/matlabnoise](https://github.com/jonathantompson/matlabnoise) ★6 · C++ · —
+- [jonathantompson/torchzfp](https://github.com/jonathantompson/torchzfp) ★6 · C · — — A utility library for zfp compression / decompression of Torch7 float tensors.
+- [jonathantompson/geiger_facedetector](https://github.com/jonathantompson/geiger_facedetector) ★5 · Lua · — — A short torch7-based face detector for Davi Geiger's Spring 2014 class
+- [jonathantompson/jtil](https://github.com/jonathantompson/jtil) ★5 · C++ · GPL-3.0 — Jonathan's Utility Library
+- [jonathantompson/FluidNet](https://github.com/jonathantompson/FluidNet) ★2 · Lua · NOASSERTION — Accelerating Eulerian Fluid Simulation With Convolutional Networks
+- [jonathantompson/jcl](https://github.com/jonathantompson/jcl) ★2 · C++ · GPL-3.0 — Jonathan's OpenCL Wrapper
+- [jonathantompson/hungrybee](https://github.com/jonathantompson/hungrybee) ★1 · C# · — — Automatically exported from code.google.com/p/hungrybee
+- [jonathantompson/jonathantompson.github.io](https://github.com/jonathantompson/jonathantompson.github.io) ★1 · HTML · CC-BY-4.0 — Jonathan Tompson's website
+- [jonathantompson/matlabobj](https://github.com/jonathantompson/matlabobj) ★1 · C++ · —
+- [jonathantompson/obbdetection](https://github.com/jonathantompson/obbdetection) ★1 · C++ · — — Automatically exported from code.google.com/p/obbdetection
+- [jonathantompson/prenderer](https://github.com/jonathantompson/prenderer) ★1 · C · GPL-3.0 — A Pretty OpenGL Renderer
+- [jonathantompson/aloha](https://github.com/jonathantompson/aloha) ★0 · Python · MIT
+- [jonathantompson/clothsim](https://github.com/jonathantompson/clothsim) ★0 · C · — — Automatically exported from code.google.com/p/clothsim
+- [jonathantompson/cudnn.torch](https://github.com/jonathantompson/cudnn.torch) ★0 · Lua · BSD-2-Clause — Torch-7 FFI bindings for NVIDIA CuDNN
+- [jonathantompson/cunn](https://github.com/jonathantompson/cunn) ★0 · Cuda · NOASSERTION
+- [jonathantompson/cutorch](https://github.com/jonathantompson/cutorch) ★0 · Cuda · NOASSERTION — A CUDA backend for Torch7
+- [jonathantompson/demos](https://github.com/jonathantompson/demos) ★0 · Lua · — — Demos and tutorials around Torch7.
+- [jonathantompson/fbcunn](https://github.com/jonathantompson/fbcunn) ★0 · C++ · NOASSERTION — Facebook's extensions to torch/cunn.
+- [jonathantompson/fbnn](https://github.com/jonathantompson/fbnn) ★0 · Lua · NOASSERTION — Facebook's extensions to torch/nn.
+- [jonathantompson/gnuplot](https://github.com/jonathantompson/gnuplot) ★0 · Lua · NOASSERTION
+- [jonathantompson/image](https://github.com/jonathantompson/image) ★0 · C · NOASSERTION — An Image toolbox for Torch.
+- [jonathantompson/jzmq](https://github.com/jonathantompson/jzmq) ★0 · C++ · — — A simple wrapper around zeromq
+- [jonathantompson/lua---nnx](https://github.com/jonathantompson/lua---nnx) ★0 · Lua · — — An extension to Torch7's nn package.
+- [jonathantompson/LuaGL](https://github.com/jonathantompson/LuaGL) ★0 · C · NOASSERTION — LuaGL 1.02 compatible with Torch7
+- [jonathantompson/manta](https://github.com/jonathantompson/manta) ★0 · C++ · NOASSERTION — fork of mantaflow (http://mantaflow.com/index.html)
+- [jonathantompson/nn](https://github.com/jonathantompson/nn) ★0 · Lua · NOASSERTION
+- [jonathantompson/nngraph](https://github.com/jonathantompson/nngraph) ★0 · Lua · NOASSERTION — Graph Computation for nn
+- [jonathantompson/optim](https://github.com/jonathantompson/optim) ★0 · Lua · NOASSERTION — A numeric optimization package for Torch.
+- [jonathantompson/physbam_public](https://github.com/jonathantompson/physbam_public) ★0 · C++ · — — A modified version of the public physbam repo to support using Cmake and newer Gcc compilers
+- [jonathantompson/qtlua](https://github.com/jonathantompson/qtlua) ★0 · — · — — Lua interface to QT library
+- [jonathantompson/qttorch](https://github.com/jonathantompson/qttorch) ★0 · — · —
+- [jonathantompson/threads](https://github.com/jonathantompson/threads) ★0 · Lua · NOASSERTION — Threads for Lua and LuaJIT. Transparent exchange of data between threads is allowed thanks to torch serialization.
+- [jonathantompson/torch7](https://github.com/jonathantompson/torch7) ★0 · — · NOASSERTION
+- [jonathantompson/unified_tracking_benchmark](https://github.com/jonathantompson/unified_tracking_benchmark) ★0 · MATLAB · — — An easy-to-use tool for evaluating tracking algorithms on many different benchmarks like OTB and Temple-Color
+- [jonathantompson/xlua](https://github.com/jonathantompson/xlua) ★0 · — · — — A set of useful functions to extend Lua (string, table, ...).
+
+## Cross-Check Agent (1)
+
+- [orailnoor/cross-platform-llm-client](https://github.com/orailnoor/cross-platform-llm-client) ★3000 · C++ · MIT — A unified cross-platform AI client supporting seamless transitions between standard cloud APIs and on-device, offline execution of custom...
+
+## Emotion AI (2)
+
+- [atulapra/Emotion-detection](https://github.com/atulapra/Emotion-detection) ★1359 · Python · MIT — Real-time Facial Emotion Detection using deep learning
+- [shahnitav/Real-Time-Emotion-Recognition-Based-Music-Player](https://github.com/shahnitav/Real-Time-Emotion-Recognition-Based-Music-Player) ★15 · Python · — — Uses a CNN Model of 63.2% Accuracy to recognize emotion of a human from a live feed of a webcam and then using the result from that playi...
+
+## Define / Design (1)
+
+- [abdiraimov-otabek/dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill) ★1708 · Shell · MIT — A Claude Code skill for clean, honest dashboard UI: KPI tiles, charts, date pickers, ranked lists, states, layouts and a screenshot QA pa...
+
+## Featured & Alternative Apps (61)
+
+- [ollama/ollama](https://github.com/ollama/ollama) ★191602 · Go · MIT · **TRENDING** — Get up and running with Inkling, Kimi, GLM, MiniMax, DeepSeek, gpt-oss, Qwen, Gemma and other models.
+- [open-webui/open-webui](https://github.com/open-webui/open-webui) ★162242 · Svelte · NOASSERTION — User-friendly AI Interface (Supports Ollama, OpenAI API, ...)
+- [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) ★153402 · Python · GPL-3.0 · **CANDIDATE** — The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in th...
+- [storytold/photocraft](https://github.com/storytold/photocraft) ★86301 · Rust · Apache-2.0 · **TRENDING** — PhotoCraft: An open-source photo editor written from scratch in pure Rust
+- [toeverything/AFFiNE](https://github.com/toeverything/AFFiNE) ★83373 · TypeScript · NOASSERTION — There can be more than Notion and Miro. AFFiNE(pronounced [ə‘fain]) is a next-gen knowledge base that brings planning, sorting and creati...
+- [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) ★64849 · TypeScript · BSD-3-Clause — Chrome DevTools for coding agents
+- [alibaba/open-code-review](https://github.com/alibaba/open-code-review) ★62125 · Go · Apache-2.0 — Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, pre...
+- [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) ★45252 · Python · MIT · **TRENDING** — The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
+- [meta/astryx](https://github.com/meta/astryx) ★38046 · TypeScript · MIT — An open source design system that's fully customizable and agent ready
+- [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) ★31887 · — · Apache-2.0 — Keep your coding agent up to date with the latest web best practices
+- [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) ★19081 · TypeScript · Apache-2.0 — A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibili...
+- [Wan-Video/Wan2.1](https://github.com/Wan-Video/Wan2.1) ★17835 · Python · Apache-2.0 · **CANDIDATE** — Wan: Open and Advanced Large-Scale Video Generative Models
+- [backnotprop/plannotator](https://github.com/backnotprop/plannotator) ★17832 · TypeScript · Apache-2.0 — The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review, decision inbox, share with team, and send...
+- [lllyasviel/FramePack](https://github.com/lllyasviel/FramePack) ★17594 · Python · Apache-2.0 · **CANDIDATE** — Lets make video diffusion practical!
+- [altic-dev/FluidVoice](https://github.com/altic-dev/FluidVoice) ★13840 · Swift · GPL-3.0 — Fastest and only macOS Dictation app with most accurate on-device STT and custom trained AI cleanup model. Windows, iOS, Android, Linux -...
+- [Lightricks/LTX-Video](https://github.com/Lightricks/LTX-Video) ★11861 · Python · Apache-2.0 · **CANDIDATE** — Official repository for LTX-Video
+- [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) ★11319 · Python · MIT — Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading str...
+- [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts) ★10748 · Python · MIT · **CANDIDATE** — A TTS that fits in your CPU (and pocket)
+- [coworkinc/mailflare](https://github.com/coworkinc/mailflare) ★9540 · TypeScript · AGPL-3.0 — Email and Workspace, open-source for Professionals and Teams
+- [n8n-io/nod](https://github.com/n8n-io/nod) ★8092 · TypeScript · Apache-2.0 — Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks befo...
+- [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) ★7831 · Python · MIT — Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR, baking, ri...
+- [open-webui/open-terminal](https://github.com/open-webui/open-terminal) ★3825 · Python · MIT — A remote machine API 👾
+- [anshpay/simbox](https://github.com/anshpay/simbox) ★3797 · Python · MIT — Open-source execution fabric for mobile & Apple development: Linux x86sim/KVM/Android, outbound Mac/device mesh, policy routing, .simtrac...
+- [datascale-ai/opentalking](https://github.com/datascale-ai/opentalking) ★3557 · Python · Apache-2.0 — OpenTalking: An industrial-grade open-source AI digital human framework that supports real-time conversation, private deployment, and plu...
+- [open-webui/desktop](https://github.com/open-webui/desktop) ★3478 · Svelte · AGPL-3.0 — Open WebUI Desktop 🌐
+- [datascale-ai/data_engineering_book](https://github.com/datascale-ai/data_engineering_book) ★1429 · Python · MIT — 大模型数据工程：架构、算法及项目实战
+- [open-webui/openapi-servers](https://github.com/open-webui/openapi-servers) ★1087 · Python · MIT — OpenAPI Tool Servers
+- [VonHoltenCodes/SlowBooks-Pro-2026](https://github.com/VonHoltenCodes/SlowBooks-Pro-2026) ★955 · Python · NOASSERTION · resolved-from-truncated-link — Free, source-available accounting: double-entry bookkeeping, invoicing, US payroll, inventory, bank feeds - desktop app with built-in mul...
+- [open-webui/docs](https://github.com/open-webui/docs) ★954 · JavaScript · — — https://docs.openwebui.com
+- [datascale-ai/inksight](https://github.com/datascale-ai/inksight) ★863 · Python · MIT — A calm e-ink desk companion with one website for flashing, configuration, preview, and discovering new modes.
+- [agentnativeinc/v2](https://github.com/agentnativeinc/v2) ★848 · Go · MIT — Version control for video projects made with coding agents
+- [open-webui/computer](https://github.com/open-webui/computer) ★775 · Python · NOASSERTION — Your Computer. Anywhere.
+- [EricTechPro/jarvis](https://github.com/EricTechPro/jarvis) ★683 · JavaScript · AGPL-3.0 — Talk to your computer like Jarvis. It sees your screen, points, draws, clicks and calls tools, all grounded in your second brain.
+- [open-webui/oikb](https://github.com/open-webui/oikb) ★456 · Python · MIT — Sync anything to Open WebUI Knowledge Bases
+- [open-webui/helm-charts](https://github.com/open-webui/helm-charts) ★298 · Go Template · —
+- [open-webui/tether](https://github.com/open-webui/tether) ★290 · TypeScript · NOASSERTION — The desktop companion for Open WebUI.
+- [open-webui/extension](https://github.com/open-webui/extension) ★181 · Svelte · — — Deprecated; Please use https://github.com/open-webui/desktop instead
+- [open-webui/terminals](https://github.com/open-webui/terminals) ★157 · Python · NOASSERTION — Machines API (Terminals) is the enterprise machine orchestration layer.
+- [open-webui/bot](https://github.com/open-webui/bot) ★120 · Python · MIT — Deprecated; Please use https://github.com/open-webui/oix instead
+- [open-webui/functions](https://github.com/open-webui/functions) ★72 · Python · —
+- [open-webui/cookbook](https://github.com/open-webui/cookbook) ★55 · Jupyter Notebook · — — we're cooking
+- [datascale-ai/omnirt](https://github.com/datascale-ai/omnirt) ★44 · Python · MIT — Multimodal generation inference framework for the digital-human chain
+- [open-webui/assistant](https://github.com/open-webui/assistant) ★30 · TypeScript · — — No longer actively being worked on, Please use https://github.com/open-webui/extension instead
+- [open-webui/llama-cpp-runner](https://github.com/open-webui/llama-cpp-runner) ★30 · Python · MIT
+- [open-webui/benchmark](https://github.com/open-webui/benchmark) ★27 · Python · MIT
+- [open-webui/community-platform](https://github.com/open-webui/community-platform) ★20 · — · —
+- [datascale-ai/bizradar](https://github.com/datascale-ai/bizradar) ★15 · Python · MIT — BizRadar
+- [open-webui/scripts](https://github.com/open-webui/scripts) ★15 · Python · AGPL-3.0
+- [YouBTech01/AI-Email-Automation-Agent](https://github.com/YouBTech01/AI-Email-Automation-Agent) ★14 · Python · —
+- [datascale-ai/lerobot_sim_lab](https://github.com/datascale-ai/lerobot_sim_lab) ★12 · Python · Apache-2.0
+- [open-webui/oix](https://github.com/open-webui/oix) ★12 · Python · MIT
+- [open-webui/monitor](https://github.com/open-webui/monitor) ★7 · — · AGPL-3.0
+- [open-webui/display](https://github.com/open-webui/display) ★6 · Python · AGPL-3.0
+- [open-webui/link](https://github.com/open-webui/link) ★5 · — · — — link.openwebui.com
+- [open-webui/tests](https://github.com/open-webui/tests) ★5 · Python · BSD-3-Clause
+- [datascale-ai/agentic_rl_book](https://github.com/datascale-ai/agentic_rl_book) ★4 · — · Apache-2.0 — agentic rl book
+- [datascale-ai/engineering-agentic-ai-systems-book](https://github.com/datascale-ai/engineering-agentic-ai-systems-book) ★4 · Python · MIT — 从大语言模型到现实世界智能体
+- [open-webui/.github](https://github.com/open-webui/.github) ★4 · — · —
+- [datascale-ai/datasmith](https://github.com/datascale-ai/datasmith) ★2 · Python · MIT — datasmith
+- [entbappy/Travel-Tourism-Customer-Support-Multi-Agent-System](https://github.com/entbappy/Travel-Tourism-Customer-Support-Multi-Agent-System) ★2 · Python · Apache-2.0
+- [datascale-ai/.github](https://github.com/datascale-ai/.github) ★0 · — · Apache-2.0
+
+## Featured Repos (curated) (25)
+
+- [jingyaogong/minimind](https://github.com/jingyaogong/minimind) ★77944 · Python · Apache-2.0 — 🧠 两小时从 0 训出你的 64M 大模型。Train your own 64M LLM from scratch in 2 hours.
+- [dani-garcia/vaultwarden](https://github.com/dani-garcia/vaultwarden) ★73394 · Rust · AGPL-3.0 — Unofficial Bitwarden compatible server written in Rust, formerly known as bitwarden_rs
+- [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) ★70316 · JavaScript · NOASSERTION — God's Eye View: a spy satellite simulator in your browser, except the data is real. Live open source spatial intelligence on a photoreali...
+- [twentyhq/twenty](https://github.com/twentyhq/twenty) ★62816 · TypeScript · NOASSERTION — The open alternative to Salesforce, designed for AI.
+- [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) ★61911 · Python · MIT — Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 250,000+ scientists worldwide. 177 ready-to-use ...
+- [TryGhost/Ghost](https://github.com/TryGhost/Ghost) ★56106 · TypeScript · MIT — Independent technology for modern publishing, memberships, subscriptions and newsletters.
+- [THU-MAIC/OpenMAIC](https://github.com/THU-MAIC/OpenMAIC) ★49445 · TypeScript · MIT — Open Multi-Agent Interactive Classroom — Get an immersive, multi-agent learning experience in just one click
+- [omacom/omarchy](https://github.com/omacom/omarchy) ★49106 · Shell · MIT — Beautiful, Modern & Opinionated Linux
+- [chatwoot/chatwoot](https://github.com/chatwoot/chatwoot) ★42009 · Ruby · NOASSERTION — Open-source live-chat, email support, omni-channel desk. An alternative to Intercom, Zendesk, Salesforce Service Cloud etc. 🔥💬
+- [umami-software/umami](https://github.com/umami-software/umami) ★41085 · TypeScript · MIT — Umami is a privacy-first web and product analytics platform. Traffic, campaigns, behavior, conversions, and revenue in one place. No cook...
+- [nextcloud/server](https://github.com/nextcloud/server) ★38059 · PHP · AGPL-3.0 — ☁️ Nextcloud server, a safe home for all your data
+- [google-research/timesfm](https://github.com/google-research/timesfm) ★36707 · Python · Apache-2.0 — TimesFM (Time Series Foundation Model) is a pretrained time-series foundation model developed by Google Research for time-series forecast...
+- [Twigpine/openclaude](https://github.com/Twigpine/openclaude) ★34890 · TypeScript · NOASSERTION — Open terminal for any LLM
+- [every-app/open-seo](https://github.com/every-app/open-seo) ★31558 · TypeScript · MIT — Open source alternative to Semrush and Ahrefs
+- [CapSoftware/Cap](https://github.com/CapSoftware/Cap) ★27182 · Rust · NOASSERTION — Open source Loom alternative. Beautiful, shareable screen recordings.
+- [languagetool-org/languagetool](https://github.com/languagetool-org/languagetool) ★15418 · Java · LGPL-2.1 — Style and Grammar Checker for 25+ Languages
+- [JetBrains/go-modern-guidelines](https://github.com/JetBrains/go-modern-guidelines) ★4061 · Go · Apache-2.0 — Help AI coding agents write modern Go
+- [bugcrowd/bugcrowd_university](https://github.com/bugcrowd/bugcrowd_university) ★2822 · — · CC-BY-4.0 — Open source education content for the researcher community
+- [nwuzmedoutlook/university](https://github.com/nwuzmedoutlook/university) ★1247 · — · Apache-2.0 — :octocat:120+国内高校课程资源纯手工整理，欢迎补充、修订
+- [Kayforkind/reimagine-it](https://github.com/Kayforkind/reimagine-it) ★221 · JavaScript · MIT — Kayforkind Content-Derived Design CLI. HTML in, standalone HTML out from the source's own nouns, dates, numbers, and colors. Not the reim...
+- [EfficientStreet/youtube-subscriptions-ingest](https://github.com/EfficientStreet/youtube-subscriptions-ingest) ★192 · Python · MIT — Pull YouTube subscription metadata into a real cross-linked knowledge graph in your second-brain vault
+- [timharris707/modeldeck](https://github.com/timharris707/modeldeck) ★123 · JavaScript · NOASSERTION — macOS menu bar app that tracks usage limits across all your Claude Code and Codex CLI accounts — live "% left" meters per rate-limit wind...
+- [templetongroup/radiant](https://github.com/templetongroup/radiant) ★122 · JavaScript · MIT — A local coding harness for Mac. Chat with coding agents across cloud and local models, watch every tool call in a live activity feed, and...
+- [sulabhdubey/rta-smriti-brain](https://github.com/sulabhdubey/rta-smriti-brain) ★110 · Python · MIT — Local-first, evidence-aware project memory for AI coding agents.
+- [Artistsyn/cortex_suite](https://github.com/Artistsyn/cortex_suite) ★87 · Rust · — — Local MCP servers that give coding agents a reliable project memory. quartz-ctx serves live code structure in 10 languages, cross-languag...
+
+## Trending (last 3 months) (93)
+
+- [codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x) ★571469 · Markdown · — · **TRENDING** — Master programming by recreating your favorite technologies from scratch.
+- [morluto/rea](https://github.com/morluto/rea) ★512539 · TypeScript · MIT · **TRENDING** — Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https...
+- [public-apis/public-apis](https://github.com/public-apis/public-apis) ★506611 · Python · MIT · **TRENDING** — A collective list of free APIs
+- [freeCodeCamp/freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp) ★460636 · TypeScript · BSD-3-Clause · **TRENDING** — freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for free.
+- [EbookFoundation/free-programming-books](https://github.com/EbookFoundation/free-programming-books) ★404450 · Python · CC-BY-4.0 · **TRENDING** — :books: Freely available programming books
+- [openclaw/openclaw](https://github.com/openclaw/openclaw) ★396925 · TypeScript · MIT · **TRENDING** — The AI that really does things. Any OS. Any Platform. The lobster way. 🦞
+- [nilbuild/developer-roadmap](https://github.com/nilbuild/developer-roadmap) ★374675 · TypeScript · NOASSERTION · **TRENDING** — Interactive roadmaps, guides and other educational content to help developers grow in their careers.
+- [jwasham/coding-interview-university](https://github.com/jwasham/coding-interview-university) ★366191 · — · CC-BY-SA-4.0 · **TRENDING** — A complete computer science study plan to become a software engineer.
+- [mattpocock/skills](https://github.com/mattpocock/skills) ★358492 · Shell · MIT · **TRENDING** — Skills for Real Engineers. Straight from my .agents directory.
+- [awesome-selfhosted/awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) ★350457 · — · NOASSERTION · **TRENDING** — A list of Free Software network services and web applications which can be hosted on your own servers
+- [vinta/awesome-python](https://github.com/vinta/awesome-python) ★342843 · Python · NOASSERTION · **TRENDING** — The definitive list that answers "I want to do X in Python, which tool should I use?"
+- [affaan-m/ECC](https://github.com/affaan-m/ECC) ★330288 · JavaScript · MIT · **TRENDING** — The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, C...
+- [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) ★301109 · TypeScript · MIT · **TRENDING** — DeepSeek Harness: Everything is a Plugin.
+- [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning) ★292451 · Python · MIT · **TRENDING** — Curated list of project-based tutorials
+- [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) ★276645 · Python · NOASSERTION · **TRENDING** — The agent that grows with you
+- [torvalds/linux](https://github.com/torvalds/linux) ★258099 · C · NOASSERTION · **TRENDING** — Linux kernel source tree
+- [react/react](https://github.com/react/react) ★251672 · JavaScript · MIT · **TRENDING** — The library for web and native user interfaces.
+- [anomalyco/opencode](https://github.com/anomalyco/opencode) ★236855 · Rust · MIT · **TRENDING** — The open source coding agent.
+- [TheAlgorithms/Python](https://github.com/TheAlgorithms/Python) ★227036 · Python · MIT · **TRENDING** — All Algorithms implemented in Python
+- [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) ★220474 · JavaScript · MIT · **TRENDING** — Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.
+- [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) ★218848 · Python · Unlicense · **TRENDING** — A feature-rich command-line audio/video downloader
+- [n8n-io/n8n](https://github.com/n8n-io/n8n) ★215731 · TypeScript · NOASSERTION · **TRENDING** — Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ in...
+- [ossu/computer-science](https://github.com/ossu/computer-science) ★214067 · HTML · MIT · **TRENDING** — 🎓 Path to a free self-taught education in Computer Science!
+- [anthropics/skills](https://github.com/anthropics/skills) ★212766 · Python · — · **TRENDING** — Public repository for Agent Skills
+- [microsoft/markitdown](https://github.com/microsoft/markitdown) ★204809 · Python · MIT · **TRENDING** — Python tool for converting files and office documents to Markdown.
+- [massgravel/Microsoft-Activation-Scripts](https://github.com/massgravel/Microsoft-Activation-Scripts) ★204735 · Batchfile · GPL-3.0 · **TRENDING** — Open-source Windows and Office activator featuring HWID, Ohook, TSforge, and Online KMS activation methods, along with advanced troublesh...
+- [avelino/awesome-go](https://github.com/avelino/awesome-go) ★202217 · Go · MIT · **TRENDING** — A curated list of awesome Go frameworks, libraries and software
+- [tensorflow/tensorflow](https://github.com/tensorflow/tensorflow) ★200375 · C++ · Apache-2.0 · **TRENDING** — An Open Source Machine Learning Framework for Everyone
+- [521xueweihan/HelloGitHub](https://github.com/521xueweihan/HelloGitHub) ★198777 · Python · — · **TRENDING** — :octocat: 分享 GitHub 上有趣、入门级的开源项目。Share interesting, entry-level open source projects on GitHub.
+- [microsoft/vscode](https://github.com/microsoft/vscode) ★194777 · TypeScript · MIT · **TRENDING** — Visual Studio Code
+- [ultraworkers/claw-code](https://github.com/ultraworkers/claw-code) ★194040 · Rust · MIT · **TRENDING** — An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention.
+- [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) ★191733 · Shell · MIT · **TRENDING** — 🙃 A delightful, community-driven framework for managing your zsh configuration. Built by 2,600+ contributors, with hundreds of plugins (g...
+- [Significant-Gravitas/AutoGPT](https://github.com/Significant-Gravitas/AutoGPT) ★188767 · Python · NOASSERTION · **TRENDING** — AutoGPT gives you a team of AI experts for research, content, sales, and operations. Use the managed platform or self-host with your own ...
+- [CyC2018/CS-Notes](https://github.com/CyC2018/CS-Notes) ★186749 · JavaScript · — · **TRENDING** — :books: 技术面试必备基础知识、Leetcode、计算机操作系统、计算机网络、系统设计
+- [getify/You-Dont-Know-JS](https://github.com/getify/You-Dont-Know-JS) ★184841 · — · NOASSERTION · **TRENDING** — A book series (2 published editions) on the JS language.
+- [flutter/flutter](https://github.com/flutter/flutter) ★181884 · Dart · BSD-3-Clause · **TRENDING** — Flutter makes it easy and fast to build beautiful apps for mobile and beyond
+- [f/prompts.chat](https://github.com/f/prompts.chat) ★181663 · MDX · NOASSERTION · **TRENDING** — f.k.a. Awesome ChatGPT Prompts. Share, discover, and collect prompts from the community. Free and open source — self-host for your organi...
+- [github/gitignore](https://github.com/github/gitignore) ★176903 · — · CC0-1.0 · **TRENDING** — A collection of useful .gitignore templates
+- [twbs/bootstrap](https://github.com/twbs/bootstrap) ★175689 · JavaScript · MIT · **TRENDING** — The most popular HTML, CSS, and JavaScript framework for developing responsive, mobile first projects on the web.
+- [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ★173736 · Python · MIT · **TRENDING** — An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.
+- [huggingface/transformers](https://github.com/huggingface/transformers) ★170413 · Python · Apache-2.0 · **TRENDING** — 🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models...
+- [clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) ★168072 · Rust · GPL-3.0 · **TRENDING** — A modern GUI client based on Tauri, designed to run in Windows, macOS and Linux for tailored proxy experience
+- [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) ★165524 · Python · Apache-2.0 · **TRENDING** — Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cu...
+- [farion1231/cc-switch](https://github.com/farion1231/cc-switch) ★164431 · Rust · MIT · **TRENDING** — A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io
+- [langgenius/dify](https://github.com/langgenius/dify) ★163819 · Python · NOASSERTION · **TRENDING** — Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self...
+- [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) ★81630 · Dart · AGPL-3.0 · **TRENDING** — dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。
+- [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) ★67044 · Python · NOASSERTION · **TRENDING** — Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.
+- [storytold/craft-anything](https://github.com/storytold/craft-anything) ★56369 · Rust · Apache-2.0 · **TRENDING** — Craft Anything: understand how any software works, and craft your own.
+- [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) ★54793 · Go · AGPL-3.0 · **TRENDING** — ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-...
+- [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) ★40231 · Rust · GPL-3.0 · **TRENDING** — A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server
+- [KnifeLemon/Filee](https://github.com/KnifeLemon/Filee) ★39991 · C# · MIT · **TRENDING** — Free, open-source file converter. Convert 300+ formats offline by drag & drop — images, PDF, Word, Excel, PowerPoint, HWP/HWPX, video, au...
+- [Ray-lea/Argus](https://github.com/Ray-lea/Argus) ★39760 · Rust · AGPL-3.0 · **TRENDING** — 现代 Windows 任务管理器 · A modern task manager for Windows, built with Rust and GPUI Kit.
+- [heydamir/unslop](https://github.com/heydamir/unslop) ★34308 · JavaScript · CC-BY-4.0 · **TRENDING** — A Claude skill that turns vibecoded, AI-looking UI into a designed interface
+- [anthropics/rattle](https://github.com/anthropics/rattle) ★33759 · Rust · Apache-2.0 · **TRENDING**
+- [google-research/harness2](https://github.com/google-research/harness2) ★33741 · Python · Apache-2.0 · **TRENDING**
+- [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) ★33274 · JavaScript · MIT · **TRENDING** — An agent skill for creating detailed, interactive isometric illustrations of real-world machines and complex systems. Generates polished ...
+- [Koimsurai/Arke](https://github.com/Koimsurai/Arke) ★28579 · Rust · AGPL-3.0 · **TRENDING** — A fast, beautiful file explorer for Windows that never makes you wait. Built with Rust and GPUI.
+- [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) ★28261 · Python · Apache-2.0 · **TRENDING** — DeepInfer: High-performance, large-scale inference framework for DeepSeek models
+- [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) ★27520 · Rust · GPL-3.0 · **TRENDING** — misterdownloadmanager: The ultimate open-source, clean-room download manager written from scratch in pure Rust for Windows, Mac, and Linux
+- [deepseek-ai/dsh-superagent-prototype](https://github.com/deepseek-ai/dsh-superagent-prototype) ★25801 · TypeScript · MIT · **TRENDING** — Towards a More Autonomous Agent System
+- [twobirdsfly/Hentai-Park](https://github.com/twobirdsfly/Hentai-Park) ★25563 · TypeScript · AGPL-3.0 · **TRENDING** — 跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放、订阅追更、离线下载与隐私保护 | Cross-platform adult content client for images, videos, asmr, novels and g...
+- [the-shop/mitnc](https://github.com/the-shop/mitnc) ★25458 · — · NOASSERTION · **TRENDING** — MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC
+- [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) ★24999 · C · — · **TRENDING** — Your GeForce runs AI at half speed. This fixes it for 20/30/40 series cards. Up to 2× FP16 / BF16 / TF32 tensor throughput
+- [storytold/pdfcraft](https://github.com/storytold/pdfcraft) ★24652 · Rust · Apache-2.0 · **TRENDING** — PdfCraft: An open-source PDF reader and editor written from scratch in pure Rust
+- [gelenmedya/rustyfiles](https://github.com/gelenmedya/rustyfiles) ★24258 · Rust · MIT · **TRENDING** — A fast file manager for Windows and macOS that never freezes: tabs, dual panes, archives as folders, Quick Look-style previews. A File Ex...
+- [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft) ★23183 · Rust · Apache-2.0 · **TRENDING** — SolidCraft: an open-source parametric 3D CAD application built in pure Rust. Desktop, web, and automation through MCP.
+- [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) ★22400 · JavaScript · MIT · **TRENDING** — dsh-purge Community · DeepSeek Harness 社区维护版：宿主兼容、状态诊断、提示词管理、更新与本机备份回滚。基于小杨 / YuJunZhiXue 的 dsh-purge。
+- [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) ★22253 · Python · Apache-2.0 · **TRENDING** — Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向...
+- [openai/math](https://github.com/openai/math) ★22185 · Lean · Apache-2.0 · **TRENDING**
+- [tiann/iDroid](https://github.com/tiann/iDroid) ★21989 · C++ · GPL-3.0 · **TRENDING** — Run unmodified iOS natively on Android, in an ordinary app. Also iPadOS, macOS, watchOS and tvOS. No root, no emulation.
+- [janestreet/agent_skills](https://github.com/janestreet/agent_skills) ★21836 · — · MIT · **TRENDING** — Agent skills
+- [storytold/filmcraft](https://github.com/storytold/filmcraft) ★20410 · Rust · Apache-2.0 · **TRENDING** — FilmCraft: An open-source, nonlinear video editor written from scratch in pure Rust
+- [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) ★20218 · JavaScript · MIT · **TRENDING** — Turn an old Android phone into a desk panel and touch control deck for Windows, Linux and macOS: over 160 widgets and 35 templates for PC...
+- [storytold/wordcraft](https://github.com/storytold/wordcraft) ★19742 · Rust · Apache-2.0 · **TRENDING** — WordCraft: an open-source, clean-room word processor in pure Rust
+- [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness) ★19458 · TypeScript · AGPL-3.0 · **TRENDING** — Agent harness for learning difficult things.
+- [libracoder/kiri](https://github.com/libracoder/kiri) ★19383 · Rust · Apache-2.0 · **TRENDING** — Extremely Fast Docker-compatible container runtime for macOS, Windows, and Linux, with Linux machines, Kubernetes, and built-in HTTPS sha...
+- [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything) ★18541 · Rust · MIT · **TRENDING** — Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby...
+- [seedds/nxnative](https://github.com/seedds/nxnative) ★18270 · Objective-C · MIT · **TRENDING** — Switch games running natively on iPhone, iPad and Mac: an NSP folder becomes an unsigned IPA (NSO rewriter, Horizon HLE host, NVN→Metal)
+- [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote) ★18234 · C · AGPL-3.0 · **TRENDING** — The fastest remote desktop. 0.5 MB native host (macOS · Windows · Linux), ultra-low-latency, butter smooth, over Tailscale & LAN.
+- [yihui-dev/awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) ★18214 · — · MIT · **TRENDING** — A growing collection of viral videos made with Claude Opus 5.5 and the prompts behind them. Watch each original next to a live remake on ...
+- [HuhDept/WinRust](https://github.com/HuhDept/WinRust) ★17545 · Rust · Apache-2.0 · **TRENDING** — Windows shell replacement in Rust: taskbar, file manager, NTFS search, task manager, disk cleaner. One installer exe.
+- [storytold/lightcraft](https://github.com/storytold/lightcraft) ★17335 · Rust · Apache-2.0 · **TRENDING** — LightCraft: An open-source non-destructive photo editor written from scratch in pure Rust
+- [l0ng-ai/openidea](https://github.com/l0ng-ai/openidea) ★17324 · TypeScript · Apache-2.0 · **TRENDING** — Open-source IDE with a workspace for running coding agents in parallel. Code intelligence, debugger, Git, database and HTTP clients for 6...
+- [rokartur/rscode](https://github.com/rokartur/rscode) ★16490 · Rust · Apache-2.0 · **TRENDING** — Visual Studio Code, rebuilt in Rust
+- [horizon-rust/horizon](https://github.com/horizon-rust/horizon) ★16196 · Rust · LGPL-3.0 · **TRENDING** — Minecraft 26.4 rewritten in Rust.
+- [anomalyco/blood](https://github.com/anomalyco/blood) ★15621 · C · MIT · **TRENDING** — A stupidly fast language for building anything.
+- [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv) ★15555 · Kotlin · MIT · **TRENDING** — 给国产电视的一块干净桌面：参照 tvOS 设计的开源 Android TV 桌面，没有广告，开机自动接管。A tvOS-style launcher for Xiaomi, TCL and other China-market TVs.
+- [Minireel/HGhub](https://github.com/Minireel/HGhub) ★15416 · Rust · NOASSERTION · **TRENDING** — Plug-in media player
+- [anomalyco/rune](https://github.com/anomalyco/rune) ★15028 · Rust · MIT · **TRENDING** — Rune: Native UI framework
+- [microsoft/FreeHand](https://github.com/microsoft/FreeHand) ★14868 · Python · MIT · **TRENDING** — The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one b...
+- [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) ★14314 · JavaScript · MIT · **TRENDING** — 244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.
+- [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) ★14259 · TypeScript · MIT · **TRENDING** — Cinematic launch films and motion design from code, directed by your coding agent.
+- [HeyPuter/everything](https://github.com/HeyPuter/everything) ★13969 · JavaScript · MIT · **TRENDING** — We're rebuilding and open-sourcing the world’s software from scratch.
+
+## General Repositories (as provided) (458)
+
+- [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) ★13025 · Python · —
+- [Prince-Mendiratta/BotsApp](https://github.com/Prince-Mendiratta/BotsApp) ★5532 · TypeScript · GPL-3.0 — Your personal assistant, on WhatsApp! The most user friendly userbot for the platform!
+- [MiniMax-AI/minimax-code](https://github.com/MiniMax-AI/minimax-code) ★4185 · TypeScript · MIT — MiniMax Code: Delivering Intelligence Under Cost and Attention Constraints
+- [MiniMax-AI/MFlashKV](https://github.com/MiniMax-AI/MFlashKV) ★3517 · C++ · MIT
+- [MiniMax-AI/MiniMax-01](https://github.com/MiniMax-AI/MiniMax-01) ★3476 · Python · MIT — The official repo of MiniMax-Text-01 and MiniMax-VL-01, large-language-model & vision-language-model based on Linear Attention
+- [MiniMax-AI/MiniMax-M1](https://github.com/MiniMax-AI/MiniMax-M1) ★3183 · Python · Apache-2.0 — MiniMax-M1, the world's first open-weight, large-scale hybrid-attention reasoning model.
+- [MiniMax-AI/MiniMax-M2](https://github.com/MiniMax-AI/MiniMax-M2) ★2607 · — · NOASSERTION — MiniMax-M2, a model built for Max coding & agentic workflows.
+- [MiniMax-AI/MiniMax-M4](https://github.com/MiniMax-AI/MiniMax-M4) ★1376 · — · —
+- [MiniMax-AI/MiniMax-Music3](https://github.com/MiniMax-AI/MiniMax-Music3) ★1094 · — · —
+- [wb14123/couplet-dataset](https://github.com/wb14123/couplet-dataset) ★746 · Python · AGPL-3.0 — Dataset for couplets. 70万条对联数据库。
+- [elie222/learn-from-open-source](https://github.com/elie222/learn-from-open-source) ★715 · — · MIT — A list of open source projects to learn from
+- [MiniMax-AI/awesome-minimax-h3-integration](https://github.com/MiniMax-AI/awesome-minimax-h3-integration) ★660 · Python · — — MiniMax H3 Integrations, a community index of models, tools and projects for MiniMax H3 and MiniMax-H3-Image.
+- [MiniMax-AI/MiniMax-M2.5](https://github.com/MiniMax-AI/MiniMax-M2.5) ★591 · — · NOASSERTION
+- [MiniMax-AI/MSA](https://github.com/MiniMax-AI/MSA) ★527 · Python · MIT
+- [MiniMax-AI/VTP](https://github.com/MiniMax-AI/VTP) ★510 · Python · NOASSERTION — [ECCV 2026] Towards Scalable Pre-training of Visual Tokenizers for Generation
+- [MiniMax-AI/MiniMax-M3](https://github.com/MiniMax-AI/MiniMax-M3) ★508 · — · —
+- [Dokploy/mcp](https://github.com/Dokploy/mcp) ★460 · TypeScript · NOASSERTION — The Official MCP package for Dokploy
+- [MiniMax-AI/MiniMax-M2.7](https://github.com/MiniMax-AI/MiniMax-M2.7) ★370 · — · NOASSERTION
+- [Dokploy/templates](https://github.com/Dokploy/templates) ★242 · TypeScript · MIT — All the open source templates integrated to dokploy 🚀
+- [lipis/prettier-setup](https://github.com/lipis/prettier-setup) ★180 · JavaScript · MIT — Basic configuration for Prettier, ESLint and Husky.
+- [MiniMax-AI/Research](https://github.com/MiniMax-AI/Research) ★174 · TeX · NOASSERTION
+- [EricTechPro/match-me](https://github.com/EricTechPro/match-me) ★158 · TypeScript · —
+- [OpenIPC/sbc-groundstations](https://github.com/OpenIPC/sbc-groundstations) ★131 · Shell · MIT — sbc-groundstations
+- [MiniMax-AI/MiniMax-Coding-Plan-MCP](https://github.com/MiniMax-AI/MiniMax-Coding-Plan-MCP) ★104 · Python · MIT — Specialized MiniMax Model Context Protocol (MCP) server designed for coding-plan users, featuring AI-powered search and vision analysis A...
+- [OpenIPC/devourer](https://github.com/OpenIPC/devourer) ★89 · C · GPL-2.0 — The Realtek/MediaTek userspace Wi-Fi driver
+- [OpenIPC/divinus](https://github.com/OpenIPC/divinus) ★86 · C · MIT — Multi-platform open source streamer
+- [EricTechPro/awesome-claude-code-agents](https://github.com/EricTechPro/awesome-claude-code-agents) ★85 · — · — — EricTech curated list of awesome Claude Code Sub-Agents
+- [OpenIPC/fpv4win](https://github.com/OpenIPC/fpv4win) ★80 · C++ · GPL-3.0 — WiFi Broadcast FPV client for Windows platform
+- [OpenIPC/aviateur](https://github.com/OpenIPC/aviateur) ★75 · C · GPL-3.0 — Cross-platform OpenIPC FPV ground station for Linux/Windows/macOS
+- [OpenIPC/msposd](https://github.com/OpenIPC/msposd) ★65 · C · GPL-3.0 — OpenIPC implementation of MSP Displayport OSD for INAV/Betaflight/ArduPilot
+- [MiniMax-AI/MiniMax-Provider-Verifier](https://github.com/MiniMax-AI/MiniMax-Provider-Verifier) ★59 · Python · MIT — MiniMax-Provider-Verifier offers a rigorous, vendor-agnostic way to verify whether third-party deployments of the Minimax M2 model are co...
+- [Dokploy/website](https://github.com/Dokploy/website) ★52 · TypeScript · MIT — Website & Docs Monorepo
+- [OpenIPC/configurator](https://github.com/OpenIPC/configurator) ★48 · Visual Basic .NET · MIT — Configurator for setting up OpenIPC FPV and URLLC devices
+- [OpenIPC/companion](https://github.com/OpenIPC/companion) ★46 · C# · — — An official multi-platform configuration tool for OpenIPC cameras, built using Avalonia UI.
+- [MiniMax-AI/mini-vela](https://github.com/MiniMax-AI/mini-vela) ★45 · Python · —
+- [MiniMax-AI/Finance-Last-Exam](https://github.com/MiniMax-AI/Finance-Last-Exam) ★44 · HTML · MIT
+- [OpenIPC/waybeam](https://github.com/OpenIPC/waybeam) ★41 · C · MIT — Waybeam — standalone H.265 encoder, RTP streamer and camera-side daemon for FPV camera SoCs
+- [OpenIPC/wfb-ng-openwrt](https://github.com/OpenIPC/wfb-ng-openwrt) ★38 · Shell · GPL-3.0 — WFB-NG for OpenWrt
+- [MiniMax-AI/MiniMax-Code-Plugins](https://github.com/MiniMax-AI/MiniMax-Code-Plugins) ★37 · JavaScript · Apache-2.0 — Community registry and contribution toolkit for MiniMax Code plugins.
+- [OpenIPC/majestic-webui](https://github.com/OpenIPC/majestic-webui) ★36 · JavaScript · MIT — Web interface for OpenIPC firmware.
+- [EricTechPro/JobMatchAI](https://github.com/EricTechPro/JobMatchAI) ★32 · JavaScript · — — JobMatchAI automates job matching and evaluation processes using AI services (Deepseek & ChatGPT), and Google Sheets integration.
+- [elie222/bike-sharing](https://github.com/elie222/bike-sharing) ★31 · JavaScript · —
+- [OpenIPC/adaptive-link](https://github.com/OpenIPC/adaptive-link) ★31 · C · GPL-3.0 — Greg's Adaptive-Link - Files for OpenIPC camera and Radxa Zero 3w/e ground station
+- [OpenIPC/qemu-bench](https://github.com/OpenIPC/qemu-bench) ★29 · C · — — QEMU models of IP-camera, DVR/NVR and STB SoCs — HiSilicon, Goke, Xiongmai, Anyka, SigmaStar, Novatek; boots unmodified OpenIPC and vendo...
+- [wb14123/del_gmail](https://github.com/wb14123/del_gmail) ★29 · Python · — — Python script to delete mails from Gmail that match a keyword
+- [elie222/hi-new](https://github.com/elie222/hi-new) ★27 · TypeScript · Apache-2.0
+- [lipis/fix-the-web](https://github.com/lipis/fix-the-web) ★27 · — · — — Let's fix it together.. One line at a time!
+- [wb14123/bard](https://github.com/wb14123/bard) ★26 · Java · — — A Java web framework that is easy to use, easy to extend.
+- [wb14123/rss_brain_release](https://github.com/wb14123/rss_brain_release) ★21 · Scala · NOASSERTION — Source code of RSS Brain: https://www.rssbrain.com/
+- [MiniMax-AI/Chip-First-Exam](https://github.com/MiniMax-AI/Chip-First-Exam) ★20 · Python · NOASSERTION
+- [MiniMax-AI/vllm](https://github.com/MiniMax-AI/vllm) ★17 · Python · Apache-2.0 — A high-throughput and memory-efficient inference and serving engine for LLMs
+- [OpenIPC/steam-groundstations](https://github.com/OpenIPC/steam-groundstations) ★16 · Python · MIT — OpenIPC Steam Deck Groundstation
+- [EricTechPro/ai-job-automation](https://github.com/EricTechPro/ai-job-automation) ★15 · Python · —
+- [MiniMax-AI/vercel-minimax-ai-provider](https://github.com/MiniMax-AI/vercel-minimax-ai-provider) ★15 · TypeScript · Apache-2.0 — minimax-ai-provider is a community provider that use minimax-m2 to provide language model support for the AI SDK.
+- [OpenIPC/fpv-presets](https://github.com/OpenIPC/fpv-presets) ★15 · JavaScript · — — Presets for configuring OpenIPC FPV systems
+- [wb14123/reddit-desktop](https://github.com/wb14123/reddit-desktop) ★15 · JavaScript · GPL-3.0 — Reddit client for big screen.
+- [wb14123/tax_counter](https://github.com/wb14123/tax_counter) ★15 · Python · — — Count individual income tax in China. 2019个人所得税计算器。
+- [elie222/awesome-mcp-servers](https://github.com/elie222/awesome-mcp-servers) ★14 · — · MIT — A collection of MCP servers.
+- [EricTechPro/fitbox](https://github.com/EricTechPro/fitbox) ★14 · TypeScript · —
+- [AnubhavChaturvedi-GitHub/github-agent](https://github.com/AnubhavChaturvedi-GitHub/github-agent) ★13 · JavaScript · NOASSERTION — A chat page for your GitHub account that runs in the browser: list and create repositories, open issues, push files. Built with React and...
+- [EricTechPro/Bank-Statement-OCR](https://github.com/EricTechPro/Bank-Statement-OCR) ★13 · TypeScript · — — An App that uses Gemini OCR to extract bank statements to CSV
+- [OpenIPC/ak3918ev200](https://github.com/OpenIPC/ak3918ev200) ★13 · C · MIT — Reverse engineering of the AK3918EV200 ISP: tools, logs, and decompiled analysis to document ioctl mappings, payloads, and initialization...
+- [elie222/fine-tune-gpt-3.5-turbo](https://github.com/elie222/fine-tune-gpt-3.5-turbo) ★12 · TypeScript · —
+- [MiniMax-AI/minimax-desgin-plugin](https://github.com/MiniMax-AI/minimax-desgin-plugin) ★12 · TypeScript · —
+- [elie222/tiptap-example](https://github.com/elie222/tiptap-example) ★11 · TypeScript · —
+- [OpenIPC/defib](https://github.com/OpenIPC/defib) ★11 · Python · MIT — Universal camera recovery tool - shocking dead devices back to life
+- [OpenIPC/onvif-tt](https://github.com/OpenIPC/onvif-tt) ★11 · HTML · MIT — Open-source, headless, CI- and AI-friendly ONVIF conformance test tool
+- [suryakunju/ai-with-surya](https://github.com/suryakunju/ai-with-surya) ★11 · — · — — Prompts, skills and templates from the AI with Surya YouTube channel. Real work with AI, explained simply.
+- [wb14123/scala2grpc](https://github.com/wb14123/scala2grpc) ★11 · Scala · AGPL-3.0 — A SBT plugin to make it non-invasive to use gRPC with Scala.
+- [OpenIPC/pyosd](https://github.com/OpenIPC/pyosd) ★10 · Python · MIT — OSD python app to run on MacOS
+- [OpenIPC/vigil](https://github.com/OpenIPC/vigil) ★10 · C · GPL-3.0 — Open DVR/NVR application for cheap recorder hardware on OpenIPC: one hardware-agnostic code base for HiSilicon, Rockchip and more
+- [wb14123/twitter2mastodon](https://github.com/wb14123/twitter2mastodon) ★10 · Python · — — A tool to import posts from Twitter to Mastodon
+- [Dokploy/production-example](https://github.com/Dokploy/production-example) ★9 · Dockerfile · MIT
+- [elie222/directories](https://github.com/elie222/directories) ★9 · — · — — The Cursor & Windsurf community, find rules and MCPs
+- [elie222/tinybird-example](https://github.com/elie222/tinybird-example) ★9 · TypeScript · — — Set up a Tinybird Next.js project
+- [elie222/website-checker](https://github.com/elie222/website-checker) ★9 · TypeScript · —
+- [EricTechPro/dapp-demo](https://github.com/EricTechPro/dapp-demo) ★9 · JavaScript · —
+- [OpenIPC/debrick](https://github.com/OpenIPC/debrick) ★9 · C# · MIT — Recovering Hisi/Goke devices
+- [wb14123/redis_lease](https://github.com/wb14123/redis_lease) ★9 · Shell · — — Redis get/set/del with lease
+- [Anil-matcha/awesome-open-source-saas-alternatives](https://github.com/Anil-matcha/awesome-open-source-saas-alternatives) ★8 · JavaScript · — — Open source alternatives to paid SaaS apps: Notion, Slack, Auth0, Vercel and more. Curated list with licenses and GitHub stars.
+- [MiniMax-AI/music3-demo](https://github.com/MiniMax-AI/music3-demo) ★8 · HTML · —
+- [elie222/awesome-ai-tools-2](https://github.com/elie222/awesome-ai-tools-2) ★7 · — · MIT — A curated collection of 650+ AI tools for productivity, creativity, and innovation. Contribute via pull requests to join the community! E...
+- [OpenIPC/improver](https://github.com/OpenIPC/improver) ★7 · Python · — — OpenIPC Improver for setting up FPV and URLLC devices
+- [wb14123/jepsen-postgres-ha](https://github.com/wb14123/jepsen-postgres-ha) ★7 · Clojure · —
+- [Anil-matcha/NSFW-AI-API](https://github.com/Anil-matcha/NSFW-AI-API) ★6 · — · MIT — NSFW AI API for text and images: pass/block NSFW detection at adult, social or strict level, with curl, Python and JavaScript examples (M...
+- [elie222/awesome-ai-tools-1](https://github.com/elie222/awesome-ai-tools-1) ★6 · — · CC0-1.0 — 🔴 VERY LARGE AI TOOL LIST! 🔴  Curated list of AI Tools  - Updated 2026
+- [elie222/indexnow-indexing-script](https://github.com/elie222/indexnow-indexing-script) ★6 · — · GPL-2.0 — Can't fix Google? Index your website on Bing, Yahoo, Yandex, and other alternative search engines.
+- [OpenIPC/majestic](https://github.com/OpenIPC/majestic) ★6 · C · NOASSERTION — IP camera streamer for embedded Linux
+- [OpenIPC/sensor-profiles](https://github.com/OpenIPC/sensor-profiles) ★6 · — · MIT — Collection of profiles for various sensors
+- [wb14123/rhyme-checker](https://github.com/wb14123/rhyme-checker) ★6 · Rust · GPL-3.0
+- [Dokploy/trpc-openapi](https://github.com/Dokploy/trpc-openapi) ★5 · TypeScript · MIT
+- [elie222/github-trending-tracker](https://github.com/elie222/github-trending-tracker) ★5 · TypeScript · — — Daily GitHub Trending tracker for elie222 and its repos
+- [EricTechPro/build-python-mcp-server](https://github.com/EricTechPro/build-python-mcp-server) ★5 · Python · —
+- [EricTechPro/social-invest](https://github.com/EricTechPro/social-invest) ★5 · HTML · — — Tracks what investing influencers said, at what price, on what date, and scores every call against the market.
+- [OpenIPC/fpv](https://github.com/OpenIPC/fpv) ★5 · — · MIT — A repository for storing and maintaining version history for stable firmware builds for VTX.
+- [OpenIPC/rnd-player](https://github.com/OpenIPC/rnd-player) ★5 · TypeScript · MIT — A simple R&D player, entirely created by AI without human involvement.
+- [wb14123/clap-web-gen](https://github.com/wb14123/clap-web-gen) ★5 · Rust · GPL-3.0 — Generate web UI for Rust WASM function
+- [Anil-matcha/uncensored-ai-image-generator-comfyui](https://github.com/Anil-matcha/uncensored-ai-image-generator-comfyui) ★4 · — · MIT — Uncensored AI image generator in ComfyUI: run unrestricted, low-filter image models like Seedream, Qwen Image, Wan 2.7 and Grok Imagine w...
+- [elie222/ai](https://github.com/elie222/ai) ★4 · — · NOASSERTION — Build AI-powered applications with React, Svelte, Vue, and Solid
+- [elie222/skiff-apps](https://github.com/elie222/skiff-apps) ★4 · — · NOASSERTION — Privacy-first, end-to-end encrypted Mail, Pages, Drive, and Calendar.
+- [elie222/trigger.dev](https://github.com/elie222/trigger.dev) ★4 · — · Apache-2.0 — Trigger.dev is the open source background jobs platform.
+- [elie222/wxt](https://github.com/elie222/wxt) ★4 · — · MIT — ⚡ Next-gen Web Extension Framework
+- [EricTechPro/AI-Diagrammer](https://github.com/EricTechPro/AI-Diagrammer) ★4 · TypeScript · —
+- [lipis/crypto-pocket](https://github.com/lipis/crypto-pocket) ★4 · Python · MIT
+- [MiniMax-AI/MiniMax-Hackathon](https://github.com/MiniMax-AI/MiniMax-Hackathon) ★4 · — · —
+- [OpenIPC/hass](https://github.com/OpenIPC/hass) ★4 · Python · — — OpenIPC Ecosystem for Home Assistant
+- [OpenIPC/intercom](https://github.com/OpenIPC/intercom) ★4 · Shell · MIT — SIP Doorphone on OpenIPC
+- [OpenIPC/joycam](https://github.com/OpenIPC/joycam) ★4 · C · NOASSERTION — JoyCam - bridge your joystick, receiver, or transmitter to the CRSF (Crossfire), IBUS (FlySky) and SBUS (Futaba) protocols on Linux.
+- [OpenIPC/pristine](https://github.com/OpenIPC/pristine) ★4 · C++ · MIT — Streamlined integration of IP cameras into Windows apps
+- [OpenIPC/python-dhip](https://github.com/OpenIPC/python-dhip) ★4 · Python · MIT — Pure-stdlib Python client for the Dahua DHIP (binary RPC2) protocol used by Dahua and Dahua-derived OEM IP cameras (e.g. Zenointel).
+- [OpenIPC/u-boot-allwinner](https://github.com/OpenIPC/u-boot-allwinner) ★4 · C · — — U-Boot for Allwinner SoC's
+- [wb14123/fuckgfw](https://github.com/wb14123/fuckgfw) ★4 · Shell · — — Shadowsocks config for OpenWRT
+- [wb14123/k3s-vm-cluster](https://github.com/wb14123/k3s-vm-cluster) ★4 · — · —
+- [wb14123/linkgame](https://github.com/wb14123/linkgame) ★4 · CoffeeScript · — — Link game written with create.js http://linkgame.binwang.me/
+- [wb14123/web_benchmark](https://github.com/wb14123/web_benchmark) ★4 · Scala · — — A simple web service aims to be simple and fast.
+- [Anil-matcha/Flux-Klein-API](https://github.com/Anil-matcha/Flux-Klein-API) ★3 · — · MIT — FLUX 3 Klein API guide, pricing, and Python/JavaScript examples through Muapi
+- [Anil-matcha/Spicy-AI-Image-Generator-API](https://github.com/Anil-matcha/Spicy-AI-Image-Generator-API) ★3 · — · MIT — Uncensored AI image generator API examples: Seedream, Qwen Image, Wan 2.7, Grok Imagine and Z-Image text-to-image and image-editing endpo...
+- [Dokploy/astro-example](https://github.com/Dokploy/astro-example) ★3 · Astro · — — Astro application on dokploy
+- [Dokploy/django-demo](https://github.com/Dokploy/django-demo) ★3 · Python · —
+- [elie222/awesome-ai-tools](https://github.com/elie222/awesome-ai-tools) ★3 · — · MIT — A curated list of Artificial Intelligence Top Tools
+- [elie222/Awesome-Black-Friday-Cyber-Monday](https://github.com/elie222/Awesome-Black-Friday-Cyber-Monday) ★3 · — · — — Awesome deals on Black Friday: Apps, SaaS, Books, Courses, etc.
+- [elie222/docs](https://github.com/elie222/docs) ★3 · — · AGPL-3.0 — Official docs for Dub.co
+- [elie222/elie222](https://github.com/elie222/elie222) ★3 · — · —
+- [elie222/launchweek.dev](https://github.com/elie222/launchweek.dev) ★3 · — · — — Tracking launch weeks across the industry for product discovery and inspiration
+- [elie222/novel](https://github.com/elie222/novel) ★3 · — · Apache-2.0 — Notion-style WYSIWYG editor with AI-powered autocompletion.
+- [elie222/openstatus](https://github.com/elie222/openstatus) ★3 · — · AGPL-3.0 — The open-source monitoring service
+- [elie222/polar](https://github.com/elie222/polar) ★3 · — · Apache-2.0 — An open source Merchant of Record. Sell SaaS and digital products in minutes.
+- [elie222/quivr](https://github.com/elie222/quivr) ★3 · — · Apache-2.0 — 🧠 Your Second Brain supercharged by Generative AI 🧠 Dump all your files and chat with your personal assistant on your files & more using ...
+- [elie222/servers](https://github.com/elie222/servers) ★3 · — · MIT — Model Context Protocol Servers
+- [elie222/x-blaster](https://github.com/elie222/x-blaster) ★3 · JavaScript · — — Blaster game to clear X spam
+- [elie222/yc-idea-matcher](https://github.com/elie222/yc-idea-matcher) ★3 · — · — — Submit your idea and get a list of similar ideas that YCombinator has invested in in the past.
+- [EricTechPro/AWS_Rekognition_Tutorial](https://github.com/EricTechPro/AWS_Rekognition_Tutorial) ★3 · Python · — — A tutorial about AWS Rekognition using python boto3 + streamlit
+- [lipis/rubik-cube](https://github.com/lipis/rubik-cube) ★3 · HTML · —
+- [lipis/time-flies](https://github.com/lipis/time-flies) ★3 · TypeScript · —
+- [OpenIPC/ca813rf](https://github.com/OpenIPC/ca813rf) ★3 · — · MIT — Repository with new driver from Caddx
+- [OpenIPC/camex](https://github.com/OpenIPC/camex) ★3 · C · MIT — Minimal dependency-free UDP/TCP tunnel for embedded Linux targets.
+- [OpenIPC/firmware-explorer](https://github.com/OpenIPC/firmware-explorer) ★3 · TypeScript · MIT — Moved to https://openipc.org/firmware-explorer — archived
+- [OpenIPC/majestic-af](https://github.com/OpenIPC/majestic-af) ★3 · C · MIT — Out-of-core autofocus / PTZ engine plugin for the majestic IP camera streamer
+- [OpenIPC/telkam](https://github.com/OpenIPC/telkam) ★3 · — · MIT — Telkam - a intellectual demon that turns a camera into a smart security detector
+- [OpenIPC/toolchains](https://github.com/OpenIPC/toolchains) ★3 · — · — — HiSilicon cross-compilation toolchains for OpenIPC
+- [OpenIPC/u-boot](https://github.com/OpenIPC/u-boot) ★3 · C · — — OpenIPC U-Boot
+- [OpenIPC/u-boot-grainmedia](https://github.com/OpenIPC/u-boot-grainmedia) ★3 · C · GPL-3.0 — U-Boot for GrainMedia SoC's
+- [wb14123/logical_foundations_exercise](https://github.com/wb14123/logical_foundations_exercise) ★3 · HTML · MIT — The exercise for Logicial Foundations
+- [wb14123/redis-benchmark](https://github.com/wb14123/redis-benchmark) ★3 · Scala · — — Benchmark for rediscala
+- [wb14123/tla-cache](https://github.com/wb14123/tla-cache) ★3 · TLA · — — Use TLA+ to verify cache consistency for different algorithms
+- [Anil-matcha/Awesome-GPT-Image-2.6-API-Prompts](https://github.com/Anil-matcha/Awesome-GPT-Image-2.6-API-Prompts) ★2 · — · NOASSERTION — Curated GPT-Image-2.6 prompts and API notes for OpenAI's newest image model — GIFs, markup edits, SVG, complexity, Flare vs Sunburst.
+- [Anil-matcha/Claude-Fable-5-2-API](https://github.com/Anil-matcha/Claude-Fable-5-2-API) ★2 · — · MIT — Claude Fable 5.2 API: curl, Python and JavaScript examples for async and SSE streaming endpoints, Fable 5.2 vs 5.1 comparison, per-token ...
+- [Anil-matcha/Gemini-4-Hydrogen-API](https://github.com/Anil-matcha/Gemini-4-Hydrogen-API) ★2 · — · MIT — Muapi Gemini 4 Hydrogen API guide: Hydrogen vs Carbon vs 3.8 Flash comparison, reasoning_effort (incl. xhigh), pricing, and runnable curl...
+- [Anil-matcha/HeliosGen](https://github.com/Anil-matcha/HeliosGen) ★2 · — · — — 🏆 Self Hosted Gen AI desktop app. Free alternative to Higgsfield, OpenArt, Freepik....
+- [Anil-matcha/OpenStudio](https://github.com/Anil-matcha/OpenStudio) ★2 · — · MIT — Open-source Higgsfield alternative — AI image generation studio with justified gallery and node-based workflows. Preact + Tailwind + Hono...
+- [Anil-matcha/openworker](https://github.com/Anil-matcha/openworker) ★2 · — · MIT
+- [Anil-matcha/qwen-uncensored](https://github.com/Anil-matcha/qwen-uncensored) ★2 · — · MIT — Muapi guide to its Qwen abliterated, obliterated, and derestricted API routes, with model IDs and examples.
+- [Dokploy/docs](https://github.com/Dokploy/docs) ★2 · MDX · — — Dokploy documentation
+- [Dokploy/next-todo-app](https://github.com/Dokploy/next-todo-app) ★2 · TypeScript · — — Explore the capabilities of Next.js 13 through our demo repository showcasing a simple todo app. Dive into server actions and leverage Dr...
+- [elie222/accounter-fullstack](https://github.com/elie222/accounter-fullstack) ★2 · TypeScript · MIT
+- [elie222/israel-vc-api](https://github.com/elie222/israel-vc-api) ★2 · TypeScript · —
+- [elie222/open-source-mac-os-apps](https://github.com/elie222/open-source-mac-os-apps) ★2 · — · CC0-1.0 — 🚀 Awesome list of open source applications for macOS. https://t.me/s/opensourcemacosapps
+- [elie222/plugin-marketplace](https://github.com/elie222/plugin-marketplace) ★2 · — · — — Official xAI plugin marketplace
+- [elie222/scaffold-gpt](https://github.com/elie222/scaffold-gpt) ★2 · JavaScript · MIT — Boostrap projects with gpt
+- [elie222/shortest](https://github.com/elie222/shortest) ★2 · — · MIT — QA via natural language AI tests
+- [EricTechPro/eric-tech-website](https://github.com/EricTechPro/eric-tech-website) ★2 · HTML · —
+- [EricTechPro/Learn-Terraform-AWS](https://github.com/EricTechPro/Learn-Terraform-AWS) ★2 · HCL · —
+- [EricTechPro/node-redis-server](https://github.com/EricTechPro/node-redis-server) ★2 · JavaScript · —
+- [EricTechPro/react-apollo-demo](https://github.com/EricTechPro/react-apollo-demo) ★2 · TypeScript · —
+- [lipis/logdown.js](https://github.com/lipis/logdown.js) ★2 · JavaScript · MIT — :notebook: Debug utility with markdown support that runs on browser and server
+- [lipis/mapbox-gatsby](https://github.com/lipis/mapbox-gatsby) ★2 · CSS · MIT
+- [MiniMax-AI/homebrew-tap](https://github.com/MiniMax-AI/homebrew-tap) ★2 · Shell · MIT
+- [OpenIPC/fancyweb-ng](https://github.com/OpenIPC/fancyweb-ng) ★2 · TypeScript · MIT — New generation of FancyWeb interface
+- [OpenIPC/hevc-wasm](https://github.com/OpenIPC/hevc-wasm) ★2 · JavaScript · NOASSERTION — H.265/HEVC decoding in the browser via WebAssembly, for browsers without a native decoder
+- [OpenIPC/improver-legacy](https://github.com/OpenIPC/improver-legacy) ★2 · HTML · — — OpenIPC Improver (legacy) for setting up FPV and URLLC devices
+- [OpenIPC/ipeye-tt](https://github.com/OpenIPC/ipeye-tt) ★2 · Go · MIT — Open-source, headless, CI- and AI-friendly reverse-RTSP cloud test tool
+- [OpenIPC/nvtnpu-models](https://github.com/OpenIPC/nvtnpu-models) ★2 · Python · AGPL-3.0 — Object detectors compiled for the NT9856x (NA51089) CNN engine with an own compiler, built and released by CI
+- [OpenIPC/u-boot-xmedia](https://github.com/OpenIPC/u-boot-xmedia) ★2 · C · — — U-Boot for xmedia group SoC's
+- [OpenIPC/web-components](https://github.com/OpenIPC/web-components) ★2 · TypeScript · MIT — WEB components for creating OpenIPC resources on the Internet
+- [wb14123/arch-linux-luks-tpm-boot](https://github.com/wb14123/arch-linux-luks-tpm-boot) ★2 · Shell · — — A guide for setting up LUKS boot with a key from TPM in Arch Linux
+- [wb14123/faceswap](https://github.com/wb14123/faceswap) ★2 · Python · GPL-3.0 — Non official project based on original /r/Deepfakes thread. Many thanks to him!
+- [wb14123/nvim-llm-spell](https://github.com/wb14123/nvim-llm-spell) ★2 · Lua · GPL-3.0
+- [Anil-matcha/abliterated-model-api](https://github.com/Anil-matcha/abliterated-model-api) ★1 · — · MIT — Abliterated Model API guide, comparisons, and examples for Muapi
+- [Anil-matcha/awesome-ai-coding-tools](https://github.com/Anil-matcha/awesome-ai-coding-tools) ★1 · — · MIT — A curated list of AI-powered coding tools
+- [Anil-matcha/awesome-vibe-coding-resources](https://github.com/Anil-matcha/awesome-vibe-coding-resources) ★1 · — · MIT — A curated list of awesome resources for vibe coding
+- [Anil-matcha/deepseek-uncensored](https://github.com/Anil-matcha/deepseek-uncensored) ★1 · — · MIT — Muapi guide to DeepSeek R1 Abliterated and DeepSeek V4.1 Flash Abliterated endpoints, with schemas, pricing, and examples.
+- [Anil-matcha/Gemini-4-Neon-API](https://github.com/Anil-matcha/Gemini-4-Neon-API) ★1 · — · MIT — Muapi Gemini 4 Neon API guide: Neon vs Hydrogen vs Carbon comparison, reasoning_effort (incl. xhigh), pricing, and runnable curl, Python ...
+- [Anil-matcha/gemma-uncensored](https://github.com/Anil-matcha/gemma-uncensored) ★1 · — · MIT — Muapi guide to Gemma 4 abliterated API routes, model IDs, request examples, and pricing links.
+- [Anil-matcha/glm-uncensored](https://github.com/Anil-matcha/glm-uncensored) ★1 · — · MIT — Muapi guide to its GLM abliterated and derestricted API routes, with model IDs and examples.
+- [Anil-matcha/kimi-uncensored](https://github.com/Anil-matcha/kimi-uncensored) ★1 · — · MIT — Muapi Kimi K3 API guide for the standard hosted model, with image input, streaming, examples, and pricing links.
+- [Anil-matcha/llama-uncensored](https://github.com/Anil-matcha/llama-uncensored) ★1 · — · MIT — Muapi guide to Llama 3.3 and NeuralDaredevil abliterated API models, with request examples and pricing.
+- [Anil-matcha/mimo-uncensored](https://github.com/Anil-matcha/mimo-uncensored) ★1 · — · MIT — MiMo V2.6 Flash Abliterated API guide and examples for Muapi
+- [Anil-matcha/multix-cli](https://github.com/Anil-matcha/multix-cli) ★1 · — · MIT — AI multimodal CLI — Gemini, MiniMax, OpenRouter, ffmpeg, ImageMagick, doc-to-md
+- [Anil-matcha/Muse-Image-2-API](https://github.com/Anil-matcha/Muse-Image-2-API) ★1 · Python · — — Python, JavaScript and curl examples for Meta Muse Image 2 on Muapi: text-to-image and multi-reference editing, 1K/2K, 10 aspect ratios, ...
+- [Anil-matcha/OpenMausBot](https://github.com/Anil-matcha/OpenMausBot) ★1 · — · Apache-2.0 — Open-source Grok Bot alternative with a virtual machine that bots can use
+- [Anil-matcha/Qwen-Image-3.5-API](https://github.com/Anil-matcha/Qwen-Image-3.5-API) ★1 · Python · MIT — Qwen Image 3.5 API release status, Python client and live Qwen Image 3 examples
+- [Anil-matcha/Seed3D-3-0-API](https://github.com/Anil-matcha/Seed3D-3-0-API) ★1 · Python · — — Seed3D 3.0 API examples: image to 3D and mesh texturing (GLB, OBJ, FBX, USDZ, STL) via Muapi
+- [Anil-matcha/Seedream-6-API](https://github.com/Anil-matcha/Seedream-6-API) ★1 · Python · MIT — Seedream 6 API — Python client, SDK, and image generation examples
+- [AnubhavChaturvedi-GitHub/enhance-speech](https://github.com/AnubhavChaturvedi-GitHub/enhance-speech) ★1 · Python · — — Clean up speech in audio and video on your own computer: remove noise and echo, split voice, music and background, and mix them live. No ...
+- [Dokploy/cloud-example](https://github.com/Dokploy/cloud-example) ★1 · TypeScript · MIT
+- [Dokploy/nextjs-network](https://github.com/Dokploy/nextjs-network) ★1 · TypeScript · —
+- [elie222/auto-playwright](https://github.com/elie222/auto-playwright) ★1 · — · MIT — Automating Playwright steps using ChatGPT.
+- [elie222/awesome-mac](https://github.com/elie222/awesome-mac) ★1 · — · CC0-1.0 —  This project is dedicated to collecting high-quality macOS software and organizing them systematically by different categories for easy...
+- [elie222/awesome-mcp](https://github.com/elie222/awesome-mcp) ★1 · — · — — A curated list of awesome Model Context Protocol (MCP) servers, clients, tools, and developer resources.
+- [elie222/canivibecodeit](https://github.com/elie222/canivibecodeit) ★1 · — · MIT — Find out which subscriptions are one prompt away from free. caniuse.com, but for replacing SaaS with one AI prompt.
+- [elie222/connected-components-docs](https://github.com/elie222/connected-components-docs) ★1 · — · — — Documentation for Connected Components
+- [elie222/elie-tech-old-2026](https://github.com/elie222/elie-tech-old-2026) ★1 · TypeScript · —
+- [elie222/ethereum-etl](https://github.com/elie222/ethereum-etl) ★1 · — · MIT — Python scripts for ETL (extract, transform and load) jobs for Ethereum blocks, transactions, ERC20 / ERC721 tokens, transfers, receipts, ...
+- [elie222/freeStuffDev](https://github.com/elie222/freeStuffDev) ★1 · — · MIT — list of free stuff for developer
+- [elie222/kirimase](https://github.com/elie222/kirimase) ★1 · — · MIT — Build full-stack Nextjs apps faster
+- [elie222/marketplace-apps](https://github.com/elie222/marketplace-apps) ★1 · — · GPL-3.0 — The Official Akamai Compute (formally Linode) Marketplace
+- [elie222/neo4jd3](https://github.com/elie222/neo4jd3) ★1 · JavaScript · MIT — Neo4j graph visualization using D3.js
+- [elie222/nestjs-typegraphql-typegoose-example](https://github.com/elie222/nestjs-typegraphql-typegoose-example) ★1 · TypeScript · — — A NestJS sample project using TypeGraphQL and Typegoose
+- [elie222/nestjs-typeorm-typegraphql](https://github.com/elie222/nestjs-typeorm-typegraphql) ★1 · TypeScript · —
+- [elie222/node-config](https://github.com/elie222/node-config) ★1 · JavaScript · NOASSERTION — Node.js Application Configuration
+- [elie222/pdf-generator](https://github.com/elie222/pdf-generator) ★1 · JavaScript · —
+- [elie222/rare-big-deal](https://github.com/elie222/rare-big-deal) ★1 · — · — — 🎁 App deals for Black Friday/Cyber Monday etc. Free to submit yours!
+- [elie222/react-popper-tooltip](https://github.com/elie222/react-popper-tooltip) ★1 · TypeScript · MIT — React tooltip library built around react-popper
+- [elie222/website](https://github.com/elie222/website) ★1 · JavaScript · MIT — Playful & Colorful One-Page website with Parallax effect
+- [elie222/zod-bird](https://github.com/elie222/zod-bird) ★1 · — · MIT — Fully typed Tinybird pipes using zod
+- [EricTechPro/EricPikafish](https://github.com/EricTechPro/EricPikafish) ★1 · — · GPL-3.0 — UCI xiangqi engine
+- [EricTechPro/ExpenseTracker](https://github.com/EricTechPro/ExpenseTracker) ★1 · TypeScript · —
+- [EricTechPro/FECodeSolutions](https://github.com/EricTechPro/FECodeSolutions) ★1 · TypeScript · —
+- [EricTechPro/Jumpcut](https://github.com/EricTechPro/Jumpcut) ★1 · Python · MIT
+- [EricTechPro/yt-extractor](https://github.com/EricTechPro/yt-extractor) ★1 · Python · —
+- [lipis/advent-of-code](https://github.com/lipis/advent-of-code) ★1 · Python · —
+- [lipis/animate.css](https://github.com/lipis/animate.css) ★1 · CSS · MIT — 🍿 A cross-browser library of CSS animations. As easy to use as an easy thing.
+- [lipis/bicoin.link](https://github.com/lipis/bicoin.link) ★1 · — · MIT — BiCoin
+- [lipis/Boostnote](https://github.com/lipis/Boostnote) ★1 · JavaScript · NOASSERTION — Boostnote is an open source note-taking app made for programmers just like you🚀
+- [lipis/eslint-ts-bug](https://github.com/lipis/eslint-ts-bug) ★1 · JavaScript · —
+- [lipis/excalidraw](https://github.com/lipis/excalidraw) ★1 · TypeScript · MIT — Virtual whiteboard for sketching hand-drawn like diagrams
+- [lipis/hello-heroku](https://github.com/lipis/hello-heroku) ★1 · TypeScript · —
+- [lipis/mononoki](https://github.com/lipis/mononoki) ★1 · CSS · OFL-1.1 — a programming typeface
+- [lipis/open-color](https://github.com/lipis/open-color) ★1 · CSS · MIT — Color scheme for UI design.
+- [lipis/poures-club](https://github.com/lipis/poures-club) ★1 · Python · MIT
+- [lipis/prettier](https://github.com/lipis/prettier) ★1 · JavaScript · MIT — Prettier is an opinionated code formatter.
+- [lipis/prettier-config](https://github.com/lipis/prettier-config) ★1 · — · — — Lipis' Prettier config.
+- [lipis/shan-shui-inf](https://github.com/lipis/shan-shui-inf) ★1 · HTML · MIT — Procedurally generated Chinese landscape painting.
+- [lipis/sortjson.com](https://github.com/lipis/sortjson.com) ★1 · TypeScript · MIT — Sort JSON objects
+- [lipis/tech-interview-handbook](https://github.com/lipis/tech-interview-handbook) ★1 · JavaScript · MIT — 💯 Algorithms, front end and behavioral content for rocking your coding interview
+- [lipis/templates](https://github.com/lipis/templates) ★1 · — · CC0-1.0 — A set of standard document templates.
+- [OpenIPC/cpu-models](https://github.com/OpenIPC/cpu-models) ★1 · C++ · MIT — CPU-run detection models for OpenIPC cameras, built and published reproducibly
+- [OpenIPC/mediantrading](https://github.com/OpenIPC/mediantrading) ★1 · — · MIT — Micro-site for MedianTrading in collaboration with OpenIPC
+- [OpenIPC/opendrm](https://github.com/OpenIPC/opendrm) ★1 · — · MIT — OpenDRM
+- [OpenIPC/openfullhan](https://github.com/OpenIPC/openfullhan) ★1 · C · GPL-3.0 — Open-source sensor libraries for Fullhan IP camera SoCs, built from source (FH885x V100/V200)
+- [OpenIPC/opennovatek](https://github.com/OpenIPC/opennovatek) ★1 · C · GPL-3.0 — Open, auditable sources for Novatek IP-camera SoCs: the NT9856x mask ROM reconstructed as C and ARM assembly
+- [OpenIPC/opensigmastar](https://github.com/OpenIPC/opensigmastar) ★1 · C · GPL-3.0 — SigmaStar kernel modules built from source, and MI headers, for OpenIPC
+- [OpenIPC/rknpu-models](https://github.com/OpenIPC/rknpu-models) ★1 · Python · AGPL-3.0 — Object detectors for the RV1126/RV1109 NPU (RKNPU v1, rknn-toolkit 1.7.7), for majestic on OpenIPC
+- [OpenIPC/svpnpu-models](https://github.com/OpenIPC/svpnpu-models) ★1 · Python · AGPL-3.0 — Object detection and licence-plate models compiled for the Hi3516CV610/CV613/CV608 NPU, for majestic on OpenIPC
+- [OpenIPC/u-boot-hi3520dv200](https://github.com/OpenIPC/u-boot-hi3520dv200) ★1 · C · NOASSERTION — U-Boot 2010.06 for HiSilicon Hi3520Dv200 DVR (OpenIPC fork — MVP)
+- [OpenIPC/u-boot-hi3536dv100](https://github.com/OpenIPC/u-boot-hi3536dv100) ★1 · C · NOASSERTION — U-Boot 2010.06 for HiSilicon Hi3536Dv100 NVR (OpenIPC fork)
+- [OpenIPC/vectis](https://github.com/OpenIPC/vectis) ★1 · C · MIT — Vectis is intended for fast debugging and device control during development and integration of embedded systems with the OpenIPC UART 38x...
+- [OpenIPC/xmnpu-models](https://github.com/OpenIPC/xmnpu-models) ★1 · Python · AGPL-3.0 — Object detectors (YOLOv8n/s) compiled for the GK7205V5x0 NPU, built and released by CI
+- [OpenIPC/yaml-cli-multi](https://github.com/OpenIPC/yaml-cli-multi) ★1 · C · GPL-3.0 — Parses a subset of YAML configuration files
+- [wb14123/bard-doc-ui](https://github.com/wb14123/bard-doc-ui) ★1 · JavaScript · — — Web UI for documents that auto generated by Bard.
+- [wb14123/brunch](https://github.com/wb14123/brunch) ★1 · CoffeeScript · NOASSERTION — Fast front-end web app build tool with simple declarative config, seamless incremental compilation for rapid development, an opinionated ...
+- [wb14123/DefinitelyTyped](https://github.com/wb14123/DefinitelyTyped) ★1 · TypeScript · NOASSERTION — The repository for high quality TypeScript type definitions.
+- [wb14123/jcabi-github](https://github.com/wb14123/jcabi-github) ★1 · Java · NOASSERTION — Object Oriented Wrapper of Github API
+- [wb14123/matnn](https://github.com/wb14123/matnn) ★1 · Matlab · — — learn neural network with matlab
+- [wb14123/mnist](https://github.com/wb14123/mnist) ★1 · Lua · — — Mnist dataset for Torch
+- [wb14123/Mr.White](https://github.com/wb14123/Mr.White) ★1 · Python · — — A robot.
+- [wb14123/nmt](https://github.com/wb14123/nmt) ★1 · Python · Apache-2.0 — TensorFlow Neural Machine Translation Tutorial
+- [wb14123/packaging](https://github.com/wb14123/packaging) ★1 · Python · GPL-3.0 — Packaging utilities for Blockstack repositories
+- [wb14123/scala-stream-demo](https://github.com/wb14123/scala-stream-demo) ★1 · Scala · —
+- [wb14123/skydns](https://github.com/wb14123/skydns) ★1 · Go · MIT — DNS service discovery for etcd
+- [Anil-matcha/awesome-ai-mode-api](https://github.com/Anil-matcha/awesome-ai-mode-api) ★0 · — · MIT — A list of awesome AI Model API providers, platforms, projects
+- [Anil-matcha/awesome-mcp-servers-4](https://github.com/Anil-matcha/awesome-mcp-servers-4) ★0 · — · MIT — A curated list of awesome Model Context Protocol (MCP) servers, tools, SDKs and resources for AI assistants like Claude.
+- [Anil-matcha/awesome-remote-mcp-servers](https://github.com/Anil-matcha/awesome-remote-mcp-servers) ★0 · — · MIT — A curated list of Hosted & Managed Model Context Protocol (MCP) Servers accessible via a simple URL endpoint.
+- [Anil-matcha/Awesome-Tools](https://github.com/Anil-matcha/Awesome-Tools) ★0 · — · MIT — 🛠Awesome Tools，程序员常用高效实用工具、软件资源精选，办公效率提升利器（A Curated Collection of High-Efficiency and Practical Tools and Software Resources for Program...
+- [Anil-matcha/MAI-Image-2.7-API](https://github.com/Anil-matcha/MAI-Image-2.7-API) ★0 · — · MIT — Muapi MAI Image 2.7 API guide: MAI Image 2.7 vs Flash vs Seedream 5.5 comparison, 1K/2K and custom sizes, transparent backgrounds, pricin...
+- [Anil-matcha/nano-banana-3-comfyui](https://github.com/Anil-matcha/nano-banana-3-comfyui) ★0 · Python · MIT — ComfyUI custom nodes for Muapi's live Nano Banana Pro image generation and editing routes; Nano Banana 3 remains unconfirmed.
+- [Anil-matcha/nano-banana-3-mcp](https://github.com/Anil-matcha/nano-banana-3-mcp) ★0 · Python · MIT — MCP tools for Muapi's live Nano Banana Pro image generation and editing routes; Nano Banana 3 remains unconfirmed.
+- [Anil-matcha/nano-banana-3-n8n](https://github.com/Anil-matcha/nano-banana-3-n8n) ★0 · TypeScript · MIT — n8n community-node source for Muapi's live Nano Banana Pro image routes; Nano Banana 3 remains unconfirmed.
+- [Anil-matcha/neon-banana-api](https://github.com/Anil-matcha/neon-banana-api) ★0 · Python · MIT — Neon Banana API watchlist guide with runnable Muapi Nano Banana Pro examples; Neon routes are unconfirmed.
+- [Anil-matcha/neon-banana-comfyui](https://github.com/Anil-matcha/neon-banana-comfyui) ★0 · Python · MIT — ComfyUI custom nodes for Muapi's live Nano Banana Pro routes; Neon Banana support is pending a confirmed endpoint.
+- [Anil-matcha/neon-banana-mcp](https://github.com/Anil-matcha/neon-banana-mcp) ★0 · Python · MIT — MCP tools for Muapi's live Nano Banana Pro routes while Neon Banana remains unconfirmed.
+- [Anil-matcha/neon-banana-n8n](https://github.com/Anil-matcha/neon-banana-n8n) ★0 · TypeScript · MIT — n8n community-node source for Muapi's live Nano Banana Pro routes; Neon Banana support is pending a confirmed endpoint.
+- [Anil-matcha/rakazo](https://github.com/Anil-matcha/rakazo) ★0 · — · Apache-2.0 — Open-source Grok Bot alternative. Choose your own model and sandbox.
+- [Cerebras/dynamo](https://github.com/Cerebras/dynamo) ★0 · — · NOASSERTION — A Datacenter Scale Distributed Inference Serving Framework
+- [elie222/333-marketplace](https://github.com/elie222/333-marketplace) ★0 · TypeScript · —
+- [elie222/admin-demo](https://github.com/elie222/admin-demo) ★0 · JavaScript · —
+- [elie222/apimachinery](https://github.com/elie222/apimachinery) ★0 · — · Apache-2.0
+- [elie222/awesome-agents-kyrolabs](https://github.com/elie222/awesome-agents-kyrolabs) ★0 · — · — — 🤖 Awesome list of AI Agents
+- [elie222/awesome-uses](https://github.com/elie222/awesome-uses) ★0 · — · — — A list of /uses pages detailing developer setups, gear, software and configs.
+- [elie222/babel-plugin-styled-components](https://github.com/elie222/babel-plugin-styled-components) ★0 · — · MIT — Improve the debugging experience and add server-side rendering support to styled-components
+- [elie222/icc-intro-to-tokens-talk](https://github.com/elie222/icc-intro-to-tokens-talk) ★0 · TypeScript · —
+- [elie222/js-client](https://github.com/elie222/js-client) ★0 · — · — — A Open-API derived JS + Node.js API client for Netlify
+- [elie222/last-draft-js-plugins](https://github.com/elie222/last-draft-js-plugins) ★0 · JavaScript · MIT — last draft draft-js plugins
+- [elie222/mintlify-docs](https://github.com/elie222/mintlify-docs) ★0 · MDX · —
+- [elie222/mobx-state-tree](https://github.com/elie222/mobx-state-tree) ★0 · TypeScript · MIT — Model Driven State Management
+- [elie222/mst-gql](https://github.com/elie222/mst-gql) ★0 · JavaScript · MIT — Bindings for mobx-state-tree and GraphQL
+- [elie222/nest-graphql-inheritance-broken](https://github.com/elie222/nest-graphql-inheritance-broken) ★0 · TypeScript · — — Nest framework TypeScript starter :coffee:
+- [elie222/next-query-params](https://github.com/elie222/next-query-params) ★0 · — · NOASSERTION — Convenient state management of query parameters in Next.js apps.
+- [elie222/nextjs-stackblitz-test-app](https://github.com/elie222/nextjs-stackblitz-test-app) ★0 · JavaScript · — — Created with StackBlitz ⚡️
+- [elie222/notabase](https://github.com/elie222/notabase) ★0 · — · — — API wrapper for Notion's database [WIP]
+- [elie222/react-notification-provider](https://github.com/elie222/react-notification-provider) ★0 · — · MIT — Headless notification system for React using hooks.
+- [elie222/sharemint-sdk](https://github.com/elie222/sharemint-sdk) ★0 · TypeScript · —
+- [elie222/social-cross-post](https://github.com/elie222/social-cross-post) ★0 · CSS · — — Cross post from Twitter to Farcaster
+- [elie222/storybook-starters](https://github.com/elie222/storybook-starters) ★0 · TypeScript · — — Collection of Storybook starter templates
+- [elie222/storybook-template-react](https://github.com/elie222/storybook-template-react) ★0 · — · —
+- [elie222/templates](https://github.com/elie222/templates) ★0 · — · MIT — All the open source templates integrated to dokploy 🚀
+- [elie222/the-guild-website](https://github.com/elie222/the-guild-website) ★0 · TypeScript · — — The Guild - The Guild - The Guild - The Guild - The Guild - The Guild
+- [elie222/truffle-teams-test](https://github.com/elie222/truffle-teams-test) ★0 · — · —
+- [elie222/twitter-api-typescript-sdk](https://github.com/elie222/twitter-api-typescript-sdk) ★0 · — · Apache-2.0 — A TypeScript SDK for the Twitter API
+- [elie222/type-graphql-middleware-bug](https://github.com/elie222/type-graphql-middleware-bug) ★0 · TypeScript · —
+- [elie222/typegoose](https://github.com/elie222/typegoose) ★0 · — · MIT — Typegoose - Define Mongoose models using TypeScript classes.
+- [elie222/vscode-react-emotion](https://github.com/elie222/vscode-react-emotion) ★0 · — · — — Time saver
+- [elie222/winget-pkgs](https://github.com/elie222/winget-pkgs) ★0 · — · MIT — The Microsoft community Windows Package Manager manifest repository
+- [EricTechPro/cloud-tutorials](https://github.com/EricTechPro/cloud-tutorials) ★0 · Python · — — Comprehensive programming tutorials on AWS Services
+- [EricTechPro/cloudways-server-load-test](https://github.com/EricTechPro/cloudways-server-load-test) ★0 · JavaScript · — — Node.js and SQLite load-testing demo
+- [EricTechPro/elt-project-tutorial](https://github.com/EricTechPro/elt-project-tutorial) ★0 · Python · —
+- [EricTechPro/EricTech-Shop](https://github.com/EricTechPro/EricTech-Shop) ★0 · — · MIT
+- [EricTechPro/img-tookkit](https://github.com/EricTechPro/img-tookkit) ★0 · Python · —
+- [EricTechPro/kanban-app](https://github.com/EricTechPro/kanban-app) ★0 · TypeScript · —
+- [EricTechPro/mailer](https://github.com/EricTechPro/mailer) ★0 · JavaScript · —
+- [EricTechPro/n8n-auto-dialer](https://github.com/EricTechPro/n8n-auto-dialer) ★0 · — · —
+- [EricTechPro/todo-app](https://github.com/EricTechPro/todo-app) ★0 · JavaScript · —
+- [EricTechPro/web-crawler](https://github.com/EricTechPro/web-crawler) ★0 · JavaScript · —
+- [lipis/andylnd.github.io](https://github.com/lipis/andylnd.github.io) ★0 · — · —
+- [lipis/api-clients](https://github.com/lipis/api-clients) ★0 · — · GPL-3.0 — API clients for various services
+- [lipis/apps](https://github.com/lipis/apps) ★0 · JavaScript · — — A collection of apps built on Electron
+- [lipis/awesome-personal-blogs](https://github.com/lipis/awesome-personal-blogs) ★0 · — · — — A delightful list of personal tech blogs
+- [lipis/benny-lernt-react](https://github.com/lipis/benny-lernt-react) ★0 · TypeScript · —
+- [lipis/bit](https://github.com/lipis/bit) ★0 · JavaScript · NOASSERTION — ⚡⚡ Distributed code component manager
+- [lipis/bootswatch](https://github.com/lipis/bootswatch) ★0 · JavaScript · MIT — Themes for Bootstrap
+- [lipis/certbot](https://github.com/lipis/certbot) ★0 · Python · NOASSERTION — Certbot, previously the Let's Encrypt Client, is EFF's tool to obtain certs from Let's Encrypt, and (optionally) auto-enable HTTPS on you...
+- [lipis/code-settings-sync](https://github.com/lipis/code-settings-sync) ★0 · TypeScript · MIT — Synchronize your Visual Studio Code Settings Across Multiple Machines using Github GIST
+- [lipis/create-react-app](https://github.com/lipis/create-react-app) ★0 · JavaScript · MIT — Create React apps with no build configuration.
+- [lipis/crypto-pocket-issues](https://github.com/lipis/crypto-pocket-issues) ★0 · — · — — Issue tracker for cryptopocket.io
+- [lipis/dataviewer](https://github.com/lipis/dataviewer) ★0 · Java · MIT — Java chart library, using plotly.js websockets and jetty.
+- [lipis/dependabot-core](https://github.com/lipis/dependabot-core) ★0 · Ruby · NOASSERTION — Automated dependency management for Ruby, JavaScript, Python and PHP
+- [lipis/devit](https://github.com/lipis/devit) ★0 · HTML · MIT — The DEVit Web Conference
+- [lipis/dexie.js-web](https://github.com/lipis/dexie.js-web) ★0 · JavaScript · Apache-2.0 — Website dexie.org
+- [lipis/documentation](https://github.com/lipis/documentation) ★0 · Makefile · Apache-2.0 — Documentation for the Jaeger Distributed Tracing project.
+- [lipis/draw.io](https://github.com/lipis/draw.io) ★0 · JavaScript · GPL-3.0 — Source to www.draw.io
+- [lipis/electron](https://github.com/lipis/electron) ★0 · C++ · MIT — Build cross platform desktop apps with JavaScript, HTML, and CSS
+- [lipis/enduro_website](https://github.com/lipis/enduro_website) ★0 · JavaScript · MIT — Official website of enduro.js - Minimalistic, lean & mean, node.js cms
+- [lipis/express-babel](https://github.com/lipis/express-babel) ★0 · JavaScript · MIT — Express starter kit with ES2017+ support, testing, linting, and code coverage
+- [lipis/figma-flags-plugin](https://github.com/lipis/figma-flags-plugin) ★0 · CSS · — — 🏴 Add country flags to your figma designs.
+- [lipis/flask-wtf](https://github.com/lipis/flask-wtf) ★0 · Python · NOASSERTION — Simple integration of Flask and WTForms, including CSRF, file upload and Recaptcha integration.
+- [lipis/foundation-emails](https://github.com/lipis/foundation-emails) ★0 · HTML · MIT — Quickly create responsive HTML emails that work on any device and client. Even Outlook.
+- [lipis/foundation-emails-template](https://github.com/lipis/foundation-emails-template) ★0 · HTML · MIT — Official template for new Foundation for Emails projects.
+- [lipis/freeCodeCamp](https://github.com/lipis/freeCodeCamp) ★0 · JavaScript · BSD-3-Clause — The https://www.freeCodeCamp.org open source codebase and curriculum. Learn to code for free together with millions of people.
+- [lipis/gae-init](https://github.com/lipis/gae-init) ★0 · Python · MIT — Google App Engine based on Python, Flask, RESTful, Bootstrap and tons of other cool features
+- [lipis/gatsby](https://github.com/lipis/gatsby) ★0 · JavaScript · MIT — ⚛️📄🚀 Blazing fast static site generator for React
+- [lipis/gatsby-starter-hello-world](https://github.com/lipis/gatsby-starter-hello-world) ★0 · JavaScript · MIT — Starter with the bare essentials needed for a Gatsby site
+- [lipis/gitbook](https://github.com/lipis/gitbook) ★0 · JavaScript · Apache-2.0 — 📝 Modern documentation format and toolchain using Git and Markdown
+- [lipis/grunt-contrib-uglify](https://github.com/lipis/grunt-contrib-uglify) ★0 · JavaScript · MIT — Minify files with UglifyJS.
+- [lipis/gulp-if](https://github.com/lipis/gulp-if) ★0 · JavaScript · MIT — Conditionally run a task
+- [lipis/gulp-match](https://github.com/lipis/gulp-match) ★0 · JavaScript · MIT — Does a vinyl file match a condition?
+- [lipis/gulp-sourcemaps](https://github.com/lipis/gulp-sourcemaps) ★0 · JavaScript · ISC — Source map support for Gulp.js
+- [lipis/habiba-wine](https://github.com/lipis/habiba-wine) ★0 · TypeScript · — — Website for Habiba Wine
+- [lipis/holdem](https://github.com/lipis/holdem) ★0 · Java · GPL-3.0 — Texas Hold'em Poker for Wire
+- [lipis/jaeger-client-node](https://github.com/lipis/jaeger-client-node) ★0 · JavaScript · Apache-2.0 — Jaeger Bindings for Javascript OpenTracing API
+- [lipis/javafx-dataviewer](https://github.com/lipis/javafx-dataviewer) ★0 · Java · MIT — JavaFX chart library, using plotly.js websockets and jetty
+- [lipis/lasari](https://github.com/lipis/lasari) ★0 · Astro · — — A modern website for LASARI comfort living, apartments in Thessaloniki
+- [lipis/lila](https://github.com/lipis/lila) ★0 · — · AGPL-3.0 — ♞ lichess.org: the forever free, adless and open source chess server ♞
+- [lipis/lipis](https://github.com/lipis/lipis) ★0 · — · —
+- [lipis/lipis.github.io](https://github.com/lipis/lipis.github.io) ★0 · HTML · —
+- [lipis/makedown](https://github.com/lipis/makedown) ★0 · — · MIT — Organise your shell scripts within executable markdown files
+- [lipis/menstraat](https://github.com/lipis/menstraat) ★0 · TypeScript · — — Website for Menstraat Hair District
+- [lipis/mls-multi-device-modes](https://github.com/lipis/mls-multi-device-modes) ★0 · — · — — MLS multi-device modes
+- [lipis/moment](https://github.com/lipis/moment) ★0 · JavaScript · MIT — Parse, validate, manipulate, and display dates in javascript.
+- [lipis/nomad-diving-school](https://github.com/lipis/nomad-diving-school) ★0 · Astro · — — Website for Nomad Diving School, an SSI dive center in Neos Marmaras, Halkidiki, Greece
+- [lipis/OverVuePage](https://github.com/lipis/OverVuePage) ★0 · JavaScript · —
+- [lipis/packages](https://github.com/lipis/packages) ★0 · — · MIT — 📦 Package configurations - The #1 free and open source CDN built to make life easier for developers.
+- [lipis/plugin-php](https://github.com/lipis/plugin-php) ★0 · PHP · MIT — Prettier PHP Plugin
+- [lipis/prettier-vscode](https://github.com/lipis/prettier-vscode) ★0 · TypeScript · MIT — Visual Studio Code plugin for Prettier
+- [lipis/react](https://github.com/lipis/react) ★0 · JavaScript · NOASSERTION — A declarative, efficient, and flexible JavaScript library for building user interfaces.
+- [lipis/react-snapshot](https://github.com/lipis/react-snapshot) ★0 · JavaScript · MIT — A zero-configuration static pre-renderer for React apps
+- [lipis/searchengine-and-social-list](https://github.com/lipis/searchengine-and-social-list) ★0 · — · — — List of Search engines URLs, keywords and Social network URLs definitions used by Piwik Analytics
+- [lipis/sintrofi](https://github.com/lipis/sintrofi) ★0 · TypeScript · — — Website for Sintrofi
+- [lipis/thesmallestcreature](https://github.com/lipis/thesmallestcreature) ★0 · TypeScript · — — Website of The smallest Creature, a rock band from Larnaca, Cyprus
+- [lipis/throw.js](https://github.com/lipis/throw.js) ★0 · JavaScript · MIT — HTTP Error collection to use in your next REST API.
+- [lipis/transcripts](https://github.com/lipis/transcripts) ★0 · — · CC-BY-SA-4.0 — Changelog episode transcripts in Markdown format 📚
+- [lipis/tslint-config-prettier](https://github.com/lipis/tslint-config-prettier) ★0 · TypeScript · MIT — Use tslint with prettier without any conflict
+- [lipis/typescript-eslint](https://github.com/lipis/typescript-eslint) ★0 · — · NOASSERTION — :sparkles: Monorepo for all the tooling which enables ESLint to support TypeScript
+- [lipis/typography.js](https://github.com/lipis/typography.js) ★0 · JavaScript · MIT — A powerful toolkit for building websites with beautiful design
+- [lipis/UglifyJS](https://github.com/lipis/UglifyJS) ★0 · JavaScript · — — JavaScript parser / mangler / compressor / beautifier library for NodeJS
+- [lipis/underscore](https://github.com/lipis/underscore) ★0 · JavaScript · NOASSERTION — JavaScript's utility _ belt
+- [lipis/unpinned](https://github.com/lipis/unpinned) ★0 · JavaScript · MIT — Checks your package.json for unpinned dependencies
+- [lipis/vscode](https://github.com/lipis/vscode) ★0 · TypeScript · MIT — Visual Studio Code
+- [lipis/vscode-chrome-debug](https://github.com/lipis/vscode-chrome-debug) ★0 · TypeScript · NOASSERTION — Debug your JavaScript code running in Google Chrome from VS Code.
+- [lipis/vue](https://github.com/lipis/vue) ★0 · JavaScript · MIT — A progressive, incrementally-adoptable JavaScript framework for building UI on the web.
+- [lipis/vue-flag-icon](https://github.com/lipis/vue-flag-icon) ★0 · — · — — a vue compoment for flag-icon-css
+- [lipis/vuecommunity](https://github.com/lipis/vuecommunity) ★0 · — · —
+- [lipis/vuejs.org](https://github.com/lipis/vuejs.org) ★0 · JavaScript · MIT — 📄 The official documentation site for Vue.js.
+- [lipis/wtforms](https://github.com/lipis/wtforms) ★0 · — · NOASSERTION — A flexible forms validation and rendering library for Python.
+- [lipis/yolo-rent-a-boat](https://github.com/lipis/yolo-rent-a-boat) ★0 · TypeScript · — — Website for YOLO Rent a Boat in Vourvourou
+- [lipis/zdog](https://github.com/lipis/zdog) ★0 · JavaScript · — — Flat, round, designer-friendly pseudo-3D engine
+- [OpenIPC/anjoyupdates](https://github.com/OpenIPC/anjoyupdates) ★0 · Python · CC0-1.0 — Mirror of Anjoy Vision's camera-module firmware builds for OpenIPC
+- [OpenIPC/atbm-wifi](https://github.com/OpenIPC/atbm-wifi) ★0 · C · — — AltoBeam WiFi Driver for Linux
+- [OpenIPC/atbm6441](https://github.com/OpenIPC/atbm6441) ★0 · — · —
+- [OpenIPC/axnpu-models](https://github.com/OpenIPC/axnpu-models) ★0 · Python · AGPL-3.0 — Object detectors and licence-plate networks compiled with Pulsar2 for the Axera AX620E NPU, built and released by CI
+- [OpenIPC/colorchecker-rig](https://github.com/OpenIPC/colorchecker-rig) ★0 · Python · MIT — Light-measuring sensor node beside a ColorChecker chart, for tuning IP camera ISP (AE, AWB, colour) without a person in the loop: ESP32-S...
+- [OpenIPC/herospeedupdates](https://github.com/OpenIPC/herospeedupdates) ★0 · Python · CC0-1.0 — Mirror of Herospeed's stock firmware for Longse IP cameras, for OpenIPC's board catalogue
+- [OpenIPC/hisinad](https://github.com/OpenIPC/hisinad) ★0 · C · — — HISINAD - experiments with hi3516cv100 (and similar v1 Hisilicon SoCs).
+- [OpenIPC/ipcam-mount](https://github.com/OpenIPC/ipcam-mount) ★0 · OpenSCAD · — — Printable tilt mounts for two 38x38 IP camera boards: carrier plate plus a ballasted desk stand or a toy-post mount
+- [OpenIPC/latency-probe](https://github.com/OpenIPC/latency-probe) ★0 · C · MIT — Camera-side and browser-side latency measurement for OpenIPC cameras running majestic
+- [OpenIPC/libevent](https://github.com/OpenIPC/libevent) ★0 · — · NOASSERTION — Event notification library
+- [OpenIPC/lpr-wasm](https://github.com/OpenIPC/lpr-wasm) ★0 · — · MIT — In-browser number-plate detection and reading: two ONNX models on onnxruntime-web. Code MIT, weights CC BY-NC 4.0.
+- [OpenIPC/models](https://github.com/OpenIPC/models) ★0 · — · — — Model files and auxiliary data for OpenIPC projects (nvr)
+- [OpenIPC/openaxera](https://github.com/OpenIPC/openaxera) ★0 · C · GPL-3.0 — Open, auditable sources for Axera IP-camera SoCs
+- [OpenIPC/opendrm-web](https://github.com/OpenIPC/opendrm-web) ★0 · — · MIT — OpenDRM-web
+- [OpenIPC/openvqe](https://github.com/OpenIPC/openvqe) ★0 · C · BSD-3-Clause — Open voice-quality engine for IP cameras: noise reduction, echo cancellation, gain control. Benchmark first.
+- [OpenIPC/python-anjoy](https://github.com/OpenIPC/python-anjoy) ★0 · Python · MIT — Pure-stdlib Linux client (library + CLI) for stock Anjoy (安佳威视) IP cameras — discovery, config, PTZ, RTSP. Sibling of python-dhip.
+- [OpenIPC/raw-editor](https://github.com/OpenIPC/raw-editor) ★0 · JavaScript · MIT — Raw/DNG development and sensor diagnostics in the browser, for cameras that serve /image.dng
+- [OpenIPC/rda-wlan](https://github.com/OpenIPC/rda-wlan) ★0 · C · — — Rdamicro RDA5995 (rdawfmac) Wi-Fi driver, from realme's open kernel source
+- [OpenIPC/safari-hevc-qa](https://github.com/OpenIPC/safari-hevc-qa) ★0 · JavaScript · — — Reproduce real Safari HEVC (VideoToolbox) decode on GitHub-hosted macOS runners, from a prerecorded OpenIPC/majestic camera stream
+- [OpenIPC/sgsnpu-models](https://github.com/OpenIPC/sgsnpu-models) ★0 · Python · AGPL-3.0 — Object detectors compiled for the NPU (IPU) of SigmaStar infinity6c (SSC377x/SSC378x), built and released by CI
+- [OpenIPC/u-boot-hi3516cv6xx](https://github.com/OpenIPC/u-boot-hi3516cv6xx) ★0 · C · — — U-Boot for Hi3516Cv6xx-series SoC
+- [OpenIPC/u-boot-hi3519dv500](https://github.com/OpenIPC/u-boot-hi3519dv500) ★0 · C · — — U-Boot for HiSilicon Hi3519DV500/Hi3516DV500 (ARMv8, from SDK V1.0.1.1 / R001C01SPC011). Mirror of u-boot-hi3516cv6xx.
+- [OpenIPC/u-boot-hi3536cv100](https://github.com/OpenIPC/u-boot-hi3536cv100) ★0 · C · NOASSERTION — U-Boot 2010.06 for HiSilicon Hi3536Cv100 NVR (OpenIPC fork)
+- [OpenIPC/xmdpu-models](https://github.com/OpenIPC/xmdpu-models) ★0 · Python · AGPL-3.0 — Object detectors (YOLOv8n) compiled for the XM530V200's CNN accelerator, built and released by CI
+- [wb14123/ai-tool-proto-experiment](https://github.com/wb14123/ai-tool-proto-experiment) ★0 · Scala · — — Experiment to use existing protocal for AI tools
+- [wb14123/archmage](https://github.com/wb14123/archmage) ★0 · Scala · GPL-3.0 — AOP in Scala with Macros
+- [wb14123/Chinese-LLaMA-Alpaca](https://github.com/wb14123/Chinese-LLaMA-Alpaca) ★0 · — · Apache-2.0 — 中文LLaMA&Alpaca大语言模型+本地部署 (Chinese LLaMA & Alpaca LLMs)
+- [wb14123/clap-web-gen-web-example-release](https://github.com/wb14123/clap-web-gen-web-example-release) ★0 · HTML · — — Generated website for example in https://github.com/wb14123/clap-web-gen
+- [wb14123/claude-code-sandbox](https://github.com/wb14123/claude-code-sandbox) ★0 · Shell · GPL-3.0 — Run claude code in sandbox
+- [wb14123/cloudflare-ddns](https://github.com/wb14123/cloudflare-ddns) ★0 · — · GPL-3.0 — 🎉🌩️ Dynamic DNS (DDNS) service based on Cloudflare! Access your home network remotely via a custom domain name without a static IP!
+- [wb14123/dart](https://github.com/wb14123/dart) ★0 · Python · — — 飞镖计分程序
+- [wb14123/doobie](https://github.com/wb14123/doobie) ★0 · — · MIT — Functional JDBC layer for Scala.
+- [wb14123/folly](https://github.com/wb14123/folly) ★0 · C++ · Apache-2.0 — An open-source C++ library developed and used at Facebook.
+- [wb14123/FreeRouter_V2](https://github.com/wb14123/FreeRouter_V2) ★0 · — · — — 一个适用于OpenWRT的全平台翻墙方案
+- [wb14123/frida-website](https://github.com/wb14123/frida-website) ★0 · CSS · MIT — Frida's website
+- [wb14123/gorm](https://github.com/wb14123/gorm) ★0 · — · — — The fantastic ORM library for Golang, aims to be developer friendly.
+- [wb14123/jenkins-clean-theme](https://github.com/wb14123/jenkins-clean-theme) ★0 · — · — — A simple and clean theme for Jenkins CI using the "simple-theme-plugin"
+- [wb14123/jepsen](https://github.com/wb14123/jepsen) ★0 · — · — — A framework for distributed systems verification, with fault injection
+- [wb14123/kubeadm](https://github.com/wb14123/kubeadm) ★0 · — · Apache-2.0 — Aggregator for issues filed against kubeadm
+- [wb14123/longyusheng.org](https://github.com/wb14123/longyusheng.org) ★0 · — · AGPL-3.0 — 用于生成 longyusheng.org 网站的 XML 和 XSLT
+- [wb14123/mesh-transformer-jax](https://github.com/wb14123/mesh-transformer-jax) ★0 · — · Apache-2.0 — Model parallel transformers in JAX and Haiku
+- [wb14123/mill](https://github.com/wb14123/mill) ★0 · — · MIT — Mill is a fast JVM build tool that supports Java and Scala. 2-3x faster than Gradle and 5-10x faster than Maven for common workflows, Mil...
+- [wb14123/mojo-executor](https://github.com/wb14123/mojo-executor) ★0 · — · NOASSERTION — The Mojo Executor provides a way to to execute other Mojos (plugins) within a Maven plugin, allowing you to easily create Maven plugins t...
+- [wb14123/ngbp](https://github.com/wb14123/ngbp) ★0 · JavaScript · MIT — A sophisticated build management system for web apps (formerly ng-boilerplate). Created by @joshdmiller
+- [wb14123/nn](https://github.com/wb14123/nn) ★0 · Lua · NOASSERTION
+- [wb14123/nvim](https://github.com/wb14123/nvim) ★0 · Lua · Apache-2.0 — Nvim config
+- [wb14123/opengarden](https://github.com/wb14123/opengarden) ★0 · Kotlin · —
+- [wb14123/openlayers](https://github.com/wb14123/openlayers) ★0 · JavaScript · NOASSERTION — OpenLayers
+- [wb14123/os-lib](https://github.com/wb14123/os-lib) ★0 · — · NOASSERTION — OS-Lib is a simple, flexible, high-performance Scala interface to common OS filesystem and subprocess APIs
+- [wb14123/pagination](https://github.com/wb14123/pagination) ★0 · Go · — — Pagination middleware for martini
+- [wb14123/popover-menu-js](https://github.com/wb14123/popover-menu-js) ★0 · JavaScript · —
+- [wb14123/rediscala](https://github.com/wb14123/rediscala) ★0 · Scala · Apache-2.0 — Non-blocking, Reactive Redis driver for Scala (with Sentinel support)
+- [wb14123/requests-scala](https://github.com/wb14123/requests-scala) ★0 · — · NOASSERTION — A Scala port of the popular Python Requests HTTP client: flexible, intuitive, and straightforward to use.
+- [wb14123/rhyme-checker-web-release](https://github.com/wb14123/rhyme-checker-web-release) ★0 · HTML · — — Web version release for https://github.com/wb14123/rhyme-checker
+- [wb14123/rime-frost](https://github.com/wb14123/rime-frost) ★0 · — · GPL-3.0 — 白霜词库：蒹葭苍苍，白露为霜。基于雾凇拼音重制的，更纯净、词频准确、智能的词库。使用745396750字的高质量语料，进行分词，重新统计字频、词频，归一化。白霜词库是目前rime方案下最好的词库，在不使用智能模型的情况下可以超越使用智能模型的词库方案。目前使用白霜词库的方案...
+- [wb14123/rss_brain_grpc_gateway](https://github.com/wb14123/rss_brain_grpc_gateway) ★0 · Go · —
+- [wb14123/RSSHub](https://github.com/wb14123/RSSHub) ★0 · — · MIT — 🍰 Everything is RSSible
+- [wb14123/scala-steward](https://github.com/wb14123/scala-steward) ★0 · — · Apache-2.0 — :robot: A bot that helps you keep your projects up-to-date
+- [wb14123/scala-steward-repos](https://github.com/wb14123/scala-steward-repos) ★0 · — · —
+- [wb14123/scala2grpc-example](https://github.com/wb14123/scala2grpc-example) ★0 · Scala · — — An example project to use scala2grpc
+- [wb14123/sedis](https://github.com/wb14123/sedis) ★0 · Scala · — — High performance Redis client for Scala
+- [wb14123/seesaw-message-images-downloader](https://github.com/wb14123/seesaw-message-images-downloader) ★0 · JavaScript · — — Download all images from Seesaw message history
+- [wb14123/seq2seq](https://github.com/wb14123/seq2seq) ★0 · Python · Apache-2.0 — A general-purpose encoder-decoder framework for Tensorflow
+- [wb14123/somment](https://github.com/wb14123/somment) ★0 · Scala · GPL-3.0
+- [wb14123/spark](https://github.com/wb14123/spark) ★0 · Scala · Apache-2.0 — Mirror of Apache Spark
+- [wb14123/stablediffusion](https://github.com/wb14123/stablediffusion) ★0 · — · MIT — High-Resolution Image Synthesis with Latent Diffusion Models
+- [wb14123/streamz](https://github.com/wb14123/streamz) ★0 · Scala · Apache-2.0 — A combinator library for integrating Functional Streams for Scala (FS2), Akka Streams and Apache Camel
+- [wb14123/swagger-core](https://github.com/wb14123/swagger-core) ★0 · — · NOASSERTION — Examples and server integrations for generating the Swagger API Specification, which enables easy access to your REST API
+- [wb14123/thpp](https://github.com/wb14123/thpp) ★0 · C++ · NOASSERTION — TH++, C++ interface to the torch7 TH library
+- [wb14123/TIC-80](https://github.com/wb14123/TIC-80) ★0 · — · MIT — TIC-80 is a fantasy computer for making, playing and sharing tiny games.
+- [wb14123/v-world-cli](https://github.com/wb14123/v-world-cli) ★0 · Rust · — — Virtual World with LLM and User Custom Profiles
+- [wb14123/xspf-editor](https://github.com/wb14123/xspf-editor) ★0 · Scala · — — A Scala script to edit XSPF playlist
+- [wb14123/zio-quill](https://github.com/wb14123/zio-quill) ★0 · — · Apache-2.0 — Compile-time Language Integrated Queries for Scala
+
+## XXXX (47)
+
+- [huggingface/lerobot](https://github.com/huggingface/lerobot) ★29731 · Python · Apache-2.0 — 🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning
+- [wb14123/seq2seq-couplet](https://github.com/wb14123/seq2seq-couplet) ★5471 · Python · AGPL-3.0 — Play couplet with seq2seq model. 用深度学习对对联。
+- [huggingface/xet-core](https://github.com/huggingface/xet-core) ★661 · Rust · Apache-2.0 — xet client tech, used in huggingface_hub
+- [ThePornDatabase/Jellyfin.Plugin.ThePornDB](https://github.com/ThePornDatabase/Jellyfin.Plugin.ThePornDB) ★608 · C# · MIT — Jellyfin/Emby Metadata Provider
+- [Haoming02/sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) ★475 · Python · GPL-3.0 — An Extension for Forge Webui that implements Attention Couple
+- [DirtyRacer1337/Jellyfin.Plugin.PhoenixAdult](https://github.com/DirtyRacer1337/Jellyfin.Plugin.PhoenixAdult) ★455 · C# · GPL-2.0 — Jellyfin/Emby Metadata Provider for videos from multiple adult sites
+- [yangtiming/Fast-SAM-3D-Body](https://github.com/yangtiming/Fast-SAM-3D-Body) ★444 · Python · MIT — [ECCV 2026] Fast SAM 3D Body: Accelerating SAM 3D Body for Real-Time Full-Body Human Mesh Recovery
+- [OpenIPC/coupler](https://github.com/OpenIPC/coupler) ★126 · — · MIT — Seamless transition between video cameras firmware
+- [ThePornDatabase/scrapers](https://github.com/ThePornDatabase/scrapers) ★89 · Python · —
+- [DirtyRacer1337/Jellyfin.Plugin.Stash](https://github.com/DirtyRacer1337/Jellyfin.Plugin.Stash) ★86 · C# · MIT — Pulls data from your Stash using the filename to query on
+- [ThePornDatabase/stash_theporndb_scraper](https://github.com/ThePornDatabase/stash_theporndb_scraper) ★71 · Python · MIT — A python script to scrape Stash data from thePornDB
+- [ThePornDatabase/TinyMediaManager-Plugin](https://github.com/ThePornDatabase/TinyMediaManager-Plugin) ★70 · Java · —
+- [ThePornDatabase/scrapy](https://github.com/ThePornDatabase/scrapy) ★45 · Python · —
+- [stoatworks-labs/showmode](https://github.com/stoatworks-labs/showmode) ★5 · Swift · MIT — Stops your show Mac embarrassing you: no sleep, notifications, hot corners, Mission Control or Night Shift mid-show, the cursor kept off ...
+- [ThePornDatabase/issues](https://github.com/ThePornDatabase/issues) ★4 · — · —
+- [ThePornDatabase/videohashes](https://github.com/ThePornDatabase/videohashes) ★4 · Go · — — A small tool that generates Stash and StashBox compatible PHash and OSHash hashes.
+- [DirtyRacer1337/Jizzarr](https://github.com/DirtyRacer1337/Jizzarr) ★3 · HTML · Unlicense — A collection tracker that integrates with TPDB and Stash.
+- [DirtyRacer1337/stash_phash](https://github.com/DirtyRacer1337/stash_phash) ★3 · Go · AGPL-3.0
+- [DirtyRacer1337/ThePornDB.bundle](https://github.com/DirtyRacer1337/ThePornDB.bundle) ★3 · Python · — — ThePornDB.bundle Plex Metadata Agent
+- [DirtyRacer1337/namer](https://github.com/DirtyRacer1337/namer) ★2 · Python · — — Names files for you.
+- [DirtyRacer1337/scrapy](https://github.com/DirtyRacer1337/scrapy) ★2 · Python · —
+- [stoatworks-labs/receipt](https://github.com/stoatworks-labs/receipt) ★2 · C++ · MIT — Your clip printed on a thermal till roll, as an FFGL effect for Resolume: dithered, smeared with heat, pale where the supply sags, and st...
+- [stoatworks-labs/remora](https://github.com/stoatworks-labs/remora) ★2 · Swift · MIT — Waves SuperRack follows the desk's selected channel. Yamaha CL/QL, with experimental DM, Qu, SQ, dLive and Avantis. macOS menu-bar app.
+- [DirtyRacer1337/stash_theporndb_scraper](https://github.com/DirtyRacer1337/stash_theporndb_scraper) ★1 · Python · MIT — A python script to scrape Stash data from thePornDB
+- [stoatworks-labs/atem-slim](https://github.com/stoatworks-labs/atem-slim) ★1 · Shell · MIT — Copy Blackmagic's ATEM Setup without the 3.4 GB of firmware it carries, or with only your own switchers' firmware (macOS)
+- [stoatworks-labs/weaver](https://github.com/stoatworks-labs/weaver) ★1 · Go · MIT — Multi-WAN bonding with adaptive failover for OpenWrt and GL.iNet routers: one Go binary, client or server, as an ipk or a container
+- [DirtyRacer1337/CommunityScripts](https://github.com/DirtyRacer1337/CommunityScripts) ★0 · JavaScript · AGPL-3.0 — This is a public repository containing plugin and utility scripts created by the Stash Community.
+- [DirtyRacer1337/filament](https://github.com/DirtyRacer1337/filament) ★0 · PHP · MIT — A collection of beautiful full-stack components for Laravel. The perfect starting point for your next app. Using Livewire, Alpine.js and ...
+- [DirtyRacer1337/pgdog](https://github.com/DirtyRacer1337/pgdog) ★0 · — · AGPL-3.0 — PostgreSQL connection pooler, load balancer and database sharder.
+- [DirtyRacer1337/scrapers](https://github.com/DirtyRacer1337/scrapers) ★0 · Python · —
+- [DirtyRacer1337/stash](https://github.com/DirtyRacer1337/stash) ★0 · Go · AGPL-3.0 — An organizer for your porn, written in Go.  Documentation:  https://docs.stashapp.cc
+- [javinizer/homebrew-tap](https://github.com/javinizer/homebrew-tap) ★0 · Ruby · — — Homebrew tap for javinizer (https://github.com/javinizer/javinizer-go) — Formula/javinizer.rb is updated automatically on each stable rel...
+- [javinizer/scoop-javinizer](https://github.com/javinizer/scoop-javinizer) ★0 · — · — — Scoop bucket for javinizer (https://github.com/javinizer/javinizer-go) — bucket/javinizer.json is updated automatically on each stable re...
+- [stoatworks-labs/bd-play-stagetimer](https://github.com/stoatworks-labs/bd-play-stagetimer) ★0 · Go · MIT — Stagetimer.io on a BirdDog PLAY's HDMI output — timer, agenda, split and clock screens drawn on the device from a room's live feed, set u...
+- [stoatworks-labs/broomstick](https://github.com/stoatworks-labs/broomstick) ★0 · TypeScript · MIT — A witch on a broomstick, a forest at night, and trees that were there first: a flappy-bird game drawn with Test Card's Halloween artwork....
+- [stoatworks-labs/companion-module-eventmaster-ops](https://github.com/stoatworks-labs/companion-module-eventmaster-ops) ★0 · JavaScript · MIT — A Bitfocus Companion module for Barco Event Master (E2, S3, EX): source straight to a layer, user keys, presets, and per-screen transitio...
+- [stoatworks-labs/cuckoo-firmware](https://github.com/stoatworks-labs/cuckoo-firmware) ★0 · — · NOASSERTION — Firmware releases for Cuckoo, the HDMI EDID box (ESP32-C3 + RP2354A). Binaries only.
+- [stoatworks-labs/deckhand](https://github.com/stoatworks-labs/deckhand) ★0 · TypeScript · MIT — Turn a PowerPoint deck into a ready-to-run show for Resolume Arena, Mitti and Showmotion: PowerPoint renders every slide with its builds,...
+- [stoatworks-labs/meerkat](https://github.com/stoatworks-labs/meerkat) ★0 · Rust · MIT — Find PTZ cameras on the network, across subnets, change their IP settings and open their web UI: Panasonic, Sony, BirdDog, ONVIF, PTZOpti...
+- [stoatworks-labs/morepork](https://github.com/stoatworks-labs/morepork) ★0 · Python · NOASSERTION — Morepork: an ESP32 driver for Interspace/Hive countdown displays over XLR, with a web UI. Open hardware: board, printed case and firmware.
+- [stoatworks-labs/mymac](https://github.com/stoatworks-labs/mymac) ★0 · JavaScript · MIT — Make a borrowed show Mac behave like yours with one Terminal line, and put every setting back before you leave.
+- [stoatworks-labs/nanode-firmware](https://github.com/stoatworks-labs/nanode-firmware) ★0 · — · NOASSERTION — Firmware releases for the nanODE (Art-Net/sACN to four DMX512 universes, ESP32). Binaries only.
+- [stoatworks-labs/printbed-optimiser](https://github.com/stoatworks-labs/printbed-optimiser) ★0 · TypeScript · MIT — Lay out multi-object 3D prints and find how many to print per plate, with OrcaSlicer's engine running in your browser. Nothing is uploaded.
+- [stoatworks-labs/qlab-to-companion](https://github.com/stoatworks-labs/qlab-to-companion) ★0 · JavaScript · MIT — Writes the AppleScript that fills a QLab workspace with Network cues for Bitfocus Companion: button presses, holds, text, colours and cus...
+- [stoatworks-labs/roomkit-web](https://github.com/stoatworks-labs/roomkit-web) ★0 · TypeScript · MIT — Printable Helmholtz bass traps and QRD diffusers tuned to your room, designed in the browser and downloaded as 3MF, STL or STEP.
+- [stoatworks-labs/stoatworks-parts](https://github.com/stoatworks-labs/stoatworks-parts) ★0 · OpenSCAD · NOASSERTION — Printed guards and clamps for Blackmagic and Decimator converters: OpenSCAD source, STLs and fitting notes. CC BY-NC-SA 4.0.
+- [stoatworks-labs/wyvern](https://github.com/stoatworks-labs/wyvern) ★0 · Rust · MIT — Event content management: recording offload, sorting, inspection and transcode around a shared show database
+
+## Alo Own Projects & Sites (4)
+
+- [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) ★178358 · Shell · MIT · **TRENDING** — A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Ea...
+- [tech360-bd/ALAMINN](https://github.com/tech360-bd/ALAMINN) ★0 · TypeScript · —
+- [tech360-bd/ALO-LEARNING-JOURNEY-PRODUCTION](https://github.com/tech360-bd/ALO-LEARNING-JOURNEY-PRODUCTION) ★0 · TypeScript · —
+- [tech360-bd/alolabs_AI](https://github.com/tech360-bd/alolabs_AI) ★0 · TypeScript · MIT
+
+## Other / Catalog v1 (1)
+
+- [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) ★153402 · Python · GPL-3.0 — The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in th...
+
+## Annex A — Private / blocked / not publicly resolvable (11)
+
+Retained exactly as provided; GitHub API could not return public metadata
+on 2026-12-27. `404` on an existing owner = private or renamed repo; `404` on
+the owner itself = owner not public (renamed/deleted). Nothing was removed.
+
+- [alaminiubateee969-cmd/ALO_ENGLISH_AI_NATIVE_COMPLETE](https://github.com/alaminiubateee969-cmd/ALO_ENGLISH_AI_NATIVE_COMPLETE) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [aloeducation-org-crm/Hosting-Portal](https://github.com/aloeducation-org-crm/Hosting-Portal) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [AnubhavChaturvedi-GitHub/HR-EmailID-Finder](https://github.com/AnubhavChaturvedi-GitHub/HR-EmailID-Finder) — gh: Repository access blocked (HTTP 403) · sector as provided: AI Builder
+- [domovinatv/sms.domovina.ai](https://github.com/domovinatv/sms.domovina.ai) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/Ai-Markting-crm](https://github.com/engralaminn-collab/Ai-Markting-crm) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/alo-education-last](https://github.com/engralaminn-collab/alo-education-last) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/alo-education-uk-final](https://github.com/engralaminn-collab/alo-education-uk-final) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/ALO-Education_LAST-TRY](https://github.com/engralaminn-collab/ALO-Education_LAST-TRY) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/alo-ukvi-ai-markting-platform-copy](https://github.com/engralaminn-collab/alo-ukvi-ai-markting-platform-copy) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/MarketingOS](https://github.com/engralaminn-collab/MarketingOS) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+- [engralaminn-collab/ukvi-ai-markting_n8n](https://github.com/engralaminn-collab/ukvi-ai-markting_n8n) — gh: Not Found (HTTP 404) · sector as provided: Alo Own Projects & Sites
+
+## Annex B — Non-repository web links (48)
+
+### AI Agent
+
+- [https://docs.videosdk.live](https://docs.videosdk.live)
+- [https://lmstudio.ai](https://lmstudio.ai)
+
+### AI Tools & Platforms (web)
+
+- [https://agensi.io/skills/sci-fi-ai-fa](https://agensi.io/skills/sci-fi-ai-fa)
+- [https://astryx.atmeta.com](https://astryx.atmeta.com)
+- [https://buffer.com](https://buffer.com)
+- [https://cline.bot](https://cline.bot)
+- [https://coder.qwen.ai](https://coder.qwen.ai)
+- [https://developer.meta.com/ai](https://developer.meta.com/ai)
+- [https://hatchable.com](https://hatchable.com)
+- [https://openrouter.ai](https://openrouter.ai)
+- [https://openrouter.ai/blog/tutorials/build-tool-calling-agent-loop](https://openrouter.ai/blog/tutorials/build-tool-calling-agent-loop)
+- [https://stackoverflow.com](https://stackoverflow.com)
+- [https://www.mureka.ai](https://www.mureka.ai)
+- [https://www.upwind.io](https://www.upwind.io)
+
+### Alo Own Projects & Sites
+
+- [https://alo-education-855918120103.us-west1.run.app](https://alo-education-855918120103.us-west1.run.app)
+- [https://alo-global-navigator-copy-copy-4edeed1b.base44.app](https://alo-global-navigator-copy-copy-4edeed1b.base44.app)
+- [https://alocrm.base44.app](https://alocrm.base44.app)
+- [https://aloeducation.com](https://aloeducation.com)
+- [https://e1uk35zgw510-d.space-z.ai](https://e1uk35zgw510-d.space-z.ai)
+- [https://gostudyin.com](https://gostudyin.com)
+- [https://j1nke5hsck41-d.space-z.ai](https://j1nke5hsck41-d.space-z.ai)
+- [https://q10ea5kfyva0-d.space-z.ai](https://q10ea5kfyva0-d.space-z.ai)
+- [https://t186s69hz610-d.space-z.ai](https://t186s69hz610-d.space-z.ai)
+- [https://www.studies-overseas.com/contact-us/study-abroad-consultants-in-dhaka](https://www.studies-overseas.com/contact-us/study-abroad-consultants-in-dhaka)
+- [https://www.tclglobal.co.uk](https://www.tclglobal.co.uk)
+- [https://z12k65gvz620-d.space-z.ai](https://z12k65gvz620-d.space-z.ai)
+
+### FREE API & Tokens
+
+- [https://chantan.studio](https://chantan.studio)
+- [https://freemodel.in](https://freemodel.in)
+
+### Featured & Alternative Apps
+
+- [https://joovoice.com/andrew](https://joovoice.com/andrew)
+
+### HTTP / SMS / Voice
+
+- [https://sms-api.domovina.ai/index.html](https://sms-api.domovina.ai/index.html)
+
+### Music, Video & Avatar Creation
+
+- [https://www.mirrorfly.com](https://www.mirrorfly.com)
+- [https://www.outstand.so](https://www.outstand.so)
+
+### REA (Recon & Security)
+
+- [https://rengine.wiki/install/quick](https://rengine.wiki/install/quick)
+
+### REPOS
+
+- [https://brahma-evo.netlify.app](https://brahma-evo.netlify.app)
+
+### Research & Learning
+
+- [https://assist.applyboard.com](https://assist.applyboard.com)
+- [https://edvoy.com](https://edvoy.com)
+- [https://www.discoveruni.gov.uk](https://www.discoveruni.gov.uk)
+- [https://www.findaphd.com](https://www.findaphd.com)
+- [https://www.gov.uk/government/publications/register-of-licensed-sponsors-students](https://www.gov.uk/government/publications/register-of-licensed-sponsors-students)
+- [https://www.gov.uk/student-visa](https://www.gov.uk/student-visa)
+- [https://www.prospects.ac.uk](https://www.prospects.ac.uk)
+- [https://www.ucas.com](https://www.ucas.com)
+
+### SERVER & Hosting
+
+- [https://fmhy.net](https://fmhy.net)
+- [https://huggingface.co](https://huggingface.co)
+
+### Voice & Call Center
+
+- [https://jarvis.institute](https://jarvis.institute)
+
+### Web UI & Dashboards
+
+- [https://invent.kde.org/multimedia/haruna](https://invent.kde.org/multimedia/haruna)
+
+### XXXX
+
+- [https://rengine.wiki/getting-started](https://rengine.wiki/getting-started)
+- [https://stoatworks-labs.com](https://stoatworks-labs.com)
+
+## Annex C — Collections expanded (46)
+
+Org/user pages → top 100 repos by stars · topics/searches → top 30 ·
+trending queries → top 50 each. Repos expanded from a collection are
+filed under their inferred sector (or the collection's sector when the
+repo was also directly listed, the direct placement wins).
+
+- org: [CopilotKit](https://github.com/orgs/CopilotKit/repositories) — as provided under: SERVER & Hosting
+- org: [datascale-ai](https://github.com/orgs/datascale-ai/repositories) — as provided under: Featured & Alternative Apps
+- org: [Dokploy](https://github.com/orgs/Dokploy/repositories) — as provided under: REPOS
+- org: [elevenlabs](https://github.com/orgs/elevenlabs/repositories) — as provided under: FREE API & Tokens
+- org: [firecrawl](https://github.com/orgs/firecrawl/repositories) — as provided under: AI Agent
+- org: [huggingface](https://github.com/orgs/huggingface/repositories) — as provided under: SERVER & Hosting
+- org: [javinizer](https://github.com/orgs/javinizer/repositories) — as provided under: XXXX
+- org: [LibreChat-AI](https://github.com/orgs/LibreChat-AI/repositories) — as provided under: AI Agent
+- org: [MiniMax-AI](https://github.com/orgs/MiniMax-AI/repositories) — as provided under: REPOS
+- org: [Mininglamp-OSS](https://github.com/orgs/Mininglamp-OSS/repositories) — as provided under: FREE API & Tokens
+- org: [monid-ai](https://github.com/orgs/monid-ai/repositories) — as provided under: AI Agent
+- org: [nocobase](https://github.com/orgs/nocobase/repositories) — as provided under: Web UI & Dashboards
+- org: [nodejs](https://github.com/orgs/nodejs/repositories) — as provided under: AI Builder
+- org: [open-webui](https://github.com/orgs/open-webui/repositories) — as provided under: Featured & Alternative Apps
+- org: [OpenIPC](https://github.com/orgs/OpenIPC/repositories) — as provided under: XXXX
+- org: [temporalio](https://github.com/orgs/temporalio/repositories) — as provided under: AI Builder
+- org: [Tencent-Hunyuan](https://github.com/orgs/Tencent-Hunyuan/repositories) — as provided under: Music, Video & Avatar Creation
+- org: [ThePornDatabase](https://github.com/orgs/ThePornDatabase/repositories) — as provided under: XXXX
+- org: [unslothai](https://github.com/orgs/unslothai/repositories) — as provided under: Music, Video & Avatar Creation
+- search: [ai call](https://github.com/search?q=ai+call&type=repositories) — as provided under: Voice & Call Center
+- search: [HunyuanVideo](https://github.com/search?q=HunyuanVideo&type=repositories) — as provided under: Marketing
+- search: [opensms](https://github.com/search?q=opensms&type=repositories) — as provided under: HTTP / SMS / Voice
+- topic: [agent-ide](https://github.com/topics/agent-ide) — as provided under: REPOS
+- topic: [jarvis-ai](https://github.com/topics/jarvis-ai) — as provided under: Voice & Call Center
+- user: [Anil-matcha](https://github.com/Anil-matcha?tab=repositories) — as provided under: REPOS
+- user: [AnubhavChaturvedi-GitHub](https://github.com/AnubhavChaturvedi-GitHub?tab=repositories) — as provided under: AI Builder
+- user: [CallumIO](https://github.com/CallumIO?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [CordlessCoder](https://github.com/CordlessCoder?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [cyteon](https://github.com/cyteon?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [DirtyRacer1337](https://github.com/DirtyRacer1337?tab=repositories) — as provided under: XXXX
+- user: [elebumm](https://github.com/elebumm?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [electro199](https://github.com/electro199?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [elie222](https://github.com/elie222?tab=repositories) — as provided under: REPOS
+- user: [EricTechPro](https://github.com/EricTechPro?tab=repositories) — as provided under: REPOS
+- user: [FreebieII](https://github.com/FreebieII?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [honwee](https://github.com/honwee?tab=repositories) — as provided under: AI Agent
+- user: [JasonLovesDoggo](https://github.com/JasonLovesDoggo?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [jonathantompson](https://github.com/jonathantompson?tab=repositories) — as provided under: Harness Engineering
+- user: [lipis](https://github.com/lipis?tab=repositories) — as provided under: REPOS
+- user: [LukaHietala](https://github.com/LukaHietala?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [OpenSourceSimon](https://github.com/OpenSourceSimon?tab=repositories) — as provided under: Music, Video & Avatar Creation
+- user: [rasonyang](https://github.com/rasonyang?tab=repositories) — as provided under: Voice & Call Center
+- user: [ruvnet](https://github.com/ruvnet?tab=repositories) — as provided under: AI Agent
+- user: [stoatworks-labs](https://github.com/stoatworks-labs?tab=repositories) — as provided under: XXXX
+- user: [titechprabhasolutions](https://github.com/titechprabhasolutions?tab=repositories) — as provided under: Web UI & Dashboards
+- user: [wb14123](https://github.com/wb14123?tab=repositories) — as provided under: REPOS
 
 ---
-Generated from `github.com` API metadata on 2026-12-27. Regenerate/refresh stars before relying on popularity signals.
+*Generated 2026-12-27 from the owner's link list + GitHub API verification.
+Regenerate by re-running the extraction/verification pipeline; do not hand-edit counts.*
