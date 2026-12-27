@@ -14,6 +14,7 @@ import {
   ProxyPoolNode,
   QuotaLedgerEntry,
   QuotaSummary,
+  QuotaWindowKind,
   SmartCombo,
   TunnelBridgeConfig,
   VideoJobRecord
@@ -737,6 +738,122 @@ export function rollDailyUsageWindow<T extends { usedTokensToday: number; usageD
   return record;
 }
 
+/** Calendar key for a quota window: day "YYYY-MM-DD", ISO week "YYYY-Www", month "YYYY-MM". */
+export function quotaWindowKey(kind: QuotaWindowKind, now = new Date()): string {
+  if (kind === "month") {
+    return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  }
+  if (kind === "week") {
+    const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const dayNum = (date.getUTCDay() + 6) % 7; // Monday = 0
+    date.setUTCDate(date.getUTCDate() - dayNum + 3); // Thursday of this week
+    const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+    const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+    firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+    const week = 1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 24 * 60 * 60 * 1000));
+    return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+  }
+  return currentUtcDayKey(now);
+}
+
+/** ISO timestamp at which the given quota window next rolls over (UTC). */
+export function quotaWindowResetAt(kind: QuotaWindowKind, now = new Date()): string {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (kind === "month") {
+    d.setUTCMonth(d.getUTCMonth() + 1, 1);
+  } else if (kind === "week") {
+    const dow = d.getUTCDay(); // 0 = Sunday
+    const addDays = (8 - dow) % 7 || 7; // days until next Monday
+    d.setUTCDate(d.getUTCDate() + addDays);
+  } else {
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return d.toISOString();
+}
+
+function sanitizeQuotaWindow(value: unknown): QuotaWindowKind | undefined {
+  return value === "day" || value === "week" || value === "month" ? value : undefined;
+}
+
+function sanitizeWindowTokenQuota(value: unknown): number | undefined {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined;
+}
+
+/**
+ * Lazily rolls a longer-window token counter (week/month free-tier caps) at
+ * its boundary — the windowed counterpart of rollDailyUsageWindow. Records
+ * without a quotaWindow are untouched. A record that newly gains a window
+ * adopts the current key without discarding its counter (same graceful
+ * upgrade rule as the daily roll). Returns true only when an actual
+ * rollover zeroed the counter.
+ */
+export function rollQuotaWindow<
+  T extends {
+    quotaWindow?: QuotaWindowKind;
+    usedTokensInWindow?: number;
+    usageWindowKey?: string;
+    windowResetsAt?: string;
+  }
+>(record: T, now = new Date()): boolean {
+  const kind = record.quotaWindow;
+  if (!kind) return false;
+  const key = quotaWindowKey(kind, now);
+  if (record.usageWindowKey === key) {
+    if (!record.windowResetsAt) record.windowResetsAt = quotaWindowResetAt(kind, now);
+    return false;
+  }
+  if (!record.usageWindowKey) {
+    record.usageWindowKey = key;
+    record.windowResetsAt = quotaWindowResetAt(kind, now);
+    if (typeof record.usedTokensInWindow !== "number") record.usedTokensInWindow = 0;
+    return false;
+  }
+  record.usedTokensInWindow = 0;
+  record.usageWindowKey = key;
+  record.windowResetsAt = quotaWindowResetAt(kind, now);
+  return true;
+}
+
+/** True when a week/month window budget (if configured) is exhausted. */
+export function isWindowQuotaExhausted(account: {
+  quotaWindow?: QuotaWindowKind;
+  windowTokenQuota?: number;
+  usedTokensInWindow?: number;
+}): boolean {
+  if (!account.quotaWindow) return false;
+  const quota = account.windowTokenQuota;
+  if (!quota || quota <= 0) return false;
+  return (account.usedTokensInWindow || 0) >= quota;
+}
+
+/** Operator-facing status of an account's quota window. */
+export function getWindowQuotaStatus(
+  account: ProviderAccount,
+  now = new Date()
+): {
+  window: QuotaWindowKind | undefined;
+  windowKey?: string;
+  windowResetsAt?: string;
+  windowTokenQuota?: number;
+  usedTokensInWindow: number;
+  remainingTokens?: number;
+  exhausted: boolean;
+} {
+  const kind = account.quotaWindow;
+  const used = account.usedTokensInWindow || 0;
+  const quota = account.windowTokenQuota;
+  return {
+    window: kind,
+    windowKey: kind ? account.usageWindowKey || quotaWindowKey(kind, now) : undefined,
+    windowResetsAt: kind ? account.windowResetsAt || quotaWindowResetAt(kind, now) : undefined,
+    windowTokenQuota: quota,
+    usedTokensInWindow: used,
+    remainingTokens: quota ? Math.max(0, quota - used) : undefined,
+    exhausted: isWindowQuotaExhausted(account)
+  };
+}
+
 export function createAloApiKey(input: {
   name: string;
   appLabel?: string;
@@ -975,6 +1092,8 @@ export async function upsertProviderAccount(input: {
   proxyPoolId?: string;
   rpmLimit?: number;
   dailyTokenQuota?: number;
+  quotaWindow?: QuotaWindowKind;
+  windowTokenQuota?: number;
   expiresAt?: string;
   disabledReason?: string;
   isActive?: boolean;
@@ -989,6 +1108,14 @@ export async function upsertProviderAccount(input: {
       const nextSecret = hasNewSecret ? encryptSecret(input.secretKey!.trim()) : existing.encryptedSecret;
       const nextPreview = hasNewSecret ? maskKey(input.secretKey!.trim()) : existing.keyPreview;
 
+      const nextQuotaWindow =
+        input.quotaWindow !== undefined ? sanitizeQuotaWindow(input.quotaWindow) : existing.quotaWindow;
+      const nextWindowTokenQuota =
+        input.windowTokenQuota !== undefined
+          ? sanitizeWindowTokenQuota(input.windowTokenQuota)
+          : existing.windowTokenQuota;
+      const windowChanged = nextQuotaWindow !== existing.quotaWindow;
+
       const updated: StoredAccountRecord = {
         ...existing,
         provider: input.provider ? input.provider.trim().toLowerCase() : existing.provider,
@@ -1000,6 +1127,16 @@ export async function upsertProviderAccount(input: {
         proxyPoolId: input.proxyPoolId !== undefined ? input.proxyPoolId : existing.proxyPoolId,
         rpmLimit: input.rpmLimit ?? existing.rpmLimit,
         dailyTokenQuota: input.dailyTokenQuota ?? existing.dailyTokenQuota,
+        quotaWindow: nextQuotaWindow,
+        windowTokenQuota: nextWindowTokenQuota,
+        usedTokensInWindow: windowChanged ? 0 : existing.usedTokensInWindow,
+        usageWindowKey: windowChanged
+          ? nextQuotaWindow
+            ? quotaWindowKey(nextQuotaWindow)
+            : undefined
+          : existing.usageWindowKey,
+        windowResetsAt:
+          windowChanged && nextQuotaWindow ? quotaWindowResetAt(nextQuotaWindow) : existing.windowResetsAt,
         expiresAt: input.expiresAt !== undefined ? input.expiresAt || undefined : existing.expiresAt,
         disabledReason: input.disabledReason !== undefined ? input.disabledReason : existing.disabledReason,
         isActive: input.isActive !== undefined ? input.isActive : existing.isActive,
@@ -1025,6 +1162,7 @@ export async function upsertProviderAccount(input: {
     }
 
     const secret = input.secretKey?.trim() || "";
+    const createdQuotaWindow = sanitizeQuotaWindow(input.quotaWindow);
     const created: StoredAccountRecord = {
       id: `acct-${crypto.randomBytes(5).toString("hex")}`,
       provider: input.provider.trim().toLowerCase(),
@@ -1043,6 +1181,11 @@ export async function upsertProviderAccount(input: {
           : 1500000,
       usedTokensToday: 0,
       usageDayKey: currentUtcDayKey(),
+      quotaWindow: createdQuotaWindow,
+      windowTokenQuota: sanitizeWindowTokenQuota(input.windowTokenQuota),
+      usedTokensInWindow: 0,
+      usageWindowKey: createdQuotaWindow ? quotaWindowKey(createdQuotaWindow) : undefined,
+      windowResetsAt: createdQuotaWindow ? quotaWindowResetAt(createdQuotaWindow) : undefined,
       requestsToday: 0,
       successCount: 0,
       errorCount: 0,
@@ -1170,9 +1313,16 @@ export function getCandidateAccountsForProvider(
   // rolled in-memory counters for this request.
   {
     const beforeDays = new Map(store.accounts.map((a) => [a.id, a.usageDayKey]));
-    for (const acct of store.accounts) rollDailyUsageWindow(acct);
-    if (store.accounts.some((a) => beforeDays.get(a.id) && a.usageDayKey !== beforeDays.get(a.id))) {
-      persistGatewayStoreSync(store, `daily rollover for provider accounts (${normalizedProvider})`);
+    const beforeWindows = new Map(store.accounts.map((a) => [a.id, a.usageWindowKey]));
+    for (const acct of store.accounts) {
+      rollDailyUsageWindow(acct);
+      rollQuotaWindow(acct);
+    }
+    const rolled =
+      store.accounts.some((a) => beforeDays.get(a.id) && a.usageDayKey !== beforeDays.get(a.id)) ||
+      store.accounts.some((a) => beforeWindows.get(a.id) && a.usageWindowKey !== beforeWindows.get(a.id));
+    if (rolled) {
+      persistGatewayStoreSync(store, `quota window rollover for provider accounts (${normalizedProvider})`);
     }
   }
 
@@ -1189,6 +1339,7 @@ export function getCandidateAccountsForProvider(
     if (a.expiresAt && new Date(a.expiresAt).getTime() <= now) return false;
     if (a.cooldownUntil && a.cooldownUntil > now) return false;
     if (a.usedTokensToday >= a.dailyTokenQuota) return false;
+    if (isWindowQuotaExhausted(a)) return false;
     return true;
   });
 
@@ -1308,6 +1459,7 @@ export async function recordAccountOutcome(params: {
 
     const acct = store.accounts[idx];
     rollDailyUsageWindow(acct);
+    rollQuotaWindow(acct);
     acct.requestsToday += 1;
     acct.lastUsedAt = new Date().toISOString();
 
@@ -1325,6 +1477,9 @@ export async function recordAccountOutcome(params: {
       acct.lastError = undefined;
       acct.healthStatus = "healthy";
       acct.usedTokensToday += Math.max(0, params.tokensUsed);
+      if (acct.quotaWindow) {
+        acct.usedTokensInWindow = (acct.usedTokensInWindow || 0) + Math.max(0, params.tokensUsed);
+      }
     } else {
       acct.errorCount += 1;
       acct.consecutiveErrors += 1;
