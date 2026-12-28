@@ -102,26 +102,25 @@ With a list, the server echoes a matching `Origin` and sets `Vary: Origin`. With
 `*`, any origin is allowed — acceptable only because `/v1` still requires an ALO
 key.
 
-## CI deployment
+## Deployment model
 
-`.github/workflows/deploy-ubuntu.yml` deploys on push to `main` after the test
-gate passes. Required repository secrets:
+Deployment is **manual-only**: there is no GitHub Actions auto-deploy. The only
+workflow is `pr-check.yml`, which validates every Pull Request (install, lint,
+audit gate, unit/integration tests, build, smoke test) and never deploys.
 
-| Secret | Purpose |
-| --- | --- |
-| `UBUNTU_HOST` | deploy target |
-| `UBUNTU_USER` | SSH user |
-| `UBUNTU_SSH_KEY` | private key |
-| `UBUNTU_PORT` | SSH port (default 22) |
-| `UBUNTU_APP_DIR` | absolute path on the server |
-| `UBUNTU_KNOWN_HOSTS` | **pinned** host key line (recommended) |
+Deploy by pulling the latest code on the server yourself and running
+`deploy/update.sh`:
 
-Pinning the host key matters: a live `ssh-keyscan` trusts whatever answers first,
-which is exactly the MITM window an attacker needs on the deploy path. Without
-the secret the workflow falls back to a keyscan and emits a warning.
+```bash
+cd /var/www/alo-ai
+git fetch origin main
+git reset --hard origin/main
+bash deploy/update.sh
+```
 
-`UBUNTU_APP_DIR` is validated (absolute path, no shell metacharacters) before it
-is interpolated into the remote command.
+`deploy/update.sh` runs `npm ci`, `npm run lint`, `npm run build`, reloads the
+PM2 process and verifies `GET /healthz` and `GET /api/health`. It preserves
+`.env` and the gateway store (`data/gateway`, `tmp/alo_gateway_store.json`).
 
 ## Manual deploy
 
@@ -129,8 +128,7 @@ is interpolated into the remote command.
 cd /var/www/alo-ai
 git fetch origin main
 git reset --hard origin/main
-npm ci && npm run build
-pm2 reload alo-ai
+bash deploy/update.sh
 curl -fsS http://127.0.0.1:3000/healthz
 ```
 

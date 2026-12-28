@@ -380,25 +380,25 @@ throwaway token, and `security.test.ts` asserts 401 on 17 routes.
 
 ### Finding 19 — CI not real · **VERIFIED FIXED**
 
-- **Files**: `.github/workflows/pr-check.yml` (new),
-  `.github/workflows/deploy-ubuntu.yml`
-- **Remediation**: PR gate runs clean install → typecheck → unit → build →
-  integration → live smoke (asserts 401 unauthenticated, 200 authenticated).
-  Deploy now runs the suites before deploying, prefers a pinned
-  `UBUNTU_KNOWN_HOSTS` over a live keyscan, and validates `UBUNTU_APP_DIR`
-  against shell metacharacters.
+- **Files**: `.github/workflows/pr-check.yml` (new)
+- **Remediation**: PR gate runs clean install → typecheck → audit gate → unit →
+  build → integration → live smoke (asserts 401 unauthenticated, 200
+  authenticated).
 - **Evidence**: the same command sequence was executed locally in this order
   and passed (§1). **The workflow has not run in GitHub Actions**, because
   pushing is out of scope for this branch.
 
-### Finding 20 — Untrusted deploy path · **PARTIALLY FIXED**
+### Finding 20 — Untrusted deploy path · **CLOSED — AUTO-DEPLOY REMOVED**
 
-- **Fixed**: test gate before deploy; host-key pinning supported and warned
-  about when absent; `UBUNTU_APP_DIR` validation; `StrictHostKeyChecking`
-  no longer opportunistic-only.
-- **Not verified**: an actual staging deploy and live endpoint check. This
-  sandbox holds no SSH credentials and no host names, and deployment requires
-  explicit approval. **Status: BLOCKED on credentials/approval**, not on code.
+- **Decision**: the `deploy-ubuntu.yml` auto-deploy workflow was **removed**.
+  Deployment is now **manual-only**: the operator clones/updates the repository
+  on the server and runs `deploy/update.sh` themselves. No GitHub Actions job
+  ever SSHes into the server or resets the working tree, which removes the
+  untrusted deploy path entirely.
+- **Retained**: `deploy/update.sh` still verifies the build and `/healthz`
+  before reporting success, and preserves `.env` and the gateway store.
+- **Not applicable**: an actual staging deploy is now the operator's manual
+  step; no SSH credentials or host names are needed by any CI job.
 
 ---
 
