@@ -3691,6 +3691,12 @@ app.use(
 );
 registerUpgradeEndpoints(app);
 
+// Self-Evolution Agent endpoints (admin-gated). The evolution agent can
+// rewrite its own code, evolve, and operate with super-admin-level access,
+// but every action is sandboxed, audited, and reversible.
+import { registerEvolutionEndpoints } from "./src/core/agents/evolutionEndpoints";
+registerEvolutionEndpoints(app);
+
 // HuggingFace Hub Open-Source Model Discovery Endpoint
 app.get("/api/hf/models", requireAdminOrSession, handle(async (req, res) => {
   const search = typeof req.query.search === "string" ? req.query.search.trim() : "Qwen2";

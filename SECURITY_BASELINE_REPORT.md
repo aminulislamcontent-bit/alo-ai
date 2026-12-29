@@ -19,7 +19,7 @@ source, not taken from prior audit documents.
 | SSRF layer | `src/core/security/ssrf.ts` (classify/resolve), `safeFetch.ts` (buffered pinned fetch) |
 | Sandbox | hardened runner inline in `server.ts` (`/api/code/sandbox`); weaker `code_execution_tool` in `src/core/tools/toolRegistry.ts` |
 | Tests | `node:test` via `tsx`; 20 unit files, 8 integration files |
-| CI | `.github/workflows/pr-check.yml`, `deploy-ubuntu.yml` (lint, audit gate, unit, build, integration, smoke) |
+| CI | `.github/workflows/pr-check.yml` (lint, audit gate, unit, build, integration, smoke). Auto-deploy removed — deployment is manual via `deploy/update.sh` |
 
 ## Baseline command results
 

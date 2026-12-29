@@ -4,7 +4,7 @@ set -euo pipefail
 APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$APP_DIR"
 
-echo "==> [ALO Auto-Deploy] Deploying in $APP_DIR at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "==> [ALO Deploy] Updating in $APP_DIR at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 mkdir -p tmp logs data/gateway/backups
 chmod 700 tmp
@@ -50,4 +50,4 @@ if [ "$HEALTHY" -ne 1 ]; then
 fi
 
 curl -sf http://127.0.0.1:3000/api/health >/dev/null
-echo "==> [ALO Auto-Deploy] Live and healthy on port 3000!"
+echo "==> [ALO Deploy] Live and healthy on port 3000!"
